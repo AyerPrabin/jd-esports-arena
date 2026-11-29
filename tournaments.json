@@ -1,45 +1,45 @@
 {
   "bo3": {
-    "tournament": "JD Free Fire Open #37",
-    "title": "JD Free Fire Open #37 – Final Standings",
+    "tournament": "JD Free Fire Open #38",
+    "title": "JD Free Fire Open #38 – Final Standings",
     "published": true,
     "kill_pts": 1,
     "tb": "place",
     "teams": [
       {
-        "team": "Paragon esports",
+        "team": "TeamㅤSᴍɢ",
         "logo": "",
         "r": [
           {
-            "kills": 8,
-            "pts": 7
-          },
-          {
-            "kills": 10,
+            "kills": 17,
             "pts": 9
           },
           {
-            "kills": 21,
-            "pts": 9
+            "kills": 1,
+            "pts": 5
+          },
+          {
+            "kills": 23,
+            "pts": 12
           }
         ],
         "prize_won": 80
       },
       {
-        "team": "BH HOOD",
+        "team": "team gorkhaX",
         "logo": "",
         "r": [
           {
-            "kills": 7,
-            "pts": 9
+            "kills": 11,
+            "pts": 6
           },
           {
-            "kills": 20,
-            "pts": 8
-          },
-          {
-            "kills": 7,
+            "kills": 18,
             "pts": 12
+          },
+          {
+            "kills": 4,
+            "pts": 6
           }
         ],
         "prize_won": 48
@@ -49,35 +49,35 @@
         "logo": "",
         "r": [
           {
-            "kills": 14,
+            "kills": 9,
             "pts": 12
           },
           {
-            "kills": 1,
-            "pts": 5
+            "kills": 3,
+            "pts": 8
           },
           {
-            "kills": 6,
-            "pts": 5
+            "kills": 1,
+            "pts": 7
           }
         ],
         "prize_won": 32
       },
       {
-        "team": "WeNvrDie",
+        "team": "BH HOOD",
         "logo": "",
         "r": [
           {
-            "kills": 5,
-            "pts": 6
-          },
-          {
-            "kills": 1,
-            "pts": 2
+            "kills": 7,
+            "pts": 5
           },
           {
             "kills": 13,
-            "pts": 7
+            "pts": 9
+          },
+          {
+            "kills": 2,
+            "pts": 3
           }
         ]
       },
@@ -86,52 +86,70 @@
         "logo": "",
         "r": [
           {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 8,
+            "kills": 6,
             "pts": 7
           },
           {
-            "kills": 10,
+            "kills": 3,
+            "pts": 7
+          },
+          {
+            "kills": 6,
             "pts": 8
           }
         ]
       },
       {
-        "team": "RYL〆ESPORTꔪ",
+        "team": "Paragon esports",
         "logo": "",
         "r": [
           {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 9,
-            "pts": 12
-          },
-          {
-            "kills": 5,
+            "kills": 6,
             "pts": 3
-          }
-        ]
-      },
-      {
-        "team": "T1h",
-        "logo": "",
-        "r": [
-          {
-            "kills": 3,
-            "pts": 5
-          },
-          {
-            "kills": 3,
-            "pts": 6
           },
           {
             "kills": 4,
             "pts": 6
+          },
+          {
+            "kills": 5,
+            "pts": 9
+          }
+        ]
+      },
+      {
+        "team": "PRIME FORCE",
+        "logo": "",
+        "r": [
+          {
+            "kills": 3,
+            "pts": 2
+          },
+          {
+            "kills": 11,
+            "pts": 4
+          },
+          {
+            "kills": 1,
+            "pts": 5
+          }
+        ]
+      },
+      {
+        "team": "JD ESPORTS",
+        "logo": "",
+        "r": [
+          {
+            "kills": 1,
+            "pts": 8
+          },
+          {
+            "kills": 1,
+            "pts": 2
+          },
+          {
+            "kills": 4,
+            "pts": 4
           }
         ]
       },
@@ -141,74 +159,20 @@
         "r": [
           {
             "kills": 8,
-            "pts": 8
-          },
-          {
-            "kills": 0,
-            "pts": 1
-          },
-          {
-            "kills": 3,
-            "pts": 4
-          }
-        ]
-      },
-      {
-        "team": "Infinity",
-        "logo": "",
-        "r": [
-          {
-            "kills": 1,
             "pts": 4
           },
           {
-            "kills": 5,
+            "kills": 2,
             "pts": 3
           },
           {
-            "kills": 5,
-            "pts": 2
-          }
-        ]
-      },
-      {
-        "team": "Goli eSports",
-        "logo": "",
-        "r": [
-          {
-            "kills": 1,
-            "pts": 3
-          },
-          {
-            "kills": 4,
-            "pts": 4
-          },
-          {
             "kills": 0,
             "pts": 0
           }
         ]
       },
       {
-        "team": "JD ESPORTS",
-        "logo": "",
-        "r": [
-          {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 0,
-            "pts": 0
-          }
-        ]
-      },
-      {
-        "team": "PRIME FORCE",
+        "team": "TEAM AYAKA",
         "logo": "",
         "r": [
           {
@@ -1090,11 +1054,11 @@
       "teams": [],
       "format": "BR · Best of 3",
       "status": "completed",
+      "winner": "Paragon esports",
       "platform": "Mobile only",
       "registered": 0,
       "early_access": "yes",
-      "platform_mode": "mobile",
-      "winner": "Paragon esports"
+      "platform_mode": "mobile"
     },
     {
       "map": "bermuda",
@@ -1110,11 +1074,12 @@
       "start": "2026-11-29T20:00:00+05:45",
       "teams": [],
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "completed",
       "platform": "Mobile only",
       "registered": 0,
       "early_access": "yes",
-      "platform_mode": "mobile"
+      "platform_mode": "mobile",
+      "winner": "TeamㅤSᴍɢ"
     },
     {
       "map": "bermuda",
@@ -1217,5 +1182,5 @@
       "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2026-11-28T15:36:05.112Z"
+  "_published_at": "2026-11-29T15:24:26.761Z"
 }
