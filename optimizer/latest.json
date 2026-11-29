@@ -1,9 +1,9 @@
 {
-  "version": "6.2",
-  "url": "https://jdesport.co.uk/optimizer/JD-Optimiers-6.2.exe",
-  "sha256": "9b7a49231992f179a4aad3a0a4a18e1b90ab95b3912f11a5cc09e70d4423d3db",
-  "size": 2326887,
-  "zip": "https://jdesport.co.uk/optimizer/JD-Optimiers-6.2.zip",
-  "notes": "Smoother on laptops: FPS cap now matches your screen, and on newer Intel laptops the emulator stays on the fast cores. Everything is put back when the match ends.",
-  "date": "2026-11-06"
+  "version": "6.4",
+  "url": "https://jdesport.co.uk/optimizer/JD-Optimiers-6.4.exe",
+  "sha256": "47f99f16163a05243892174f5e0adc93b3847c6b86452de8599c5c189fc95bc5",
+  "size": 2333743,
+  "zip": "https://jdesport.co.uk/optimizer/JD-Optimiers-6.4.zip",
+  "notes": "JD Frag Engine 6.4: finds the most common cause of stutter on laptops - the emulator running in Hyper-V mode - and turns Windows virtualization off in one click (admin, restart, undo any time). Warns if Game Bar is recording your matches. Extreme boost now keeps hybrid AMD + NVIDIA graphics at full performance. Dips now say when one CPU core was full. Ctrl+Alt+J hides or shows the window. Never touches the game.",
+  "date": "2026-11-29"
 }
