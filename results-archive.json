@@ -1,6 +1,192 @@
 {
  "events": [
   {
+   "name": "JD Free Fire Open #38",
+   "date": "Sun, Nov 29",
+   "start": "2026-11-29T20:00:00+05:45",
+   "maps": [
+    "bermuda",
+    "purgatory",
+    "solara"
+   ],
+   "prize": "160",
+   "winner": "TeamㅤSᴍɢ",
+   "kill_pts": 1,
+   "tb": "place",
+   "teams": [
+    {
+     "team": "TeamㅤSᴍɢ",
+     "r": [
+      {
+       "kills": 17,
+       "pts": 9
+      },
+      {
+       "kills": 1,
+       "pts": 5
+      },
+      {
+       "kills": 23,
+       "pts": 12
+      }
+     ]
+    },
+    {
+     "team": "team gorkhaX",
+     "r": [
+      {
+       "kills": 11,
+       "pts": 6
+      },
+      {
+       "kills": 18,
+       "pts": 12
+      },
+      {
+       "kills": 4,
+       "pts": 6
+      }
+     ]
+    },
+    {
+     "team": "Gym_boys",
+     "r": [
+      {
+       "kills": 9,
+       "pts": 12
+      },
+      {
+       "kills": 3,
+       "pts": 8
+      },
+      {
+       "kills": 1,
+       "pts": 7
+      }
+     ]
+    },
+    {
+     "team": "BH HOOD",
+     "r": [
+      {
+       "kills": 7,
+       "pts": 5
+      },
+      {
+       "kills": 13,
+       "pts": 9
+      },
+      {
+       "kills": 2,
+       "pts": 3
+      }
+     ]
+    },
+    {
+     "team": "MALVORAK",
+     "r": [
+      {
+       "kills": 6,
+       "pts": 7
+      },
+      {
+       "kills": 3,
+       "pts": 7
+      },
+      {
+       "kills": 6,
+       "pts": 8
+      }
+     ]
+    },
+    {
+     "team": "Paragon esports",
+     "r": [
+      {
+       "kills": 6,
+       "pts": 3
+      },
+      {
+       "kills": 4,
+       "pts": 6
+      },
+      {
+       "kills": 5,
+       "pts": 9
+      }
+     ]
+    },
+    {
+     "team": "PRIME FORCE",
+     "r": [
+      {
+       "kills": 3,
+       "pts": 2
+      },
+      {
+       "kills": 11,
+       "pts": 4
+      },
+      {
+       "kills": 1,
+       "pts": 5
+      }
+     ]
+    },
+    {
+     "team": "JD ESPORTS",
+     "r": [
+      {
+       "kills": 1,
+       "pts": 8
+      },
+      {
+       "kills": 1,
+       "pts": 2
+      },
+      {
+       "kills": 4,
+       "pts": 4
+      }
+     ]
+    },
+    {
+     "team": "YOUTH ESPORTS",
+     "r": [
+      {
+       "kills": 8,
+       "pts": 4
+      },
+      {
+       "kills": 2,
+       "pts": 3
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      }
+     ]
+    },
+    {
+     "team": "TEAM AYAKA",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "JD Free Fire Open #37",
    "date": "Sat, Nov 28",
    "start": "2026-11-28T20:00:00+05:45",
