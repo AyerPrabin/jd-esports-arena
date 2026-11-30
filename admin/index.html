@@ -70,6 +70,25 @@ details[open]>.dsum-sm::before{content:'▾ '}
 .modal-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;max-width:720px;width:100%;position:relative}
 .modal-close{position:absolute;top:14px;right:14px;background:transparent;border:1px solid var(--line);color:var(--cream);border-radius:8px;padding:5px 10px;font-size:.86rem;cursor:pointer}
 .modal-close:hover{border-color:var(--gold)}
+/* JD dialog (replaces browser confirm/alert, 30 Nov 2026) */
+.jdd-ov{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,4,10,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:jddF .15s ease-out}
+.jdd{position:relative;width:min(420px,100%);padding:22px 22px 18px;border-radius:20px;background:linear-gradient(165deg,var(--panel-2),var(--panel));border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.6);animation:jddP .18s cubic-bezier(.2,.9,.3,1.2);overflow:hidden}
+.jdd::before{content:'';position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-l),transparent)}
+.jdd.danger::before{background:linear-gradient(90deg,#e36b6b,#f2a0a0,transparent)}
+.jdd-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;background:rgba(201,168,76,.12);border:1px solid var(--gold-m);margin-bottom:12px}
+.jdd.danger .jdd-ic{background:rgba(227,107,107,.12);border-color:rgba(227,107,107,.45)}
+.jdd h3{margin:0 0 6px;font-size:1.02rem;color:var(--cream);line-height:1.35}
+.jdd p{margin:0;font-size:.84rem;line-height:1.5;color:var(--silver);white-space:pre-line;max-height:50vh;overflow:auto}
+.jdd-b{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.jdd-b button{min-width:96px;padding:11px 18px;border-radius:30px;font:inherit;font-weight:700;font-size:.86rem;cursor:pointer;transition:transform .12s,filter .12s}
+.jdd-b button:active{transform:scale(.97)}
+.jdd-no{background:transparent;color:var(--cream);border:1px solid var(--line)}.jdd-no:hover{border-color:var(--silver)}
+.jdd-ok{background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#0a0a12;border:none;box-shadow:0 6px 18px rgba(201,168,76,.3)}.jdd-ok:hover{filter:brightness(1.08)}
+.jdd.danger .jdd-ok{background:linear-gradient(135deg,#f08a8a,#d95454);color:#fff;box-shadow:0 6px 18px rgba(227,107,107,.3)}
+.jdd-b button:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
+@keyframes jddF{from{opacity:0}}@keyframes jddP{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@media(max-width:480px){.jdd-ov{align-items:flex-end;padding:12px}.jdd-b button{flex:1}}
+@media(prefers-reduced-motion:reduce){.jdd-ov,.jdd{animation:none}}
 .online-count{font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:var(--gold-l)}
 .online-chip{display:inline-block;font-size:.76rem;padding:4px 11px;border-radius:20px;background:var(--bg-2);border:1px solid var(--line);color:var(--cream);margin:3px 4px 0 0}
 .up-search{max-width:260px}
@@ -1646,7 +1665,7 @@ async function archiveResults(){
   if(!name){bo3Msg('Pick a tournament first.','err');return;}
   const results=bo3FinalStandings(data.bo3);
   if(!results.length){bo3Msg('No squads with scores to archive yet.','err');return;}
-  if(!confirm('Permanently archive these final standings for "'+name+'" into player career stats? This can be re-run later if scores change (it overwrites this tournament\'s archived rows), but only do this once results are truly final.'))return;
+  if(!await jdConfirm('Permanently archive these final standings for "'+name+'" into player career stats? This can be re-run later if scores change (it overwrites this tournament\'s archived rows), but only do this once results are truly final.'))return;
   bo3Msg('Archiving…','');
   try{
     const r=await fetch(EDGE_FN_BASE+'/archive-results',{method:'POST',headers:{'Content-Type':'application/json','x-admin-secret':secret},body:JSON.stringify({tournament_slug:name,results})});
@@ -1769,7 +1788,7 @@ async function publishToGitHub(){
   data.tournaments.forEach(t=>growPrize(t,_liveCounts.get(t.name)||0));
   const secret=adminSecret();
   if(!secret){publishMsg('Enter the admin passcode first.','err');return;}
-  if(false&&_lastCleanDropped>0&&!confirm(_lastCleanDropped+' completely blank squad row(s) (no name, logo, or members/scores) will be left out of this publish — that\'s normal for an unused "+ Add squad" row, but Cancel first if you expected one of them to have a name. Publish anyway?')){
+  if(false&&_lastCleanDropped>0&&!await jdConfirm(_lastCleanDropped+' completely blank squad row(s) (no name, logo, or members/scores) will be left out of this publish — that\'s normal for an unused "+ Add squad" row, but Cancel first if you expected one of them to have a name. Publish anyway?')){
     publishMsg('Publish cancelled.','');return;
   }
   /* Publish always uploads this whole in-memory copy, overwriting the live file — if the
@@ -1781,7 +1800,7 @@ async function publishToGitHub(){
       const live=await fetchLatestDoc().catch(()=>null);
       if(live){
         if(JSON.stringify(live)!==JSON.stringify(_loadedSnapshot)){
-          if(!confirm("The live tournaments.json has changed since you loaded it in this editor (e.g. published from another tab, or a team was added elsewhere).\n\nPublishing now will overwrite that with what you see here, erasing those changes.\n\nClick Cancel, then reload this page to pick up the latest data first — you'll need to redo your edit on top of it. Publish anyway?")){
+          if(!await jdConfirm("The live tournaments.json has changed since you loaded it in this editor (e.g. published from another tab, or a team was added elsewhere).\n\nPublishing now will overwrite that with what you see here, erasing those changes.\n\nClick Cancel, then reload this page to pick up the latest data first — you'll need to redo your edit on top of it. Publish anyway?")){
             publishMsg('Publish cancelled — reload this page to pick up the latest data first.','');
             return;
           }
@@ -2224,7 +2243,7 @@ async function sendAnnouncement(){
     if(!player_tags.length){anMsg('Nobody is confirmed for "'+esc(tname)+'" yet — nothing sent.','err');return;}
     who=player_tags.length+' player(s) registered for "'+tname+'"';
   }
-  if(!confirm('Send this to '+who+'?'))return;
+  if(!await jdConfirm('Send this to '+who+'?'))return;
   anMsg('Sending…','');
   try{
     const r=await fetch(EDGE_FN_BASE+'/send-notification',{method:'POST',headers:{'Content-Type':'application/json','x-admin-secret':secret},body:JSON.stringify({title,body,player_tags})});
@@ -2279,7 +2298,7 @@ let _waPlayer=null;
 async function waResetPin(){
   if(!_waPlayer)return;
   const who=_waPlayer.username?'@'+_waPlayer.username:(_waPlayer.player_tag||'this player');
-  if(!confirm(`Reset the wallet PIN of ${who}? Do this only after checking it is really them, because whoever holds this account can then set a new PIN.`))return;
+  if(!await jdConfirm(`Reset the wallet PIN of ${who}? Do this only after checking it is really them, because whoever holds this account can then set a new PIN.`))return;
   try{const d=await waCall({action:'reset_pin',player_id:_waPlayer.id});waMsg(d.ok?`PIN reset. ${who} was told to create a new one.`:`${who} has no wallet PIN.`,d.ok?'ok':'');}
   catch(e){waMsg(e.message,'err');}
 }
@@ -2347,7 +2366,7 @@ async function walletCredit(){
   if(!_waPlayer)return;
   const amount=parseInt(document.getElementById('wa-amt').value,10),ref=document.getElementById('wa-ref').value.trim(),note='';
   if(!amount||amount<1){waMsg('Enter the number of points to add.','err');return;}
-  if(!confirm(`Add ${amount} points to ${_waPlayer.username||_waPlayer.player_tag}?`))return;
+  if(!await jdConfirm(`Add ${amount} points to ${_waPlayer.username||_waPlayer.player_tag}?`))return;
   const btn=document.getElementById('wa-credit');btn.disabled=true;waMsg('Adding…','');
   try{
     const d=await waCall({action:'credit',player_id:_waPlayer.id,amount,ref,note});
@@ -2397,7 +2416,7 @@ async function refundDo(id,what){
     if(!amount||amount<1){msg.textContent='Enter the points to refund.';return;}
     if(!reason){msg.textContent='Write a reason - the player sees it.';return;}}
   if(!amount||amount<1){msg.textContent='Enter the points to refund.';return;}
-  if(!confirm(`Refund ${amount} points to ${who}${id?' for this '+what:''}?`))return;
+  if(!await jdConfirm(`Refund ${amount} points to ${who}${id?' for this '+what:''}?`))return;
   msg.textContent='Refunding…';
   try{
     const d=await waCall({action:'refund',player_id:_waPlayer.id,ledger_id:id,amount,reason});
@@ -2580,7 +2599,7 @@ function auRender(box,d){
 async function zsRun(dry){
   const out=document.getElementById('zs-out'),secret=adminSecret();
   if(!secret){out.textContent='Enter the admin passcode first.';return;}
-  if(!dry&&!confirm('Make the squad chats now? Players get a notification.'))return;
+  if(!dry&&!await jdConfirm('Make the squad chats now? Players get a notification.'))return;
   out.textContent=dry?'ZULU is grouping players…':'Making squads…';
   try{const r=await fetch(EDGE_FN_BASE+'/zulu-squad-match',{method:'POST',headers:{'Content-Type':'application/json','x-admin-secret':secret},body:JSON.stringify({dry_run:!!dry})});
     const d=await r.json().catch(()=>({error:'Not deployed yet'}));if(!r.ok||d.error)throw new Error(d.error||r.status);
@@ -2606,7 +2625,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-pv-act]');if(!b)return;
   const card=b.closest('[data-pv]'),yes=b.dataset.pvAct==='yes',res=card.querySelector('.pv-res');
   let note=null;
-  if(yes){if(!confirm('Give this player 1 free-entry card (30 days)? 10,000+ views gets the lucky draw.'))return;}
+  if(yes){if(!await jdConfirm('Give this player 1 free-entry card (30 days)? 10,000+ views gets the lucky draw.'))return;}
   else{note=prompt('Why not approved? The player sees this.','Under 1,000 views or missing @ayer_fire / #AyerFire / #JDEsports');if(note===null)return;}
   card.querySelectorAll('button').forEach(x=>x.disabled=true);res.textContent='Saving…';
   const {data:tier,error}=await sb.rpc('promo_review',{p_id:+card.dataset.pv,p_approve:yes,p_note:note||null});
@@ -2630,8 +2649,8 @@ async function loadSecurity(){
 async function setLock(lock){
   const reason=lock?prompt('Why are you locking? (shown to you in the admin panel)','Manual lock by admin'):null;
   if(lock&&reason===null)return;
-  if(!lock&&!confirm('Unlock and resume payments? Only do this once the problem is fixed.'))return;
-  try{await waCall({action:lock?'lock':'unlock',reason});loadSecurity();}catch(e){alert(e.message);}
+  if(!lock&&!await jdConfirm('Unlock and resume payments? Only do this once the problem is fixed.'))return;
+  try{await waCall({action:lock?'lock':'unlock',reason});loadSecurity();}catch(e){jdAlert(e.message);}
 }
 /* ── moderators (mod-panel Edge Function, admin secret) ── */
 function modMsg(t,c){const el=document.getElementById('mod-msg');if(el){el.textContent=t;el.className='hint '+(c||'');}}
@@ -2648,7 +2667,7 @@ async function hostNames(){
   box.innerHTML=(data||[]).length?(data||[]).map(r=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1;min-width:180px">@${esc(r.handle)} wants <b>${esc(r.pending_name)}</b>${r.display_name?` <span class="hint">(now ${esc(r.display_name)})</span>`:''}</span><button class="btn" data-hn="${esc(r.handle)}" data-ok="1">Approve</button><button class="btn ghost" data-hn="${esc(r.handle)}" data-ok="0">Reject</button></div>`).join(''):'Nothing waiting.';
   box.querySelectorAll('[data-hn]').forEach(b=>b.onclick=async()=>{
     b.disabled=true; const {error:e}=await sb.rpc('host_name_review',{p_handle:b.dataset.hn,p_ok:b.dataset.ok==='1'});
-    if(e){ alert(e.message); b.disabled=false; return; } hostNames(); });
+    if(e){ jdAlert(e.message); b.disabled=false; return; } hostNames(); });
 }
 /* the admin uploads an invited host's photo: shrunk to a 256 px JPEG here, then mod-panel host_photo stores it for chats and event cards */
 function hostPhoto(h){
@@ -2683,7 +2702,7 @@ async function commList(){
     const rows=await modCall({action:'commission_list'});
     box.innerHTML=rows.length?`<table style="width:100%;font-size:.8rem;border-collapse:collapse;margin-top:10px">${rows.map(r=>`<tr style="border-bottom:1px solid var(--line)"><td style="padding:6px 4px"><b>${esc(r.slug)}</b><br><span class="hint">${esc(r.mod_email)} · ${+r.pct||0}% · ${+r.squads} squads · ${+r.collected} points paid${r.agreed?'':' · agreement not accepted'}${r.winner?'':' · not finished'}</span></td><td style="padding:6px 4px;text-align:right;white-space:nowrap">${r.settled?`<span class="tag">${r.settled==='paid'?'Paid '+(+r.settled_amount):'Not owed'}</span>`:`<b>${+r.amount}</b> <button class="btn" style="font-size:.7rem;padding:4px 10px" data-cs="paid" data-s="${esc(r.slug)}"${r.amount>0?'':' disabled'}>Mark paid</button> <button class="btn ghost" style="font-size:.7rem;padding:4px 10px" data-cs="void" data-s="${esc(r.slug)}">Not owed</button> <button class="btn ghost" style="font-size:.7rem;padding:4px 10px" data-ca="${esc(r.slug)}">Change mod</button>`}</td></tr>`).join('')}</table>`:'<p class="hint">No events yet. One appears when a mod with a rate sends a room code.</p>';
     box.querySelectorAll('[data-cs]').forEach(b=>b.onclick=async()=>{
-      if(!confirm((b.dataset.cs==='paid'?'Mark this as paid for ':'Mark nothing owed for ')+b.dataset.s+'? This can\'t be changed.'))return;
+      if(!await jdConfirm((b.dataset.cs==='paid'?'Mark this as paid for ':'Mark nothing owed for ')+b.dataset.s+'? This can\'t be changed.'))return;
       try{ await modCall({action:'commission_settle',slug:b.dataset.s,status:b.dataset.cs}); commList(); }catch(e){cmMsg('comm-msg',e.message,'err');}
     });
     box.querySelectorAll('[data-ca]').forEach(b=>b.onclick=async()=>{
@@ -2712,7 +2731,7 @@ async function modAdd(){
   catch(e){modMsg(e.message,'err');}
 }
 async function modRemove(email){
-  if(!confirm('Remove moderator '+email+'?'))return;
+  if(!await jdConfirm('Remove moderator '+email+'?'))return;
   try{ await modCall({action:'mod_remove',email}); modMsg('Removed.','ok'); modList(); }catch(e){modMsg(e.message,'err');}
 }
 
@@ -2738,7 +2757,7 @@ async function megaList(){
 async function megaSave(){
   const v=id=>document.getElementById(id).value.trim(),d=v('mg-close');
   if(!v('mg-slug')||!d){mgMsg('Enter the event name and the closing date.','err');return;}
-  if(!confirm(`Save ${v('mg-slug')}: ${v('mg-min')}-${v('mg-max')} squads, ${v('mg-entry')} points entry, Rs ${v('mg-pool')} prize pool, closes ${d}? The event card is published on the site.`))return;
+  if(!await jdConfirm(`Save ${v('mg-slug')}: ${v('mg-min')}-${v('mg-max')} squads, ${v('mg-entry')} points entry, Rs ${v('mg-pool')} prize pool, closes ${d}? The event card is published on the site.`))return;
   mgMsg('Saving…','');
   try{
     const r=await modCall({action:'mega_save',slug:v('mg-slug'),headline:v('mg-head'),min:+v('mg-min'),max:+v('mg-max'),entry:+v('mg-entry'),
@@ -2819,7 +2838,7 @@ async function opGrant(){
   if(!_opPlayer)return;
   const tier=document.getElementById('op-tier').value,days=parseInt(document.getElementById('op-days').value,10),note=document.getElementById('op-note').value.trim();
   if(!days||days<1){opMsg('Enter the number of days.','err');return;}
-  if(!confirm(`Give ${days} free days of Optimizer ${tier==='max'?'Max':'Pro'} to ${_opPlayer.username||_opPlayer.player_tag}?`))return;
+  if(!await jdConfirm(`Give ${days} free days of Optimizer ${tier==='max'?'Max':'Pro'} to ${_opPlayer.username||_opPlayer.player_tag}?`))return;
   const btn=document.getElementById('op-grant');btn.disabled=true;opMsg('Saving…','');
   try{
     const effect=tier==='max'?document.getElementById('op-fx').value:'';
@@ -2830,12 +2849,12 @@ async function opGrant(){
   }catch(e){opMsg(e.message,'err');btn.disabled=false;}
 }
 async function opEnd(){
-  if(!_opPlayer||!confirm(`End ${_opPlayer.username||_opPlayer.player_tag}'s Optimizer plan now? No points are refunded.`))return;
+  if(!_opPlayer||!await jdConfirm(`End ${_opPlayer.username||_opPlayer.player_tag}'s Optimizer plan now? No points are refunded.`))return;
   try{await opCall({action:'end',player_id:_opPlayer.id});_opPlayer.expires_at=new Date().toISOString();opMsg('Plan ended.','ok');opOpen(_opPlayer);}
   catch(e){opMsg(e.message,'err');}
 }
 async function opRevoke(id){
-  if(!confirm('Unlink this PC? The app on it will ask to sign in again.'))return;
+  if(!await jdConfirm('Unlink this PC? The app on it will ask to sign in again.'))return;
   try{await opCall({action:'revoke_device',id});opMsg('PC unlinked.','ok');if(_opPlayer)opOpen(_opPlayer);}
   catch(e){opMsg(e.message,'err');}
 }
@@ -2868,7 +2887,7 @@ async function loadChallenges(){
     box.innerHTML=(disp||'<p class="hint">No disputes 🎉</p>')+rec;
     box.querySelectorAll('[data-chg]').forEach(b=>b.onclick=async()=>{
       const o=b.dataset.o, ps=b.closest('.card').querySelector('[data-pun]'), lock=o==='rule_void'&&ps?parseInt(ps.value,10):0, fine=o==='rule_void'?(()=>{const f=Math.round(+(b.closest('.card').querySelector('[data-fine]')||{}).value||0);return f<0?0:f>20?20:f;})():0;
-      if(!confirm(o==='refund'?'Refund both players their stake?':o==='rule_void'?'Rule broken: refund both stakes. Rule breaker: '+(ps?ps.options[ps.selectedIndex].text.toLowerCase():'warning only')+(fine?', fine '+fine+' pts to the reporter':'')+'?':o==='rule_reject'?'No proof: the result stands?':'Pay the whole pot to this side?'))return;
+      if(!await jdConfirm(o==='refund'?'Refund both players their stake?':o==='rule_void'?'Rule broken: refund both stakes. Rule breaker: '+(ps?ps.options[ps.selectedIndex].text.toLowerCase():'warning only')+(fine?', fine '+fine+' pts to the reporter':'')+'?':o==='rule_reject'?'No proof: the result stands?':'Pay the whole pot to this side?'))return;
       b.disabled=true;
       try{await waCall({action:'resolve_challenge',id:b.dataset.chg,outcome:o,lock_days:lock,fine});chgMsg('Done — both players were notified.','ok');loadChallenges();}catch(e){chgMsg(e.message,'err');b.disabled=false;}
     });
@@ -2900,7 +2919,7 @@ async function loadLoads(){
     box.querySelectorAll('[data-wl-ok]').forEach(b=>b.onclick=()=>resolveLoad(b,b.dataset.wlOk,true));
     box.querySelectorAll('[data-wl-no]').forEach(b=>b.onclick=()=>resolveLoad(b,b.dataset.wlNo,false));
     box.querySelectorAll('[data-wl-match]').forEach(b=>b.onclick=async()=>{
-      if(!confirm(b.textContent.replace('📲 ','')+'\n\nAdd these points to the player?'))return;
+      if(!await jdConfirm(b.textContent.replace('📲 ','')+'\n\nAdd these points to the player?'))return;
       b.disabled=true;
       try{await waCall({action:'match_load',id:b.dataset.wlMatch,payment_id:+b.dataset.pay});wlMsg('Matched and added. The player was notified.','ok');loadLoads();}
       catch(e){b.disabled=false;wlMsg(e.message,'err');}
@@ -2926,7 +2945,7 @@ async function relayStatus(){
 async function resolveLoad(btn,id,approve){
   const amount=parseInt((document.getElementById('wl-amt-'+id)||{}).value,10),note=(document.getElementById('wl-note-'+id)||{}).value||'';
   if(approve&&!(amount>0)){wlMsg('Enter the points to add.','err');return;}
-  if(!confirm(approve?`Add ${amount} points to this player? Only do this if the payment is in your eSewa.`:'Reject this payment screenshot?'))return;
+  if(!await jdConfirm(approve?`Add ${amount} points to this player? Only do this if the payment is in your eSewa.`:'Reject this payment screenshot?'))return;
   btn.disabled=true;
   try{
     const d=await waCall({action:'resolve_load',id,approve,amount,note});
@@ -2952,7 +2971,7 @@ async function loadWithdrawals(){
   }catch(e){waMsg(e.message,'err');}
 }
 async function resolveWithdrawal(btn,id,paid){
-  if(!confirm(paid?'Mark this withdrawal as paid? Only do this after sending the money on eSewa.':'Reject this withdrawal and return the points to the player?'))return;
+  if(!await jdConfirm(paid?'Mark this withdrawal as paid? Only do this after sending the money on eSewa.':'Reject this withdrawal and return the points to the player?'))return;
   btn.disabled=true;
   try{
     await waCall({action:'resolve',id,paid,payout_ref:(document.getElementById('wp-'+id)||{}).value||''});
@@ -3101,7 +3120,7 @@ async function tmSwap(id){
   const secret=adminSecret();if(!secret){tmMsg('Enter the admin passcode first.','err');return;}
   const a=_teams.find(x=>x.id===_swapFrom),b=_teams.find(x=>x.id===id);_swapFrom=null;
   if(!a||!b){renderTeamsAdmin();return;}
-  if(!confirm('Swap the slots of "'+(a.squad_name||'?')+'" and "'+(b.squad_name||'?')+'"?\n\nBoth squads get a notification with their new slot.')){renderTeamsAdmin();return;}
+  if(!await jdConfirm('Swap the slots of "'+(a.squad_name||'?')+'" and "'+(b.squad_name||'?')+'"?\n\nBoth squads get a notification with their new slot.')){renderTeamsAdmin();return;}
   tmMsg('Swapping…','');
   try{
     const res=await fetch(EDGE_FN_BASE+'/admin-swap-slots',{method:'POST',headers:{'Content-Type':'application/json','x-admin-secret':secret},body:JSON.stringify({a:a.id,b:b.id})});
@@ -3168,7 +3187,7 @@ function renderReviewsAdmin(){
 async function deleteReviewAdmin(id){
   const secret=adminSecret();
   if(!secret){rvMsg('Enter the admin passcode first.','err');return;}
-  if(!confirm('Permanently remove this review?'))return;
+  if(!await jdConfirm('Permanently remove this review?'))return;
   rvMsg('Removing…','');
   try{
     const r=await fetch(EDGE_FN_BASE+'/delete-review',{method:'POST',headers:{'Content-Type':'application/json','x-admin-secret':secret},body:JSON.stringify({review_id:id})});
@@ -3224,7 +3243,7 @@ async function actionReport(id,action){
     const ident=(document.getElementById('ban-id-'+id)||{}).value||'';
     const reason=(document.getElementById('ban-reason-'+id)||{}).value||'';
     if(!ident.trim()||!reason.trim()){rpMsg('Fill in who to ban and a public reason first.','err');return;}
-    if(!confirm('Ban "'+ident+'" and remove their future registration ability? This becomes visible on the public ban list.'))return;
+    if(!await jdConfirm('Ban "'+ident+'" and remove their future registration ability? This becomes visible on the public ban list.'))return;
     body.ban_identifier=ident.trim();body.reason=reason.trim();
   }else{
   }
@@ -3270,7 +3289,7 @@ async function banDirectly(){
   const identifier=(document.getElementById('bl-identifier').value||'').trim();
   const reason=(document.getElementById('bl-reason').value||'').trim();
   if(!identifier||!reason){blMsg('Fill in who to ban and a public reason first.','err');return;}
-  if(!confirm('Ban "'+identifier+'"? This becomes visible on the public ban list and blocks future registrations.'))return;
+  if(!await jdConfirm('Ban "'+identifier+'"? This becomes visible on the public ban list and blocks future registrations.'))return;
   blMsg('Banning…','');
   try{
     // action-report doubles as the direct-ban path too — report_id is nullable server-side
@@ -3466,7 +3485,7 @@ async function confirmAiRecommendation(id){
     if(rec.recommended_action!=='cancel'){aiMsg('This recommendation was to KEEP the tournament — nothing to confirm here, just dismiss it.','err');return;}
     const t=data.tournaments.find(x=>x.name===rec.target_slug);
     if(!t){aiMsg('Could not find "'+rec.target_slug+'" in the currently loaded tournaments — reload this page first.','err');return;}
-    if(!confirm('Set "'+rec.target_slug+'" to CANCELLED and publish immediately? Anyone already paid/registered will need a manual refund/follow-up — this does not handle that.'))return;
+    if(!await jdConfirm('Set "'+rec.target_slug+'" to CANCELLED and publish immediately? Anyone already paid/registered will need a manual refund/follow-up — this does not handle that.'))return;
     t.status='cancelled';
     gen();
     await publishToGitHub();
@@ -3543,6 +3562,29 @@ function renderAiHistory(){
   staggerReveal(box);
 }
 
+/* JD dialog: styled replacement for the browser's confirm()/alert() boxes. await jdConfirm(msg) -> true/false.
+   Red button for risky words (ban, remove, reject, cancel...). Enter = yes, Esc / tap outside = no. */
+function jdDialog(msg,alertOnly){
+  return new Promise(res=>{
+    msg=String(msg==null?'':msg);const prev=document.activeElement;
+    const parts=msg.split(/\n\s*\n/),short=msg.length<=110;
+    const head=parts.length>1?parts[0]:short?msg:'',body=parts.length>1?parts.slice(1).join('\n\n'):short?'':msg;
+    const danger=!alertOnly&&/\b(ban|remove|reject|delete|permanently|cancel(led)?|unlink|end|overwrite|erasing|reset)\b/i.test(msg);
+    const ov=document.createElement('div');ov.className='jdd-ov';
+    ov.innerHTML=`<div class="jdd${danger?' danger':''}" role="${alertOnly?'alertdialog':'dialog'}" aria-modal="true" aria-labelledby="jdd-h">
+      <div class="jdd-ic" aria-hidden="true">${alertOnly?'ℹ️':danger?'⚠️':'✅'}</div>
+      <h3 id="jdd-h">${esc(head||(alertOnly?'Heads up':'Please confirm'))}</h3>${body?`<p>${esc(body)}</p>`:''}
+      <div class="jdd-b">${alertOnly?'':'<button class="jdd-no" type="button">Cancel</button>'}<button class="jdd-ok" type="button">${alertOnly?'OK':danger?'Yes, do it':'Confirm'}</button></div></div>`;
+    const done=v=>{document.removeEventListener('keydown',key,true);ov.remove();if(prev&&prev.focus)prev.focus();res(v);};
+    const key=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false);}else if(e.key==='Enter'&&document.activeElement&&!document.activeElement.classList.contains('jdd-no')){e.preventDefault();e.stopPropagation();done(true);}
+      else if(e.key==='Tab'){const b=[...ov.querySelectorAll('button')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?b.length-1:1))%b.length].focus();}};
+    ov.querySelector('.jdd-ok').onclick=()=>done(true);const no=ov.querySelector('.jdd-no');if(no)no.onclick=()=>done(false);
+    ov.onclick=e=>{if(e.target===ov)done(!!alertOnly);};
+    document.addEventListener('keydown',key,true);document.body.appendChild(ov);
+    (danger&&no?no:ov.querySelector('.jdd-ok')).focus();
+  });
+}
+const jdConfirm=m=>jdDialog(m,false),jdAlert=m=>jdDialog(m,true);
 /* The confirm() popups removed from routine actions were also what stopped a double click
    from sending twice. guard() keeps that: a second call with the same arguments is ignored
    while the first is still running. */
