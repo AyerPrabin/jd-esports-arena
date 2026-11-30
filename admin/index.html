@@ -268,20 +268,56 @@ h2[id]{scroll-margin-top:64px}
 .md-pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .md-pick button{border:1px solid var(--line);background:none;color:var(--silver);border-radius:999px;padding:5px 10px;font:inherit;font-size:.74rem;cursor:pointer}
 .md-pick button.on{border-color:var(--gold);color:var(--gold-l)}
-/* active users (active_users.sql) */
-.au-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.au-k div{padding:12px;border-radius:14px;background:var(--panel-2,#151D2E);border:1px solid var(--line,rgba(255,255,255,.08))}
-.au-k b{display:block;font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
-.au-k span{font-size:.72rem;opacity:.75}
-.au-k small{display:block;font-size:.68rem;opacity:.6;margin-top:2px}
-.au-k .on b{color:#5EDB95}
-.au-sub{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 4px;font-size:.76rem;opacity:.8}
-.au-ch{position:relative;margin-top:8px;padding:10px 12px 6px;border-radius:14px;background:var(--panel-2,#151D2E);border:1px solid var(--line,rgba(255,255,255,.08))}
-.au-ch svg{display:block;width:100%;height:110px}
-.au-ch rect{fill:#FFC83D;opacity:.85}.au-ch rect.t{fill:#FFDD85;opacity:1}
-.au-ch .ax{display:flex;justify-content:space-between;font-size:.66rem;opacity:.6;margin-top:2px}
-.au-tip{position:absolute;top:6px;right:12px;font-size:.74rem;opacity:.85}
-@media(max-width:560px){.au-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* active users (active_users.sql) - v2 30 Nov 2026 */
+.au-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.au-t{position:relative;overflow:hidden;padding:14px 14px 12px;border-radius:16px;background:linear-gradient(160deg,var(--panel-2) 0%,var(--panel) 100%);border:1px solid var(--line)}
+.au-t::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--gold-m),transparent)}
+.au-t.on::before{background:linear-gradient(90deg,#3fbf7f,transparent)}
+.au-t .l{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--silver);letter-spacing:.02em}
+.au-t b{display:block;margin:6px 0 2px;font-size:1.9rem;line-height:1;font-weight:700;color:var(--cream);font-variant-numeric:tabular-nums}
+.au-t.on b{color:#5EDB95}
+.au-t small{display:block;font-size:.66rem;color:var(--body)}
+.au-dot{width:8px;height:8px;border-radius:50%;background:#5EDB95;box-shadow:0 0 0 0 rgba(94,219,149,.6);animation:auPulse 2s infinite}
+@keyframes auPulse{70%{box-shadow:0 0 0 7px rgba(94,219,149,0)}100%{box-shadow:0 0 0 0 rgba(94,219,149,0)}}
+@media(prefers-reduced-motion:reduce){.au-dot{animation:none}}
+.au-d{display:inline-block;margin-top:6px;padding:1px 7px;border-radius:20px;font-size:.66rem;font-weight:600;font-variant-numeric:tabular-nums}
+.au-d.up{color:#5EDB95;background:rgba(94,219,149,.12)}.au-d.dn{color:#f08a8a;background:rgba(227,107,107,.13)}.au-d.eq{color:var(--silver);background:rgba(170,180,204,.1)}
+.au-t svg.sp{position:absolute;right:10px;bottom:10px;width:64px;height:22px;opacity:.9}
+.au-h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.au-c{padding:12px 14px;border-radius:16px;background:var(--panel-2);border:1px solid var(--line);font-size:.74rem;color:var(--silver)}
+.au-c h4{margin:0 0 8px;font-size:.72rem;font-weight:600;color:var(--gold-l);letter-spacing:.04em;text-transform:uppercase}
+.au-c .big{font-size:1.25rem;font-weight:700;color:var(--cream);font-variant-numeric:tabular-nums}
+.au-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0 2px}
+.au-row em{font-style:normal;color:var(--cream);font-weight:600;font-variant-numeric:tabular-nums}
+.au-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.au-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold-m),var(--gold-l))}
+.au-note{margin-top:6px;font-size:.66rem;color:var(--body)}
+.au-ch{position:relative;margin-top:10px;padding:12px 14px 8px;border-radius:16px;background:var(--panel-2);border:1px solid var(--line)}
+.au-ct{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:6px}
+.au-ct h4{margin:0;font-size:.8rem;color:var(--cream);font-weight:600}
+.au-lg{display:flex;gap:12px;font-size:.66rem;color:var(--body)}
+.au-lg span::before{content:'';display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle;background:var(--gold)}
+.au-lg .av::before{background:var(--cream);height:2px}
+.au-lg .nd::before{background:rgba(255,255,255,.12);height:8px}
+.au-plot{position:relative;padding-left:24px}
+.au-ch svg{display:block;width:100%;height:170px;overflow:visible}
+.au-ch .g line{stroke:rgba(255,255,255,.06);stroke-width:1}
+.au-yl{position:absolute;inset:0 auto 0 0;width:24px;pointer-events:none}.au-yl span{position:absolute;right:4px;transform:translateY(-50%);font-size:.6rem;color:var(--body);font-variant-numeric:tabular-nums}
+.au-ch rect.b{fill:var(--gold);transition:opacity .15s}
+.au-ch rect.b.t{fill:var(--gold-l);opacity:.55}
+.au-ch rect.b.nd{fill:rgba(255,255,255,.07)}
+.au-ch rect.b.pk{fill:var(--gold-l)}
+.au-ch rect.hit{fill:transparent;cursor:pointer}
+.au-ch svg.hov rect.b{opacity:.45}.au-ch svg.hov rect.b.on{opacity:1}
+.au-ch path.av{fill:none;stroke:var(--cream);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.8;vector-effect:non-scaling-stroke}
+.au-tt{position:absolute;pointer-events:none;transform:translate(-50%,-100%);margin-top:-8px;padding:6px 9px;border-radius:10px;background:#0a0f1c;border:1px solid var(--gold-m);font-size:.7rem;color:var(--silver);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;transition:opacity .12s}
+.au-tt b{display:block;color:var(--cream);font-size:.82rem}
+.au-ax{display:flex;justify-content:space-between;font-size:.64rem;color:var(--body);margin-top:4px;padding-left:24px}
+.au-ins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.au-ins div{font-size:.66rem;color:var(--body)}.au-ins b{display:block;font-size:.95rem;color:var(--cream);font-variant-numeric:tabular-nums}
+.au-ft{margin-top:8px;font-size:.64rem;color:var(--body);text-align:right}
+@media(max-width:700px){.au-h{grid-template-columns:1fr}}
+@media(max-width:560px){.au-k{grid-template-columns:repeat(2,minmax(0,1fr))}.au-t b{font-size:1.6rem}.au-t svg.sp{display:none}.au-ins{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Phones (10 Nov 2026): a smaller title, the section tabs show they swipe, a smaller ZULU
    button that doesn't sit on the Quick actions, and room at the bottom so it never covers the last item */
 .hist-more{display:block;width:100%;margin:10px 0 4px}
@@ -2473,19 +2509,72 @@ async function auLoad(){
   const box=document.getElementById('au-box');if(!box||!sb)return;
   const {data:d,error}=await sb.rpc('admin_active_users');
   if(error){box.innerHTML='<p class="hint">'+esc(/staff|admin/i.test(error.message)?'Sign in with Google (top of the page) to see active users.':error.message)+'</p>';return;}
-  const n=x=>(+x||0).toLocaleString(),pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
-  const days=d.days||[],max=Math.max(1,...days.map(x=>+x.n||0)),W=300,H=100,bw=W/Math.max(1,days.length);
-  const bars=days.map((x,i)=>{const h=Math.max(1,Math.round((+x.n||0)/max*(H-6)));return `<rect class="${i===days.length-1?'t':''}" x="${(i*bw+1).toFixed(1)}" y="${H-h}" width="${Math.max(1,bw-2).toFixed(1)}" height="${h}" rx="1.5" data-i="${i}"><title>${esc(x.d)}: ${n(x.n)} players</title></rect>`;}).join('');
+  auRender(box,d);
+}
+function auRender(box,d){
+  const n=x=>(+x||0).toLocaleString(),pc=(a,b)=>b?Math.round(a/b*100):0;
+  const days=(d.days||[]).map(x=>({d:String(x.d).slice(0,10),n:+x.n||0}));
+  const fst=days.find(x=>x.d>='2026-11-03'&&x.n>0),HIST=fst?fst.d:'2026-11-03'; // history starts 3 Nov; empty days before the first count = no data, not zero
+  const L=days.length,today=days[L-1],full=days.slice(0,-1).filter(x=>x.d>=HIST); // complete days with data
   const fd=s=>new Date(s+'T00:00:00').toLocaleDateString([], {day:'numeric',month:'short'});
+  const wd=s=>new Date(s+'T00:00:00').toLocaleDateString([], {weekday:'short'});
+  const avg=a=>a.length?a.reduce((t,x)=>t+x.n,0)/a.length:0;
+  const last7=full.slice(-7),prev7=full.slice(-14,-7),yday=full[full.length-1];
+  const delta=(a,b,unit)=>{if(!b)return '<span class="au-d eq">no earlier data</span>';const p=Math.round((a-b)/b*100);
+    return `<span class="au-d ${p>2?'up':p<-2?'dn':'eq'}">${p>0?'▲':p<0?'▼':'•'} ${Math.abs(p)}% ${unit}</span>`;};
+  const spark=a=>{if(a.length<2)return '';const m=Math.max(1,...a.map(x=>x.n)),w=64/(a.length-1);
+    return `<svg class="sp" viewBox="0 0 64 22" preserveAspectRatio="none" aria-hidden="true"><path d="${a.map((x,i)=>(i?'L':'M')+(i*w).toFixed(1)+' '+(20-x.n/m*18).toFixed(1)).join('')}" fill="none" stroke="#c9a84c" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;};
+  const a7=avg(last7),p7=avg(prev7),best=full.reduce((m,x)=>x.n>(m?m.n:-1)?x:m,null);
+  const stick=pc(d.dau,d.mau),wstick=pc(d.wau,d.mau),appP=pc(d.app,d.total),actP=pc(d.mau,d.total);
+  const lvl=v=>v>=20?'great':v>=10?'OK':'low';
+  /* chart: bars + 7-day average line + gridlines */
+  const W=600,H=160,PL=0,PT=8,PB=4,cw=W-PL,bw=cw/Math.max(1,L);
+  const mx=Math.max(1,...days.map(x=>x.n)),step=Math.max(1,Math.ceil(mx/4/5)*5),top=step*4;
+  const y=v=>PT+(H-PT-PB)*(1-v/top);
+  let grid='',yl='';for(let i=0;i<=4;i++){const v=step*i,yy=y(v).toFixed(1);grid+=`<line x1="${PL}" x2="${W}" y1="${yy}" y2="${yy}"/>`;yl+=`<span style="top:${(yy/H*100).toFixed(2)}%">${v}</span>`;}
+  const bars=days.map((x,i)=>{const nd=x.d<HIST,h=nd?3:Math.max(2,y(0)-y(x.n)),cls=nd?'nd':i===L-1?'t':best&&x.d===best.d?'pk':'';
+    const bx=(PL+i*bw+1.5).toFixed(1),bwid=Math.max(1,bw-3).toFixed(1);
+    return `<rect class="b ${cls}" data-i="${i}" x="${bx}" y="${(y(0)-h).toFixed(1)}" width="${bwid}" height="${h.toFixed(1)}" rx="3"/>`;}).join('');
+  const hits=days.map((x,i)=>`<rect class="hit" data-i="${i}" x="${(PL+i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}"><title>${esc(fd(x.d))}: ${x.d<HIST?'no data':n(x.n)+' players'}</title></rect>`).join('');
+  const ma=days.map((x,i)=>{if(x.d<HIST||i===L-1)return null;const w=days.slice(Math.max(0,i-6),i+1).filter(z=>z.d>=HIST);return w.length>=3?{i,v:avg(w)}:null;}).filter(Boolean);
+  const line=ma.length>1?`<path class="av" d="${ma.map((p,k)=>(k?'L':'M')+(PL+p.i*bw+bw/2).toFixed(1)+' '+y(p.v).toFixed(1)).join('')}"/>`:'';
   box.innerHTML=`<div class="au-k" id="au-k-live">
-      <div class="on"><span>Online now</span><b>${n(d.online)}</b><small>last 3 minutes</small></div>
-      <div><span>Daily active</span><b>${n(d.dau)}</b><small>last 24 hours</small></div>
-      <div><span>Weekly active</span><b>${n(d.wau)}</b><small>last 7 days</small></div>
-      <div><span>Monthly active</span><b>${n(d.mau)}</b><small>last 30 days</small></div></div>
-    <div class="au-sub"><span>👤 ${n(d.total)} players total</span><span>🆕 ${n(d.new_1)} new today · ${n(d.new_7)} this week · ${n(d.new_30)} this month</span><span>${n(d.app)} with the app</span><span title="Daily ÷ monthly active: how many monthly players come back every day">🔁 Stickiness ${pct(d.dau,d.mau)}</span></div>
-    ${days.length?`<div class="au-ch"><span class="au-tip" id="au-tip">Today: ${n(days[days.length-1].n)} players</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Players active each day, last 30 days">${bars}</svg>
-      <div class="ax"><span>${esc(fd(days[0].d))}</span><span>Players active per day (Nepal time). History starts 3 Nov 2026.</span><span>Today</span></div></div>`:''}`;
-  box.querySelectorAll('rect').forEach(r=>{const x=days[+r.dataset.i];const show=()=>{document.getElementById('au-tip').textContent=fd(x.d)+': '+n(x.n)+' players';};r.onmouseenter=show;r.onclick=show;});
+      <div class="au-t on"><span class="l"><i class="au-dot"></i>Online now</span><b>${n(d.online)}</b><small>active in the last 3 minutes</small></div>
+      <div class="au-t"><span class="l">☀️ Daily active</span><b>${n(d.dau)}</b><small>last 24 hours</small>${yday?delta(d.dau,yday.n,'vs yesterday'):''}${spark(full.slice(-14))}</div>
+      <div class="au-t"><span class="l">📅 Weekly active</span><b>${n(d.wau)}</b><small>last 7 days · ${Math.round(a7)} a day</small>${delta(a7,p7,'vs last week')}</div>
+      <div class="au-t"><span class="l">🗓 Monthly active</span><b>${n(d.mau)}</b><small>last 30 days · ${actP}% of all players</small></div></div>
+    <div class="au-h">
+      <div class="au-c"><h4>👥 Players</h4><span class="big">${n(d.total)}</span> registered
+        <div class="au-row"><span>New today</span><em>${n(d.new_1)}</em></div>
+        <div class="au-row"><span>New this week</span><em>${n(d.new_7)}</em></div>
+        <div class="au-row"><span>New this month</span><em>${n(d.new_30)}</em></div>
+        <div class="au-note">${pc(d.new_30,d.total)}% of all players joined in the last 30 days</div></div>
+      <div class="au-c"><h4>📱 App installs</h4><span class="big">${n(d.app)}</span> of ${n(d.total)}
+        <div class="au-row"><span>Players with the app</span><em>${appP}%</em></div><div class="au-bar"><i style="width:${appP}%"></i></div>
+        <div class="au-row"><span>Active this month</span><em>${actP}%</em></div><div class="au-bar"><i style="width:${actP}%"></i></div>
+        <div class="au-note">${n(Math.max(0,d.total-d.app))} players use the website only</div></div>
+      <div class="au-c"><h4>🔁 Coming back</h4><span class="big">${stick}%</span> daily stickiness
+        <div class="au-row"><span>Daily ÷ monthly</span><em>${stick}% · ${lvl(stick)}</em></div><div class="au-bar"><i style="width:${Math.min(100,stick)}%"></i></div>
+        <div class="au-row"><span>Weekly ÷ monthly</span><em>${wstick}%</em></div><div class="au-bar"><i style="width:${Math.min(100,wstick)}%"></i></div>
+        <div class="au-note">Of the ${n(d.mau)} players this month, ${n(d.dau)} came today. 20%+ is great for games.</div></div></div>
+    ${L?`<div class="au-ch"><div class="au-ct"><h4>Players active per day · last 30 days</h4>
+        <div class="au-lg"><span>players</span><span class="av">7-day average</span><span class="nd">no data yet</span></div></div>
+      <div class="au-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Players active each day, last 30 days"><g class="g">${grid}</g>${bars}${line}${hits}</svg><div class="au-yl">${yl}</div><div class="au-tt" id="au-tt"></div></div>
+      <div class="au-ax"><span>${esc(fd(days[0].d))}</span><span>${esc(fd(days[Math.floor(L/2)].d))}</span><span>Today</span></div>
+      <div class="au-ins">
+        <div>Best day<b>${best?n(best.n):'–'}</b>${best?esc(wd(best.d)+' '+fd(best.d)):''}</div>
+        <div>Average a day<b>${Math.round(avg(full))}</b>since ${esc(fd(full[0]?full[0].d:HIST))}</div>
+        <div>Yesterday<b>${yday?n(yday.n):'–'}</b>${yday&&a7?(yday.n>=a7?'above':'below')+' the 7-day average':''}</div>
+        <div>Today so far<b>${n(today.n)}</b>Nepal day, still counting</div></div>
+      <div class="au-ft">Nepal time · history starts 3 Nov 2026 · updated ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div></div>`:''}`;
+  const svg=box.querySelector('.au-ch svg'),tt=document.getElementById('au-tt');if(!svg)return;
+  const show=r=>{const i=+r.dataset.i,x=days[i],b=svg.querySelector('rect.b[data-i="'+i+'"]');
+    svg.classList.add('hov');svg.querySelectorAll('rect.b.on').forEach(e=>e.classList.remove('on'));b.classList.add('on');
+    const m=ma.find(p=>p.i===i),sv=svg.parentNode.getBoundingClientRect(),bb=b.getBoundingClientRect();
+    tt.innerHTML=`<b>${x.d<HIST?'No data':n(x.n)+' players'}</b>${esc(wd(x.d)+' '+fd(x.d))}${i===L-1?' · so far':''}${m?' · 7-day avg '+Math.round(m.v):''}`;
+    tt.style.left=Math.min(sv.width-60,Math.max(60,bb.left-sv.left+bb.width/2))+'px';tt.style.top=(bb.top-sv.top)+'px';tt.style.opacity=1;};
+  svg.querySelectorAll('rect.hit').forEach(r=>{r.onmouseenter=()=>show(r);r.onclick=()=>show(r);});
+  svg.onmouseleave=()=>{svg.classList.remove('hov');tt.style.opacity=0;};
 }
 /* ── 🤝 ZULU squad match (zulu-squad-match edge function) ── */
 async function zsRun(dry){
