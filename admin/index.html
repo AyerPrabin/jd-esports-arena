@@ -92,6 +92,54 @@ details[open]>.dsum-sm::before{content:'▾ '}
 .online-count{font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;color:var(--gold-l)}
 .online-chip{display:inline-block;font-size:.76rem;padding:4px 11px;border-radius:20px;background:var(--bg-2);border:1px solid var(--line);color:var(--cream);margin:3px 4px 0 0}
 .up-search{max-width:260px}
+/* Users popup v2 (30 Nov 2026) */
+.modal-box.um{max-width:860px;padding:22px 22px 18px}
+.um-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding-right:40px}
+.um-head h2{margin:0}.um-sum{font-size:.76rem;color:var(--silver);margin-top:4px}
+.um-live{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:30px;background:rgba(94,219,149,.08);border:1px solid rgba(94,219,149,.3);font-size:.8rem;color:#bfeed3}
+.um-live b{font-size:1.05rem;color:#5EDB95;font-variant-numeric:tabular-nums}
+.um-online{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:thin}
+.um-online:empty{display:none}
+.um-oc{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:30px;background:var(--bg-2);border:1px solid var(--line);font-size:.76rem;color:var(--cream);cursor:pointer}
+.um-oc:hover{border-color:var(--gold-m)}
+.um-bar{display:flex;gap:8px;margin-top:12px}
+.um-s{flex:1;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line)}
+.um-s:focus-within{border-color:var(--gold)}
+.um-s input{flex:1;min-width:0;border:none!important;background:transparent!important;padding:11px 0!important;outline:none}
+.um-bar select{width:auto;border-radius:12px}
+.um-rf{width:42px;flex:0 0 42px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line);color:var(--cream);font-size:1rem;cursor:pointer}.um-rf:hover{border-color:var(--gold)}
+.um-f{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.um-f button{padding:6px 12px;border-radius:30px;background:transparent;border:1px solid var(--line);color:var(--silver);font:inherit;font-size:.74rem;cursor:pointer}
+.um-f button b{color:var(--cream);margin-left:4px;font-variant-numeric:tabular-nums}
+.um-f button.on{background:rgba(201,168,76,.14);border-color:var(--gold);color:var(--gold-l)}
+.um-list{display:flex;flex-direction:column;gap:6px;max-height:min(56vh,560px);overflow-y:auto;margin-top:10px;padding-right:2px}
+.um-av{position:relative;flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.05rem;color:#fff;text-transform:uppercase;overflow:visible}
+.um-av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.um-av.sm{width:28px;height:28px;font-size:.78rem}
+.um-av.on::after{content:'';position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#5EDB95;border:2px solid var(--panel)}
+.um-av.sm.on::after{width:8px;height:8px}
+.um-p{border-radius:14px;background:var(--panel-2);border:1px solid var(--line);transition:border-color .15s}
+.um-p:hover,.um-p[open]{border-color:var(--gold-m)}
+.um-p>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer}
+.um-p>summary::-webkit-details-marker{display:none}
+.um-m{flex:1;min-width:0}
+.um-n{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.um-n b{color:var(--cream);font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.um-tg{font-size:.66rem;padding:1px 7px;border-radius:20px;background:rgba(255,255,255,.06);color:var(--silver)}
+.um-tg.g{background:rgba(201,168,76,.14);color:var(--gold-l)}.um-tg.app{background:rgba(94,140,219,.15);color:#a9c3f2}
+.um-l{font-size:.72rem;color:var(--body);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-r{flex:0 0 auto;text-align:right;font-size:.7rem;color:var(--body)}
+.um-r b{display:block;font-size:.78rem;color:var(--silver);font-weight:600}
+.um-r b.on{color:#5EDB95}
+.um-more{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:0 12px 12px 68px;font-size:.74rem}
+.um-more div{padding:8px 10px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);color:var(--cream);overflow-wrap:anywhere}
+.um-more span{display:block;font-size:.64rem;color:var(--body);margin-bottom:2px}
+.um-cp{margin-left:6px;padding:1px 8px;border-radius:12px;background:transparent;border:1px solid var(--line);color:var(--gold-l);font:inherit;font-size:.64rem;cursor:pointer}
+.um-cp:hover{border-color:var(--gold)}
+.um-more-btn{align-self:center;margin:6px 0;padding:9px 20px;border-radius:30px;background:transparent;border:1px solid var(--gold-m);color:var(--gold-l);font:inherit;font-size:.8rem;cursor:pointer}
+.um-areas{font-size:.7rem;color:var(--body);margin:2px 0 4px}
+.um-mc{margin-top:14px}
+@media(max-width:600px){.modal-overlay:has(.um){padding:0}.modal-box.um{border-radius:0;min-height:100vh;padding:16px 14px}.um-r small{display:none}.um-more{padding-left:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.um-more div:first-child{grid-column:1/-1}.um-bar select{max-width:118px}}
 /* ── attention dashboard + sticky section nav ── */
 .dash-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px;font-size:.7rem;letter-spacing:.01em;color:var(--silver)}
 .dash-refresh{background:transparent;border:1px solid var(--line);color:var(--silver);border-radius:8px;width:30px;height:28px;cursor:pointer}
@@ -369,19 +417,22 @@ h2[id]{scroll-margin-top:64px}
 </div>
 
 <div id="users-modal" class="modal-overlay" style="display:none">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeUsersPopup()">✕</button>
-    <h2 style="margin:0 0 4px">Users</h2>
-    <div class="sub" style="margin-bottom:18px">Online now · registered accounts</div>
-    <div class="card">
-      <label>Online right now</label>
-      <div class="online-count"><span id="users-online-count">0</span></div>
-      <p class="hint" style="margin:2px 0 8px">Live via real-time presence — updates on its own as people open/close the site, nothing to refresh. Self-reported by the visitor's browser (same soft-trust model as the rest of the site), so treat it as a good estimate, not an audited count.</p>
-      <div id="users-online-list"></div>
+  <div class="modal-box um" role="dialog" aria-modal="true" aria-labelledby="um-title">
+    <button class="modal-close" onclick="closeUsersPopup()" aria-label="Close">✕</button>
+    <div class="um-head">
+      <div><h2 id="um-title">👥 Players</h2><div id="up-summary" class="um-sum">Loading players…</div></div>
+      <div class="um-live" title="Live: people with the site or app open right now"><i class="au-dot"></i><b id="users-online-count">0</b> online now</div>
     </div>
-    <div id="up-summary" class="hint" style="margin:12px 0 0"></div>
-    <div class="card" style="margin-top:12px">
-      <label>Manually verify a player</label>
+    <div id="users-online-list" class="um-online"></div>
+    <div class="um-bar">
+      <label class="um-s"><span aria-hidden="true">🔍</span><input id="up-search" type="search" placeholder="Search name, tag, UID, email, area…" oninput="renderAllPlayers()" autocomplete="off"></label>
+      <select id="up-sort" onchange="renderAllPlayers()" aria-label="Sort players"><option value="seen">Last seen</option><option value="new">Newest</option><option value="regs">Most events</option><option value="name">Name A–Z</option></select>
+      <button class="um-rf" onclick="loadAllPlayers()" title="Reload players" aria-label="Reload players">↻</button>
+    </div>
+    <div class="um-f" id="up-filters" role="group" aria-label="Filter players"></div>
+    <div id="up-msg" class="hint" style="margin:4px 0 0"></div>
+    <div id="up-list" class="um-list"></div>
+    <details class="card um-mc"><summary class="dsum-sm">➕ Manually verify a player</summary>
       <p class="hint" style="margin:2px 0 8px">For when Supabase's signup email is rate-limited (or a player just can't get it) — creates their account already verified, no email involved. Get their desired username + email (Discord/FB DM works), create it here, then send them the sign-in link this returns.</p>
       <div class="row2">
         <input id="mc-username" placeholder="Username (3-20 letters/numbers/_)">
@@ -394,13 +445,7 @@ h2[id]{scroll-margin-top:64px}
         <div class="row2"><input id="mc-link" readonly onclick="this.select()"><button class="btn ghost" onclick="navigator.clipboard.writeText(document.getElementById('mc-link').value)">Copy</button></div>
         <p class="hint" id="mc-fallback" style="margin-top:6px"></p>
       </div>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn ghost" onclick="loadAllPlayers()">↻ Load registered players</button>
-      <input class="up-search" id="up-search" placeholder="Search username / tag / email" oninput="renderAllPlayers()">
-      <div id="up-msg" class="hint"></div>
-    </div>
-    <div id="up-list" style="overflow-x:auto;max-height:380px;overflow-y:auto"></div>
+    </details>
   </div>
 </div>
 
@@ -885,7 +930,7 @@ function renderOnlineUsers(state){
   for(const e of entries){if(e.tag)_onlineTags.add(String(e.tag).toLowerCase());if(e.username)_onlineTags.add(String(e.username).toLowerCase());}
   const countEl=document.getElementById('users-online-count');if(countEl)countEl.textContent=entries.length;
   const box=document.getElementById('users-online-list');if(!box)return;
-  box.innerHTML=entries.length?entries.map(e=>`<span class="online-chip">${e.username?('@'+esc(e.username)):(e.tag?esc(e.tag):'Anonymous visitor')}</span>`).join(''):'<p class="hint" style="margin:0">Nobody online right now.</p>';
+  box.innerHTML=entries.map(e=>{const pl=umFind(e),nm=e.username?'@'+e.username:(e.tag||'Visitor');return `<button class="um-oc" type="button" ${pl?`onclick="umJump('${esc(pl.id)}')"`:''}>${umAv(pl||{username:e.username||e.tag||'?'},'sm',true)}${esc(nm)}</button>`;}).join('');
   renderAllPlayers(); // re-render so online dots on the registered table stay current too
   updateUsersSummary();
 }
@@ -900,8 +945,9 @@ document.getElementById('users-modal')?.addEventListener('click',e=>{if(e.target
 function upMsg(t,c){setMsg(document.getElementById('up-msg'),t,c);}
 function updateUsersSummary(){
   const el=document.getElementById('up-summary');if(!el)return;
-  const totalRegs=_allPlayers.reduce((s,p)=>s+(p.reg_count||0),0);
-  el.textContent=_allPlayers.length?`${_allPlayers.length} registered player(s) · ${totalRegs} confirmed tournament registration(s) · ${_onlineTags.size?_onlineTags.size+' currently online (of these)':''}`.replace(/ · $/,''):'';
+  if(!_allPlayers.length){el.textContent='Online now · registered accounts';return;}
+  const regs=_allPlayers.reduce((t,p)=>t+(p.reg_count||0),0),played=_allPlayers.filter(p=>p.reg_count>0).length;
+  el.textContent=`${_allPlayers.length.toLocaleString()} players · ${played} played an event · ${regs.toLocaleString()} event entries`;
 }
 let _allPlayers=[];
 async function loadAllPlayers(){
@@ -952,17 +998,45 @@ function fmtLastSeen(iso){
   if(diffH<24)return d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   return d.toLocaleDateString();
 }
+/* Users popup v2: player cards with profile pictures (signed links from list-players), filters, sort, tap a card for details */
+let _upFilter='all',_upLimit=60;
+function umHue(s){let h=0;s=String(s||'?');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h;}
+function umOnline(p){return !!p&&((p.player_tag&&_onlineTags.has(String(p.player_tag).toLowerCase()))||(p.username&&_onlineTags.has(String(p.username).toLowerCase()))||(p.last_seen_at&&Date.now()-new Date(p.last_seen_at)<18e4));}
+function umAv(p,size,on){
+  const nm=p.username||p.player_tag||'?',h=umHue(p.id||nm),pic=p.avatar&&/^https:\/\//.test(p.avatar)?`<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">`:'';
+  return `<span class="um-av${size?' '+size:''}${on?' on':''}" style="background:linear-gradient(145deg,hsl(${h} 65% 50%),hsl(${(h+40)%360} 70% 34%))" aria-hidden="true">${esc(nm.replace(/^@/,'').charAt(0))}${pic}</span>`;
+}
+function umFind(e){const k=String(e.username||e.tag||'').toLowerCase();return k?_allPlayers.find(p=>String(p.username||'').toLowerCase()===k||String(p.player_tag||'').toLowerCase()===k):null;}
+function umJump(id){const s=document.getElementById('up-search');const p=_allPlayers.find(x=>x.id===id);if(!p)return;s.value=p.username||p.player_tag||'';_upFilter='all';renderAllPlayers();const d=document.querySelector('#up-list details');if(d)d.open=true;}
+function umAgo(iso){if(!iso)return 'never';const m=(Date.now()-new Date(iso))/6e4;if(m<3)return 'online';if(m<60)return Math.round(m)+'m ago';if(m<1440)return Math.round(m/60)+'h ago';if(m<43200)return Math.round(m/1440)+'d ago';return new Date(iso).toLocaleDateString([], {day:'numeric',month:'short'});}
+function umCopy(b,t){navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200);});}
+function umSeen(p){return p.last_seen_at||p.last_sign_in_at||null;}
 function renderAllPlayers(){
   const box=document.getElementById('up-list');if(!box)return;
-  const f=(document.getElementById('up-search').value||'').trim().toLowerCase();
-  const rows=_allPlayers.filter(p=>!f||(p.username||'').toLowerCase().includes(f)||(p.player_tag||'').toLowerCase().includes(f)||(p.email||'').toLowerCase().includes(f)||(p.ff_uid||'').includes(f)||(p.ff_name||'').toLowerCase().includes(f)||areaText(p).toLowerCase().includes(f));
-  // where players come from (app 2.0.3+, only players who allowed location): top districts / cities
+  const keepOpen=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.id)),st=box.scrollTop;
+  const f=(document.getElementById('up-search').value||'').trim().toLowerCase(),sort=(document.getElementById('up-sort')||{}).value||'seen';
+  const wk=Date.now()-7*864e5;
+  const FL={all:['All',()=>true],online:['🟢 Online',umOnline],played:['🏆 Played',p=>p.reg_count>0],new:['🆕 New this week',p=>new Date(p.created_at)>wk],app:['📱 App',p=>!!p.app_installed_at],nouid:['No FF UID',p=>!p.ff_uid]};
+  if(!_allPlayers.some(p=>'app_installed_at' in p))delete FL.app;
+  const fb=document.getElementById('up-filters');
+  if(fb)fb.innerHTML=_allPlayers.length?Object.entries(FL).map(([k,[t,fn]])=>`<button type="button" class="${_upFilter===k?'on':''}" aria-pressed="${_upFilter===k}" onclick="_upFilter='${k}';_upLimit=60;renderAllPlayers()">${t}<b>${_allPlayers.filter(fn).length}</b></button>`).join(''):'';
+  const match=p=>!f||[p.username,p.player_tag,p.email,p.ff_uid,p.ff_name,p.discord_username,areaText(p)].some(x=>String(x||'').toLowerCase().includes(f));
+  const rows=_allPlayers.filter(p=>(FL[_upFilter]||FL.all)[1](p)&&match(p));
+  const t=x=>x?new Date(x).getTime():0;
+  rows.sort(sort==='new'?(a,b)=>t(b.created_at)-t(a.created_at):sort==='regs'?(a,b)=>(b.reg_count||0)-(a.reg_count||0):sort==='name'?(a,b)=>String(a.username||'').localeCompare(String(b.username||'')):(a,b)=>(umOnline(b)-umOnline(a))||t(umSeen(b))-t(umSeen(a)));
   const areaCount=new Map();_allPlayers.forEach(p=>{const k=p.area_district||p.area_city||p.area_region;if(k)areaCount.set(k,(areaCount.get(k)||0)+1);});
-  const topAreas=[...areaCount.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12);
-  box.innerHTML=(topAreas.length?`<p class="hint">📍 Where players come from (${[...areaCount.values()].reduce((a,b)=>a+b,0)} shared their area): ${topAreas.map(([k,n])=>esc(k)+' '+n).join(' · ')}</p>`:'')+(rows.length?`<table class="bo3-tbl"><thead><tr><th></th><th>Player</th><th>Tag</th><th>Free Fire</th><th>Area</th><th>Email</th><th>Discord</th><th>Joined</th><th>Last seen</th><th>Regs</th></tr></thead><tbody>${rows.map(p=>{
-    const online=(p.player_tag&&_onlineTags.has(String(p.player_tag).toLowerCase()))||(p.username&&_onlineTags.has(String(p.username).toLowerCase()));
-    return `<tr><td>${online?'<span class="ok" title="Online now">●</span>':''}</td><td>${esc(p.username||'—')}</td><td>${esc(p.player_tag||'—')}</td><td>${p.ff_uid?esc((p.ff_name||'')+' · '+p.ff_uid):'—'}</td><td>${esc(areaText(p)||'—')}</td><td>${esc(p.email||'—')}</td><td>${p.discord_username?('@'+esc(p.discord_username)):'—'}</td><td>${esc(new Date(p.created_at).toLocaleDateString())}</td><td>${esc(fmtLastSeen(p.last_sign_in_at))}</td><td>${p.reg_count||0}</td></tr>`;
-  }).join('')}</tbody></table>`:`<p class="hint">No players${f?' match "'+esc(f)+'"':' yet'}.</p>`);
+  const topAreas=[...areaCount.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const card=p=>{const on=umOnline(p),seen=umSeen(p),nm=p.username||p.player_tag||'—';
+    const cell=(l,v,cp)=>`<div><span>${l}</span>${v?esc(v):'—'}${cp&&v?`<button type="button" class="um-cp" onclick="event.preventDefault();umCopy(this,'${esc(String(v).replace(/[\']/g,''))}')">Copy</button>`:''}</div>`;
+    return `<details class="um-p" data-id="${esc(p.id)}"><summary>${umAv(p,'',on)}
+      <div class="um-m"><div class="um-n"><b>${esc(nm)}</b>${p.player_tag&&p.player_tag!==p.username?`<span class="um-tg">${esc(p.player_tag)}</span>`:''}${p.reg_count?`<span class="um-tg g">🏆 ${p.reg_count}</span>`:''}${p.app_installed_at?'<span class="um-tg app">📱 app</span>':''}</div>
+        <div class="um-l">${p.ff_uid?'🎮 '+esc((p.ff_name?p.ff_name+' · ':'')+p.ff_uid):'🎮 no Free Fire UID yet'}${areaText(p)?' · 📍 '+esc(areaText(p)):''}</div></div>
+      <div class="um-r"><b class="${on?'on':''}">${on?'● online':esc(umAgo(seen))}</b><small>joined ${esc(new Date(p.created_at).toLocaleDateString([], {day:'numeric',month:'short',year:'2-digit'}))}</small></div></summary>
+      <div class="um-more">${cell('Email',p.email,1)}${cell('Free Fire UID',p.ff_uid,1)}${cell('In-game name',p.ff_name)}${cell('Discord',p.discord_username?'@'+p.discord_username:'')}${cell('Area',areaText(p))}${cell('Events entered',String(p.reg_count||0))}${cell('Joined',new Date(p.created_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}${cell('Last seen',seen?new Date(seen).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}):'')}${cell('App installed',p.app_installed_at?new Date(p.app_installed_at).toLocaleDateString():('app_installed_at' in p?'No':''))}</div></details>`;};
+  box.innerHTML=(topAreas.length&&!f&&_upFilter==='all'?`<p class="um-areas">📍 Top areas: ${topAreas.map(([k,n])=>esc(k)+' '+n).join(' · ')}</p>`:'')
+    +(rows.length?rows.slice(0,_upLimit).map(card).join('')+(rows.length>_upLimit?`<button type="button" class="um-more-btn" onclick="_upLimit+=60;renderAllPlayers()">Show more (${rows.length-_upLimit} left)</button>`:'')
+      :`<p class="hint" style="text-align:center;padding:20px 0">${_allPlayers.length?'No players match'+(f?' "'+esc(f)+'"':' this filter')+'.':'No players loaded yet.'}</p>`);
+  box.querySelectorAll('details').forEach(d=>{if(keepOpen.has(d.dataset.id))d.open=true;});box.scrollTop=st;
 }
 function areaText(p){return [p.area_city,p.area_district,p.area_country].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ');}
 
