@@ -127,7 +127,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding:28px 0 44px;colo
 footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}
 footer a{display:inline-flex;align-items:center;min-height:40px;color:var(--gold-l)}
 </style>
-<link rel="stylesheet" href="/ui.css?v=30">
+<link rel="stylesheet" href="/ui.css?v=31">
 <link rel="stylesheet" href="/broadcast.css?v=7">
 <link rel="canonical" href="https://jdesport.co.uk/about/">
 <meta property="og:url" content="https://jdesport.co.uk/about/">
@@ -265,6 +265,6 @@ fetch('/tournaments.json',{cache:'no-cache'}).then(function(r){return r.json();}
   set('nx-prize',t.prize?'Rs '+Number(String(t.prize).replace(/[^\d]/g,'')).toLocaleString('en-IN'):'');
 }).catch(function(){});
 </script>
-<script src="/ui.js?v=34" defer></script>
+<script src="/ui.js?v=35" defer></script>
 </body>
 </html>
