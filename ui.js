@@ -375,3 +375,53 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
     }, function () {});
   };
 })();
+
+// ── Small helpers on every page (1 Dec 2026) ──
+// 1. Offline / back online: Nepal mobile data drops often, so say so instead of leaving taps that silently fail.
+// 2. Loading bar: a thin gold bar while the next page opens, so a slow network never looks like a dead tap.
+// 3. Back to top: a round button after scrolling about 2 screens on long pages (not the full-screen chat).
+(function () {
+  if (window.__jdHelpers) return; window.__jdHelpers = 1;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ready(fn) { if (document.body) fn(); else document.addEventListener('DOMContentLoaded', fn); }
+  ready(function () {
+    // 1. network notice
+    var net = document.createElement('div'); net.className = 'jd-net'; net.setAttribute('role', 'status'); net.setAttribute('aria-live', 'polite');
+    document.body.appendChild(net);
+    var netT = null;
+    function showNet(on) {
+      clearTimeout(netT);
+      net.className = 'jd-net show ' + (on ? 'on' : 'off');
+      net.innerHTML = on ? '<i aria-hidden="true"></i>Back online' : '<i aria-hidden="true"></i>No internet - check your data or Wi-Fi';
+      if (on) netT = setTimeout(function () { net.className = 'jd-net on'; }, 2500);
+    }
+    window.addEventListener('offline', function () { showNet(false); });
+    window.addEventListener('online', function () { showNet(true); });
+    if (navigator.onLine === false) showNet(false);
+
+    // 2. loading bar on same-site page changes
+    var bar = document.createElement('div'); bar.className = 'jd-load'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
+    var barT = null;
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return; // other sites and in-page #links: no bar
+      clearTimeout(barT); bar.className = 'jd-load go';
+      barT = setTimeout(function () { bar.className = 'jd-load'; }, 12000); // never stuck if the page did not change
+    });
+    window.addEventListener('pageshow', function () { clearTimeout(barT); bar.className = 'jd-load'; }); // back button / cached page
+
+    // 3. back to top
+    if (/^\/chat\//.test(location.pathname) || document.documentElement.classList.contains('no-totop')) return;
+    var top = document.createElement('button'); top.type = 'button'; top.className = 'jd-top'; top.setAttribute('aria-label', 'Back to top'); top.title = 'Back to top';
+    top.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l-7 7m7-7l7 7M12 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    top.onclick = function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); if (window.jdHaptic) try { window.jdHaptic('tap'); } catch (x) {} };
+    document.body.appendChild(top);
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () { ticking = false; top.classList.toggle('show', window.scrollY > window.innerHeight * 2); });
+    }, { passive: true });
+  });
+})();

@@ -400,3 +400,19 @@ html.app-gated .tabbar,html.app-gated .fab,html.app-gated .storage-note,html.app
 /* Effects show without their names: the squad's look (glow, thunder, steel...) speaks for itself, so the label chip
    next to the name is hidden everywhere it is rendered (home/events squad cards, leaderboard, challenge cards). */
 .sqfx-tag,.fxt{display:none!important}
+
+/* ── small helpers on every page (ui.js, 1 Dec 2026): network notice, page loading bar, back to top ── */
+.jd-net{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;transform:translate(-50%,-160%);display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:30px;font-size:.8rem;font-weight:600;color:#fff;background:#3a1f24;border:1px solid rgba(227,107,107,.55);box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.2,.9,.3,1.1);pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px)}
+.jd-net.show{transform:translate(-50%,0)}
+.jd-net.on{background:#173326;border-color:rgba(94,219,149,.55)}
+.jd-net i{width:8px;height:8px;border-radius:50%;background:#e36b6b;flex:0 0 auto}
+.jd-net.on i{background:#5EDB95}
+.jd-load{position:fixed;left:0;top:0;z-index:61;height:3px;width:0;background:linear-gradient(90deg,#c9a84c,#e2c97e);box-shadow:0 0 8px rgba(226,201,126,.7);opacity:0;pointer-events:none}
+.jd-load.go{opacity:1;animation:jdLoad 8s cubic-bezier(.1,.7,.2,1) forwards}
+@keyframes jdLoad{0%{width:0}10%{width:35%}100%{width:92%}}
+.jd-top{position:fixed;left:16px;bottom:18px;z-index:43;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#e2c97e;background:rgba(14,20,36,.92);border:1px solid rgba(201,168,76,.45);box-shadow:0 6px 18px rgba(3,5,10,.5);opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
+.jd-top svg{width:20px;height:20px}
+.jd-top.show{opacity:1;transform:none;pointer-events:auto}
+.jd-top:active{transform:scale(.92)}
+@media(max-width:640px){body.has-tabbar .jd-top{left:12px;bottom:calc(var(--tabbar-h) + var(--safe-b) + 12px)}}
+@media(prefers-reduced-motion:reduce){.jd-net,.jd-top{transition:none}.jd-load.go{animation:none;width:70%}}
