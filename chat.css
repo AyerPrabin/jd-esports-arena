@@ -414,3 +414,14 @@ html.app-gated .dm-fab,html.app-gated .dm-panel,html.app-gated .dm-banner{displa
 .dm-find b{font-size:.95rem;color:#FFDD85}
 .dm-find small{font-size:.78rem;color:#8A94A8}
 .dm-ib[hidden]{display:none}
+
+/* chat helpers (1 Dec 2026): jump to newest, tap a message for its time */
+#dm-thread{position:relative}
+.dm-down{position:absolute;right:14px;bottom:80px;z-index:5;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--dm-text);background:var(--dm-panel-2);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.4);animation:dmDownIn .18s ease-out}
+.dm-down svg{width:18px;height:18px}
+.dm-down.has-new{color:#0a0a12;background:linear-gradient(135deg,#e2c97e,#c9a84c);border-color:transparent}
+.dm-down b{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e36b6b;color:#fff;font-size:.66rem;line-height:18px;text-align:center}
+@keyframes dmDownIn{from{opacity:0;transform:translateY(8px)}}
+.dm-tapt{font-size:.66rem;color:var(--dm-muted,#8b96ad);margin:1px 0 4px 34px}
+.dm-tapt.me{text-align:right;margin:1px 4px 4px 0}
+@media(prefers-reduced-motion:reduce){.dm-down{animation:none}}

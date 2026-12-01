@@ -38,7 +38,7 @@
   var PAGE = document.getElementById('chat-page');
 
   var css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = '/chat.css?v=17';
+  css.rel = 'stylesheet'; css.href = '/chat.css?v=18';
   document.head.appendChild(css);
 
   var NE = false;
@@ -220,6 +220,7 @@
       '<div class="dm-thead"><button type="button" class="dm-ib" id="dm-back" aria-label="Back">' + ICON.back + '</button><span id="dm-th-av"></span><button type="button" class="dm-who" id="dm-who"><b id="dm-th-name"></b><small id="dm-th-st"></small></button><button type="button" class="dm-ib" id="dm-ring" aria-label="Ring squad" title="Ring squad: their phones ring" hidden>📞</button><button type="button" class="dm-ib" id="dm-menu" aria-label="Options">' + ICON.dots + '</button><button type="button" class="dm-ib" id="dm-close2" aria-label="Close">' + ICON.x + '</button></div>' +
       '<div id="dm-pin"></div>' +
       '<div class="dm-msgs" id="dm-msgs" aria-live="polite"></div>' +
+      '<button type="button" class="dm-down" id="dm-down" hidden aria-label="Jump to the newest message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="dm-down-n" hidden></b></button>' +
       '<div id="dm-chips"></div>' +
       '<div id="dm-foot"></div>' +
     '</div>' +
@@ -1052,7 +1053,7 @@
     $('dm-home').classList.toggle('on', wide()); $('dm-thread').classList.add('on');
     if (wide()) renderOverview();
     renderPeer();
-    $('dm-pin').innerHTML = ''; $('dm-chips').innerHTML = '';
+    $('dm-pin').innerHTML = ''; $('dm-chips').innerHTML = ''; $('dm-down').hidden = true;
     $('dm-msgs').innerHTML = '<div class="dm-skel msgs"><i></i><i></i><i></i></div>';
     var foot = '';
     if (p.kind === 'dm' && p.friend === false) foot = composer(p.req === 'in' ? 'Reply…' : 'Message request…', 500);
@@ -1073,6 +1074,9 @@
         inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px';
         var has = !!inp.value.trim(); $('dm-send').hidden = !has && cur.kind !== 'zulu'; $('dm-like').hidden = has || cur.kind === 'zulu';
       };
+      var dk = 'jd-draft:' + me + ':' + p.kind + ':' + p.id;   // unsent text stays with its chat (this device only)
+      try { var dv = localStorage.getItem(dk); if (dv && !inp.value) inp.value = dv; } catch (e) {}
+      inp.addEventListener('input', function () { try { if (inp.value.trim()) localStorage.setItem(dk, inp.value); else localStorage.removeItem(dk); } catch (e) {} });
       inp.addEventListener('input', sync); sync();
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !phone()) { e.preventDefault(); send(); } });
       inp.addEventListener('focus', function () { setTimeout(fitKeyboard, 250); });
@@ -1358,6 +1362,9 @@
   function renderMsgs(jump) {
     var box = $('dm-msgs'), p = cur;
     var nearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 80;
+    var themN = msgs.filter(function (x) { return !x.mine; }).length;   // "↓ new" count while the player reads older messages
+    if (downFor !== p) { downFor = p; downSeen = themN; downNew = 0; }
+    else if (themN > downSeen) { if (!jump && !nearBottom) downNew += themN - downSeen; downSeen = themN; }
     var h = '';
     if (hasOlder) h += '<button type="button" class="dm-more" id="dm-older">Load earlier messages</button>';
     else if (p.kind === 'dm') h += '<div class="dm-hello">' + avatar(p) + '<b>' + esc(nameOf(p)) + '</b>' + (p.squad ? esc(p.squad) : '') + '<br>' +
@@ -1393,7 +1400,7 @@
       var who = m.mine ? null : (p.kind === 'zulu' || isAi ? { username: 'ZULU' } : senderCard(m.sender));
       var cls = 'dm-line ' + (m.mine ? 'me' : 'them') + (head ? ' head' : '') + (tail ? ' tail' : '') + (!room && emojiOnly(m.body) ? ' emoji' : '') +
         (room ? ' roomcard' : '') + (isAi ? ' ai' : '') + (m.pending ? ' pending' : '') + (m.failed ? ' failed' : '') + (m.fresh && !reduced() ? ' new' : '');
-      if (head && !m.mine && (p.kind === 'group' || isAi)) h += '<div class="dm-from' + (isAi ? ' ai' : '') + '">' + (isAi ? 'ZULU · AI' : esc(nameOf(who))) + '</div>';
+      if (head && !m.mine && (p.kind === 'group' || isAi)) h += '<div class="dm-from' + (isAi ? ' ai' : '') + '"' + (isAi || !who ? '' : ' style="color:hsl(' + hue(who.id || nameOf(who)) + ' 75% 72%)"') + '>' + (isAi ? 'ZULU · AI' : esc(nameOf(who))) + '</div>';
       var av = m.mine ? '' : (p.kind === 'zulu' || isAi ? zuluAv('xs') : p.kind === 'jd' ? jdAv('xs') : avatar(who, 'xs'));
       var bubble = room
         ? '<div class="dm-b dm-room"><span class="dm-room-h">🎮 ' + esc(room.label || 'Custom room') + '</span>' +
@@ -1420,8 +1427,19 @@
       if (k) { el.innerHTML = ''; el.appendChild(k); el.setAttribute('data-ok', '1'); el.oncontextmenu = function (e) { e.preventDefault(); }; }
     });
     hydrateMedia(box);
-    if (jump || nearBottom) box.scrollTop = box.scrollHeight;
+    if (jump || nearBottom) { box.scrollTop = box.scrollHeight; downNew = 0; }
     var older = $('dm-older'); if (older) older.onclick = loadOlder;
+    downSync();
+  }
+  var downFor = null, downSeen = 0, downNew = 0;
+  function downSync() {
+    var box = $('dm-msgs'), b = $('dm-down'); if (!box || !b) return;
+    var gap = box.scrollHeight - box.scrollTop - box.clientHeight;
+    if (gap < 80) downNew = 0;
+    b.hidden = !(downNew > 0 || gap > box.clientHeight * 1.2);
+    var n = $('dm-down-n'); n.hidden = !downNew; n.textContent = downNew > 9 ? '9+' : downNew;
+    b.classList.toggle('has-new', downNew > 0);
+    b.style.bottom = (($('dm-foot').offsetHeight || 0) + ($('dm-chips').offsetHeight || 0) + 12) + 'px';
   }
   // one alert from the notifications table, as a ZULU message (room ID + password copy buttons)
   function znHtml(m) {
@@ -1621,6 +1639,9 @@
     acctCache = lines.join('\n'); acctAt = Date.now();
     return acctCache;
   }
+  $('dm-msgs').addEventListener('scroll', function () { if (!downTick) { downTick = 1; requestAnimationFrame(function () { downTick = 0; downSync(); }); } }, { passive: true });
+  var downTick = 0;
+  $('dm-down').onclick = function () { var box = $('dm-msgs'); downNew = 0; box.scrollTo({ top: box.scrollHeight, behavior: reduced() ? 'auto' : 'smooth' }); };
   $('dm-msgs').addEventListener('click', async function (e) {
     var a = e.target.closest('[data-th-accept],[data-th-decline]');
     if (a && cur && cur.kind === 'dm') {
@@ -1638,6 +1659,13 @@
         say.insertAdjacentHTML('afterend', '<span class="dm-sayerr">' + esc(err) + '</span>');
         setTimeout(function () { var n = say.nextElementSibling; if (n && n.className === 'dm-sayerr') n.remove(); }, 4000);
       }
+      return;
+    }
+    var tap = e.target.closest('.dm-line');
+    if (tap && !e.target.closest('button,a,[data-media],.dm-room') && !String(window.getSelection ? window.getSelection() : '') && tap.title) {
+      var nx = tap.nextElementSibling;
+      if (nx && nx.classList.contains('dm-tapt')) nx.remove();
+      else tap.insertAdjacentHTML('afterend', '<div class="dm-tapt' + (tap.classList.contains('me') ? ' me' : '') + '">' + esc(tap.title) + '</div>');
       return;
     }
     var b = e.target.closest('[data-retry]'); if (!b) return;
