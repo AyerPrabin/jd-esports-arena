@@ -134,7 +134,7 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
     d.className = 'legal-links';
     d.setAttribute('aria-label', 'Legal');
     d.innerHTML = '<a href="/privacy/">Privacy</a><a href="/terms.html">Terms</a><a href="/terms.html#s8">Refunds</a><a href="mailto:prabinayer7@gmail.com">Contact</a>' +
-      '<span>© ' + new Date().getFullYear() + ' JD Esports Arena · Run by Prabin Ayer (AyerFire), UK · Not affiliated with Garena</span>';
+      '<span>© ' + new Date().getFullYear() + ' JD Esports Arena · Run by Prabin Ayer, UK · Not affiliated with Garena</span>';
     f.appendChild(d);
   }
   var seen = false;

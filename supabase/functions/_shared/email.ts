@@ -32,7 +32,7 @@ export async function unsubUrl(playerId: string): Promise<string> {
 export async function optionalEmailExtras(playerId: string) {
   const url = await unsubUrl(playerId);
   return {
-    footer: `<hr style="border:none;border-top:1px solid #ddd;margin:20px 0 10px"><p style="font-size:12px;color:#777">JD Esports Arena · Prabin Ayer (AyerFire). You get this because you have a JD Arena account. <a href="${url}">Unsubscribe from these emails</a> · <a href="${SITE}/privacy/">Privacy policy</a></p>`,
+    footer: `<hr style="border:none;border-top:1px solid #ddd;margin:20px 0 10px"><p style="font-size:12px;color:#777">JD Esports Arena · Prabin Ayer. You get this because you have a JD Arena account. <a href="${url}">Unsubscribe from these emails</a> · <a href="${SITE}/privacy/">Privacy policy</a></p>`,
     headers: { 'List-Unsubscribe': `<${url}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   };
 }

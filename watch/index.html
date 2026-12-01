@@ -24,14 +24,14 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 <main>
   <h1>🎬 Opening TikTok…</h1>
   <p>If nothing happens, tap the button.</p>
-  <a class="go" id="go" href="https://www.tiktok.com/@ayer_fire" rel="noopener noreferrer">Watch on TikTok</a>
+  <a class="go" id="go" href="https://www.tiktok.com/@jdesportsarena" rel="noopener noreferrer">Watch on TikTok</a>
   <a class="back" href="/">Back to JD Arena</a>
 </main>
 <script>
 // Only our own account's videos: the id must be digits, so this page can't send anyone to another site.
 (function(){
   var v=new URLSearchParams(location.search).get('v');
-  var url='https://www.tiktok.com/@ayer_fire'+(/^[0-9]{6,25}$/.test(v||'')?'/video/'+v:'');
+  var url='https://www.tiktok.com/@jdesportsarena'+(/^[0-9]{6,25}$/.test(v||'')?'/video/'+v:'');
   document.getElementById('go').href=url;
   location.replace(url);
 })();

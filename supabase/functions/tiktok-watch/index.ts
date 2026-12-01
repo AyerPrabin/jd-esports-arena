@@ -1,10 +1,10 @@
-// New-video alert (cron every 10 min, video_alerts.sql). TikTok's public embed page lists @ayer_fire's recent videos.
+// New-video alert (cron every 10 min, video_alerts.sql). TikTok's public embed page lists @jdesportsarena's recent videos.
 // Video ids grow over time, so an id above the last one seen is a new post: every player gets an alert that opens it.
 // The first run only saves the newest id. A blocked or changed page only logs last_error and pushes nothing.
 //   header: x-cron-secret
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const HANDLE = 'ayer_fire';
+const HANDLE = 'jdesportsarena';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 
 async function newestVideo(): Promise<bigint> {
