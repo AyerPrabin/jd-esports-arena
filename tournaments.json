@@ -1,5 +1,5 @@
 {
-  "tagline": "JD Esports Arena",
+  "tagline": "JD Esports Arena · AyerFire",
   "tournaments": [
     {
       "date": "Sun, Oct 4",
@@ -891,26 +891,6 @@
     },
     {
       "map": "bermuda",
-      "date": "Tue, Dec 1",
-      "game": "Free Fire BR · Squad",
-      "map2": "kalahari",
-      "map3": "solara",
-      "name": "JD Free Fire Open #40",
-      "time": "8:00 PM NPT",
-      "entry": "15 points",
-      "prize": "160",
-      "slots": 12,
-      "start": "2026-12-01T20:00:00+05:45",
-      "format": "BR · Best of 3",
-      "status": "upcoming",
-      "platform": "Mobile only",
-      "early_access": "yes",
-      "platform_mode": "mobile",
-      "teams": [],
-      "registered": 0
-    },
-    {
-      "map": "bermuda",
       "date": "Wed, Dec 2",
       "game": "Free Fire BR · Squad",
       "map2": "kalahari",
@@ -1158,5 +1138,5 @@
       }
     ]
   },
-  "_published_at": "2026-11-30T16:26:44.831Z"
+  "_published_at": "2026-12-01T13:33:03.455Z"
 }
