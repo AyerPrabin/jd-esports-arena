@@ -1,6 +1,124 @@
 {
  "events": [
   {
+   "name": "JD Free Fire Open #42",
+   "date": "Thu, Dec 3",
+   "start": "2026-12-03T20:00:00+05:45",
+   "maps": [
+    "bermuda",
+    "kalahari",
+    "nexterra"
+   ],
+   "prize": "160",
+   "winner": "YOUTH ESPORTS",
+   "kill_pts": 1,
+   "tb": "place",
+   "teams": [
+    {
+     "team": "YOUTH ESPORTS",
+     "r": [
+      {
+       "kills": 19,
+       "pts": 12
+      },
+      {
+       "kills": 7,
+       "pts": 6
+      },
+      {
+       "kills": 8,
+       "pts": 7
+      }
+     ]
+    },
+    {
+     "team": "Paragon esports",
+     "r": [
+      {
+       "kills": 2,
+       "pts": 9
+      },
+      {
+       "kills": 21,
+       "pts": 12
+      },
+      {
+       "kills": 5,
+       "pts": 9
+      }
+     ]
+    },
+    {
+     "team": "BH HOOD",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 6,
+       "pts": 7
+      },
+      {
+       "kills": 16,
+       "pts": 12
+      }
+     ]
+    },
+    {
+     "team": "Gym_boys",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 8
+      },
+      {
+       "kills": 2,
+       "pts": 8
+      },
+      {
+       "kills": 0,
+       "pts": 8
+      }
+     ]
+    },
+    {
+     "team": "Elite",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 6
+      },
+      {
+       "kills": 4,
+       "pts": 9
+      },
+      {
+       "kills": 0,
+       "pts": 6
+      }
+     ]
+    },
+    {
+     "team": "Goli eSports",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 7
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "JD Free Fire Open #41",
    "date": "Wed, Dec 2",
    "start": "2026-12-02T20:00:00+05:45",
