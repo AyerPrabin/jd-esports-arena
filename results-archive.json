@@ -1,6 +1,192 @@
 {
  "events": [
   {
+   "name": "JD Free Fire Open #43",
+   "date": "Fri, Dec 4",
+   "start": "2026-12-04T21:00:00+05:45",
+   "maps": [
+    "bermuda",
+    "purgatory",
+    "nexterra"
+   ],
+   "prize": "160",
+   "winner": "YOUTH ESPORTS",
+   "kill_pts": 1,
+   "tb": "place",
+   "teams": [
+    {
+     "team": "YOUTH ESPORTS",
+     "r": [
+      {
+       "kills": 20,
+       "pts": 12
+      },
+      {
+       "kills": 18,
+       "pts": 12
+      },
+      {
+       "kills": 10,
+       "pts": 8
+      }
+     ]
+    },
+    {
+     "team": "Infinity",
+     "r": [
+      {
+       "kills": 1,
+       "pts": 5
+      },
+      {
+       "kills": 7,
+       "pts": 7
+      },
+      {
+       "kills": 10,
+       "pts": 12
+      }
+     ]
+    },
+    {
+     "team": "BH HOOD",
+     "r": [
+      {
+       "kills": 2,
+       "pts": 7
+      },
+      {
+       "kills": 6,
+       "pts": 9
+      },
+      {
+       "kills": 12,
+       "pts": 5
+      }
+     ]
+    },
+    {
+     "team": "TEAM ONE DOT",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 7,
+       "pts": 8
+      },
+      {
+       "kills": 12,
+       "pts": 9
+      }
+     ]
+    },
+    {
+     "team": "Gym_boys",
+     "r": [
+      {
+       "kills": 10,
+       "pts": 8
+      },
+      {
+       "kills": 1,
+       "pts": 6
+      },
+      {
+       "kills": 2,
+       "pts": 2
+      }
+     ]
+    },
+    {
+     "team": "ROYAL BAGLUNG",
+     "r": [
+      {
+       "kills": 6,
+       "pts": 9
+      },
+      {
+       "kills": 0,
+       "pts": 4
+      },
+      {
+       "kills": 4,
+       "pts": 4
+      }
+     ]
+    },
+    {
+     "team": "YŪKRA ESP",
+     "r": [
+      {
+       "kills": 1,
+       "pts": 6
+      },
+      {
+       "kills": 0,
+       "pts": 5
+      },
+      {
+       "kills": 11,
+       "pts": 3
+      }
+     ]
+    },
+    {
+     "team": "JD ESPORTS",
+     "r": [
+      {
+       "kills": 5,
+       "pts": 4
+      },
+      {
+       "kills": 0,
+       "pts": 3
+      },
+      {
+       "kills": 6,
+       "pts": 6
+      }
+     ]
+    },
+    {
+     "team": "Goli eSports",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 1,
+       "pts": 2
+      },
+      {
+       "kills": 4,
+       "pts": 7
+      }
+     ]
+    },
+    {
+     "team": "PARAGON E-SPORTS",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "JD Free Fire Open #42",
    "date": "Thu, Dec 3",
    "start": "2026-12-03T20:00:00+05:45",
