@@ -79,6 +79,16 @@ button{font:inherit;color:inherit}
 .jb-sheet input:focus,.jb-sheet textarea:focus{border-color:var(--gold-m);outline:none}
 .jb-sheet textarea{resize:vertical;min-height:96px}
 .jb-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jb-seg{display:flex;flex-wrap:wrap;gap:8px}
+.jb-seg label{position:relative;flex:1 1 auto;cursor:pointer}
+.jb-seg input{position:absolute;opacity:0;pointer-events:none}
+.jb-seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);font-size:.88rem;font-weight:600;color:var(--silver);text-align:center}
+.jb-seg input:checked+span{border-color:var(--gold);background:rgba(255,200,61,.12);color:var(--gold-l)}
+.jb-seg input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.jb-file{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 12px;border-radius:12px;border:1px dashed var(--gold-m);background:rgba(255,200,61,.04);cursor:pointer;font-size:.9rem;color:var(--gold-l);font-weight:600}
+.jb-file input{position:absolute;opacity:0;width:1px;height:1px}
+.jb-file:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.jb-file small{display:block;color:var(--body);font-weight:500}
 .jb-err{margin:12px 0 0;color:var(--red);font-size:.88rem}
 .jb-err:empty{display:none}
 .jb-sheet .jb-btn{margin-top:16px}
@@ -151,6 +161,7 @@ function render(){
   }).join('');
 }
 
+function seg(n,opts){return opts.map(([v,t])=>`<label><input type="radio" name="${n}" value="${v}"><span>${t}</span></label>`).join('');}
 function openForm(id){
   const j=JOBS.find(x=>x.id===id); if(!j)return;
   const f=$('#jb-form');
@@ -159,15 +170,23 @@ function openForm(id){
     <label class="jb-lbl" for="a-name">Full name</label><input id="a-name" autocomplete="name" maxlength="80" required>
     <label class="jb-lbl" for="a-phone">WhatsApp number</label><input id="a-phone" inputmode="numeric" autocomplete="tel" placeholder="98XXXXXXXX" maxlength="10" required>
     <div class="jb-two"><div><label class="jb-lbl" for="a-age">Age</label><input id="a-age" inputmode="numeric" maxlength="2"></div>
-      <div><label class="jb-lbl" for="a-city">City</label><input id="a-city" maxlength="60" autocomplete="address-level2"></div></div>
+      <div><label class="jb-lbl" for="a-dist">District</label><input id="a-dist" maxlength="40" placeholder="e.g. Kanchanpur"></div></div>
+    <label class="jb-lbl" for="a-muni">Municipality / town</label><input id="a-muni" maxlength="60" placeholder="e.g. Shuklaphanta, Jhalari" autocomplete="address-level2">
+    <span class="jb-lbl" id="l-av">Time you can give</span>
+    <div class="jb-seg" role="radiogroup" aria-labelledby="l-av">${seg('av',[['full_time','Full time'],['part_time','Part time'],['weekends','Weekends only']])}</div>
+    <span class="jb-lbl" id="l-ed">Education</span>
+    <div class="jb-seg" role="radiogroup" aria-labelledby="l-ed">${seg('ed',[['see','SEE'],['plus2','+2'],['bachelor',"Bachelor's"],['other','Other']])}</div>
     <label class="jb-lbl" for="a-uid">Free Fire UID <i>(optional)</i></label><input id="a-uid" inputmode="numeric" maxlength="14">
     <label class="jb-lbl" for="a-link">Link to a video or post you made <i>(TikTok, YouTube, Facebook)</i></label><input id="a-link" type="url" inputmode="url" placeholder="https://" maxlength="300">
+    <span class="jb-lbl">Your CV <i>(PDF or a photo, up to 5 MB)</i></span>
+    <label class="jb-file"><input id="a-cv" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"><span>📄</span><span id="a-cvname">Choose CV file<small>Only the JD Arena owner can open it</small></span></label>
     <label class="jb-lbl" for="a-about">Why you? <i>(a few lines)</i></label><textarea id="a-about" maxlength="800" required></textarea>
     <p class="jb-err" id="a-err" role="alert"></p>
     <button type="submit" class="jb-btn" id="a-send">Send application</button>`;
   f.dataset.job=id;
   $('#jb-ov').classList.add('open');
   $('#a-name').value=me?.user_metadata?.full_name||'';
+  $('#a-cv').addEventListener('change',e=>{const f=e.target.files[0];$('#a-cvname').innerHTML=f?esc(f.name)+'<small>'+(f.size/1048576).toFixed(1)+' MB</small>':'Choose CV file<small>Only the JD Arena owner can open it</small>';});
   setTimeout(()=>$('#a-name').focus(),50);
 }
 function closeForm(){$('#jb-ov').classList.remove('open');}
@@ -181,27 +200,43 @@ async function send(e){
   if(age&&!(+age>=14&&+age<=60)) return err('Age must be between 14 and 60.');
   if(uid&&!/^\d{6,14}$/.test(uid)) return err('Free Fire UID is 6 to 14 digits, or leave it empty.');
   if(link&&!/^https:\/\//i.test(link)) return err('The link must start with https://');
+  if(!v('#a-dist')||!v('#a-muni')) return err('Write your district and municipality.');
+  const av=$('input[name=av]:checked')?.value, ed=$('input[name=ed]:checked')?.value;
+  if(!av) return err('Pick the time you can give: full time, part time or weekends.');
+  if(!ed) return err('Pick your education.');
+  const cv=$('#a-cv').files[0];
+  if(!cv) return err('Add your CV (a PDF or a clear photo).');
+  if(!/^(application\/pdf|image\/(jpeg|png|webp))$/.test(cv.type)) return err('The CV must be a PDF or a photo (JPG, PNG).');
+  if(cv.size>5*1048576) return err('The CV file is over 5 MB. Send a smaller PDF or photo.');
   if(v('#a-about').length<10) return err('Write a few lines about why you want this.');
-  const b=$('#a-send'); b.disabled=true; b.textContent='Sending…';
+  const b=$('#a-send'); b.disabled=true; b.textContent='Uploading CV…';
+  const ext=cv.type==='application/pdf'?'pdf':cv.type.split('/')[1].replace('jpeg','jpg');
+  const cvPath=`${me.id}/cv-${Date.now()}.${ext}`;
+  const up=await sb.storage.from('job-cvs').upload(cvPath,cv,{contentType:cv.type,upsert:false});
+  if(up.error){b.disabled=false;b.textContent='Send application';return err('Could not upload the CV. Check your internet and try again.');}
+  b.textContent='Sending…';
   const {error}=await sb.from('job_applications').insert({job:$('#jb-form').dataset.job,full_name:v('#a-name'),phone,
-    age:age?+age:null,city:v('#a-city')||null,ff_uid:uid||null,sample_link:link||null,about:v('#a-about')});
+    age:age?+age:null,city:v('#a-muni')||null,district:v('#a-dist'),municipality:v('#a-muni'),availability:av,education:ed,cv_path:cvPath,
+    ff_uid:uid||null,sample_link:link||null,about:v('#a-about')});
   if(error&&error.code!=='23505'){b.disabled=false;b.textContent='Send application';return err('Could not send. Check your internet and try again.');}
   mine.add($('#jb-form').dataset.job); closeForm(); render();
 }
 
+const AV={full_time:'Full time',part_time:'Part time',weekends:'Weekends'}, ED={see:'SEE',plus2:'+2',bachelor:"Bachelor's",other:'Other education'};
 async function ownerView(){
   // Row security shows the owner every application and everyone else only their own,
   // so this list appears only for the owner (no email or id written in the page).
-  const {data,error}=await sb.from('job_applications').select('id,user_id,job,full_name,phone,age,city,ff_uid,sample_link,about,status,created_at').order('created_at',{ascending:false}).limit(200);
+  const {data,error}=await sb.from('job_applications').select('id,user_id,job,full_name,phone,age,district,municipality,availability,education,cv_path,ff_uid,sample_link,about,status,created_at').order('created_at',{ascending:false}).limit(200);
   if(error||!data)return;
   const others=data.filter(a=>a.user_id!==me.id);
   if(!others.length)return;
   $('#jb-own').hidden=false;
   const S=['new','shortlisted','hired','rejected'];
   $('#jb-apps').innerHTML=others.length?others.map(a=>`<div class="jb-app" data-id="${a.id}">
-      <b>${esc(a.full_name)}</b> · ${esc(a.phone)}${a.age?' · '+a.age:''}${a.city?' · '+esc(a.city):''}
+      <b>${esc(a.full_name)}</b> · ${esc(a.phone)}${a.age?' · '+a.age:''}
+      <p>${esc([a.municipality,a.district].filter(Boolean).join(', '))}${a.availability?' · '+AV[a.availability]:''}${a.education?' · '+ED[a.education]:''}</p>
       <p>${esc(a.about)}</p>${a.ff_uid?`<p>FF UID ${esc(a.ff_uid)}</p>`:''}
-      <div class="row"><a href="https://wa.me/977${esc(a.phone)}" target="_blank" rel="noopener">WhatsApp</a>${a.sample_link?`<a href="${esc(a.sample_link)}" target="_blank" rel="noopener nofollow">Their video</a>`:''}
+      <div class="row"><a href="https://wa.me/977${esc(a.phone)}" target="_blank" rel="noopener">WhatsApp</a>${a.cv_path?`<button type="button" data-cv="${esc(a.cv_path)}">Open CV</button>`:''}${a.sample_link?`<a href="${esc(a.sample_link)}" target="_blank" rel="noopener nofollow">Their video</a>`:''}
       ${S.map(s=>`<button type="button" data-st="${s}" aria-pressed="${a.status===s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div></div>`).join('')
     :'';
 }
@@ -209,6 +244,9 @@ async function ownerView(){
 document.addEventListener('click',async e=>{
   const a=e.target.closest('[data-apply]'); if(a) return openForm(a.dataset.apply);
   if(e.target.closest('.jb-x')||e.target.id==='jb-ov') return closeForm();
+  const c=e.target.closest('[data-cv]');
+  if(c){const w=window.open('about:blank','_blank');const {data}=await sb.storage.from('job-cvs').createSignedUrl(c.dataset.cv,120);
+    if(data?.signedUrl&&w)w.location=data.signedUrl;else w?.close();return;}
   const s=e.target.closest('[data-st]');
   if(s){const card=s.closest('.jb-app');const {error}=await sb.from('job_applications').update({status:s.dataset.st}).eq('id',card.dataset.id);
     if(!error)card.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',String(x===s)));}
