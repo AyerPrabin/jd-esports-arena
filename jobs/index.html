@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JD Arena">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#07090F">
+<link rel="icon" type="image/png" href="/favicon-64.png">
+<link rel="manifest" href="/manifest.json">
+<title>Jobs and internships — JD Esports Arena</title>
+<meta name="description" content="Work with JD Esports Arena and Jay Durge TVS Jhalari: internships in esports, social media and video. Apply in 2 minutes.">
+<link rel="canonical" href="https://jdesport.co.uk/jobs/">
+<meta property="og:title" content="Jobs at JD Esports Arena">
+<meta property="og:description" content="Internships in esports, social media and video. Apply in 2 minutes.">
+<meta property="og:image" content="https://jdesport.co.uk/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Geist:wght@300..800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090F;--panel:#111827;--panel-2:#0D1320;--line-2:rgba(255,255,255,.08);
+  --gold:#FFC83D;--gold-l:#FFDD85;--gold-m:rgba(255,200,80,.42);
+  --cream:#FFFFFF;--silver:#A6AFC2;--body:#8A94A8;--green:#5EDB95;--red:#FF8A78;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:'Geist',system-ui,sans-serif;line-height:1.5;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#jobs{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 120px}
+
+.jb-top{display:flex;align-items:center;gap:10px;min-height:44px}
+.jb-back{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line-2);color:var(--silver);text-decoration:none}
+
+/* the one bold thing: a big condensed "WE'RE HIRING" headline with the open-seat count, like a lobby board */
+.jb-hero{margin:18px 0 22px}
+.jb-hero h1{margin:0;font:700 clamp(2.6rem,11vw,4.2rem)/.92 'Barlow Condensed',sans-serif;letter-spacing:.005em}
+.jb-hero h1 span{display:block;color:var(--gold)}
+.jb-hero p{margin:12px 0 0;max-width:52ch;color:var(--silver)}
+.jb-hero p[lang=ne]{font-family:'Mukta',sans-serif;color:var(--body);margin-top:4px}
+
+.jb-list{display:flex;flex-direction:column;gap:14px}
+.jb-card{border-radius:20px;background:var(--panel);border:1px solid var(--line-2);overflow:hidden}
+.jb-head{display:flex;gap:14px;align-items:flex-start;padding:18px 18px 0}
+.jb-seats{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:rgba(255,200,61,.1);border:1px solid var(--gold-m);text-align:center;line-height:1}
+.jb-seats b{font:700 1.9rem 'Barlow Condensed',sans-serif;color:var(--gold)}
+.jb-seats small{display:block;font-size:.66rem;font-weight:700;color:var(--gold-l);margin-top:2px}
+.jb-head h2{margin:0;font:700 1.45rem/1.1 'Barlow Condensed',sans-serif}
+.jb-for{margin:4px 0 0;font-size:.86rem;color:var(--silver)}
+.jb-facts{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 0}
+.jb-fact{font-size:.8rem;font-weight:600;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.05);color:var(--silver)}
+.jb-fact.unpaid{color:var(--gold-l);background:rgba(255,200,61,.08)}
+.jb-body{padding:6px 18px 4px}
+.jb-body h3{margin:14px 0 6px;font-size:.84rem;color:var(--gold-l)}
+.jb-body ul{margin:0;padding-left:18px;color:var(--cream);font-size:.93rem}
+.jb-body li{margin:3px 0}
+.jb-act{padding:14px 18px 18px}
+.jb-btn{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--gold);background:var(--gold);color:#1a1300;font-weight:800;font-size:1rem;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.jb-btn.ghost{background:rgba(255,255,255,.04);border-color:var(--line-2);color:var(--cream)}
+.jb-btn:disabled{opacity:.6;cursor:default}
+.jb-done{display:flex;gap:10px;align-items:center;min-height:50px;padding:10px 14px;border-radius:14px;background:rgba(94,219,149,.1);color:var(--green);font-weight:700;font-size:.92rem}
+.jb-closed{color:var(--body);font-size:.9rem}
+
+/* apply sheet */
+.jb-ov{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.jb-ov.open{opacity:1;pointer-events:auto}
+.jb-sheet{position:relative;width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;padding:10px 18px calc(20px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--panel);border:1px solid var(--line-2);transform:translateY(24px);transition:transform .25s}
+.jb-ov.open .jb-sheet{transform:none}
+@media (prefers-reduced-motion:reduce){.jb-ov,.jb-sheet{transition:none}}
+.jb-grab{width:40px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 8px}
+.jb-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.05);color:var(--silver);font-size:1.3rem;cursor:pointer}
+.jb-sheet h3{margin:6px 48px 4px 0;font:700 1.4rem 'Barlow Condensed',sans-serif}
+.jb-sheet .sub{margin:0 0 6px;color:var(--body);font-size:.86rem}
+.jb-lbl{display:block;margin:14px 0 6px;font-size:.82rem;font-weight:700;color:var(--silver)}
+.jb-lbl i{font-style:normal;font-weight:500;color:var(--body)}
+.jb-sheet input,.jb-sheet textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--cream);font:500 1rem 'Geist',sans-serif}
+.jb-sheet input:focus,.jb-sheet textarea:focus{border-color:var(--gold-m);outline:none}
+.jb-sheet textarea{resize:vertical;min-height:96px}
+.jb-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jb-err{margin:12px 0 0;color:var(--red);font-size:.88rem}
+.jb-err:empty{display:none}
+.jb-sheet .jb-btn{margin-top:16px}
+
+/* owner only: applications */
+.jb-own{margin-top:30px;padding-top:18px;border-top:1px solid var(--line-2)}
+.jb-own h2{margin:0 0 10px;font:700 1.3rem 'Barlow Condensed',sans-serif}
+.jb-app{padding:14px;border-radius:16px;background:var(--panel-2);border:1px solid var(--line-2);margin-bottom:10px;font-size:.9rem}
+.jb-app b{font-size:1rem}
+.jb-app p{margin:6px 0;color:var(--silver);overflow-wrap:anywhere}
+.jb-app .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.jb-app .row a,.jb-app .row button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--cream);font-size:.84rem;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.jb-app .row button[aria-pressed=true]{border-color:var(--gold);color:var(--gold-l);background:rgba(255,200,61,.1)}
+</style>
+<link rel="stylesheet" href="/ui.css?v=30">
+</head>
+<body>
+<main id="jobs">
+  <div class="jb-top"><a class="jb-back" href="/" aria-label="Back to home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></a></div>
+  <section class="jb-hero">
+    <h1>Work with<span>JD Arena</span></h1>
+    <p>We run Free Fire tournaments every week and help Jay Durge TVS Jhalari reach riders. Join the team, learn on real events, and leave with work you can show.</p>
+    <p lang="ne">JD Arena र Jay Durge TVS सँग काम गर्नुहोस्।</p>
+  </section>
+  <div class="jb-list" id="jb-list"></div>
+  <section class="jb-own" id="jb-own" hidden><h2>Applications</h2><div id="jb-apps"></div></section>
+  <div class="jb-ov" id="jb-ov"><form class="jb-sheet" id="jb-form" novalidate></form></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.min.js"></script>
+<script>
+const sb=(typeof supabase!=='undefined')?supabase.createClient('https://cnoxvqvpmgowdiyrrusv.supabase.co','sb_publishable_5n7uzH5crKrLe8A75K6OVQ_C_di-jil'):null;
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{});
+
+// Openings. To add, close or change one, edit this list (open:false hides the Apply button).
+const JOBS=[{
+  id:'social-esports-intern-2026',
+  title:'Social media & esports intern',
+  for:'JD Esports Arena and Jay Durge TVS Jhalari',
+  seats:2, open:true,
+  facts:['3 months','Unpaid','Experience certificate','Work from your phone'],
+  doo:['Help run JD Arena Free Fire tournaments: room cards, results, player chat',
+       'Make short videos and posts for TikTok, Facebook and YouTube',
+       'Make posts for the TVS showroom: new bikes, service offers, the free helmet offer',
+       'Reply to players and customers in chat'],
+  want:['You love Free Fire, esports or bikes',
+        'You can edit videos on a phone (CapCut or similar)',
+        'You write well in Nepali and English'],
+  get:['An experience certificate after 3 months',
+       'Real work for your CV: live events, real customers, real numbers',
+       'Your name in our videos and posts']
+}];
+
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null, mine=new Set();
+
+function li(a){return '<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';}
+function render(){
+  $('#jb-list').innerHTML=JOBS.map(j=>{
+    const act=!j.open?'<p class="jb-closed">This opening is closed.</p>'
+      :mine.has(j.id)?'<div class="jb-done" role="status">✓ Applied. We will call you on WhatsApp.</div>'
+      :me?`<button type="button" class="jb-btn" data-apply="${esc(j.id)}">Apply now</button>`
+      :`<a class="jb-btn" href="/?signin=1&next=%2Fjobs%2F">Sign in to apply</a>`;
+    return `<article class="jb-card">
+      <div class="jb-head"><div class="jb-seats" aria-label="${j.seats} places"><div><b>${j.seats}</b><small>${j.seats===1?'PLACE':'PLACES'}</small></div></div>
+        <div><h2>${esc(j.title)}</h2><p class="jb-for">${esc(j.for)}</p></div></div>
+      <div class="jb-facts">${j.facts.map(f=>`<span class="jb-fact${f==='Unpaid'?' unpaid':''}">${esc(f)}</span>`).join('')}</div>
+      <div class="jb-body"><h3>What you will do</h3>${li(j.doo)}<h3>Who we want</h3>${li(j.want)}<h3>What you get</h3>${li(j.get)}</div>
+      <div class="jb-act">${act}</div></article>`;
+  }).join('');
+}
+
+function openForm(id){
+  const j=JOBS.find(x=>x.id===id); if(!j)return;
+  const f=$('#jb-form');
+  f.innerHTML=`<div class="jb-grab"></div><button type="button" class="jb-x" aria-label="Close">×</button>
+    <h3>Apply: ${esc(j.title)}</h3><p class="sub">Takes 2 minutes. Only the JD Arena owner sees this.</p>
+    <label class="jb-lbl" for="a-name">Full name</label><input id="a-name" autocomplete="name" maxlength="80" required>
+    <label class="jb-lbl" for="a-phone">WhatsApp number</label><input id="a-phone" inputmode="numeric" autocomplete="tel" placeholder="98XXXXXXXX" maxlength="10" required>
+    <div class="jb-two"><div><label class="jb-lbl" for="a-age">Age</label><input id="a-age" inputmode="numeric" maxlength="2"></div>
+      <div><label class="jb-lbl" for="a-city">City</label><input id="a-city" maxlength="60" autocomplete="address-level2"></div></div>
+    <label class="jb-lbl" for="a-uid">Free Fire UID <i>(optional)</i></label><input id="a-uid" inputmode="numeric" maxlength="14">
+    <label class="jb-lbl" for="a-link">Link to a video or post you made <i>(TikTok, YouTube, Facebook)</i></label><input id="a-link" type="url" inputmode="url" placeholder="https://" maxlength="300">
+    <label class="jb-lbl" for="a-about">Why you? <i>(a few lines)</i></label><textarea id="a-about" maxlength="800" required></textarea>
+    <p class="jb-err" id="a-err" role="alert"></p>
+    <button type="submit" class="jb-btn" id="a-send">Send application</button>`;
+  f.dataset.job=id;
+  $('#jb-ov').classList.add('open');
+  $('#a-name').value=me?.user_metadata?.full_name||'';
+  setTimeout(()=>$('#a-name').focus(),50);
+}
+function closeForm(){$('#jb-ov').classList.remove('open');}
+
+async function send(e){
+  e.preventDefault();
+  const v=id=>$(id).value.trim(), err=m=>{$('#a-err').textContent=m;};
+  const phone=v('#a-phone').replace(/\D/g,''), age=v('#a-age'), uid=v('#a-uid'), link=v('#a-link');
+  if(v('#a-name').length<2) return err('Write your full name.');
+  if(!/^9[78]\d{8}$/.test(phone)) return err('Write a 10-digit mobile number starting with 98 or 97.');
+  if(age&&!(+age>=14&&+age<=60)) return err('Age must be between 14 and 60.');
+  if(uid&&!/^\d{6,14}$/.test(uid)) return err('Free Fire UID is 6 to 14 digits, or leave it empty.');
+  if(link&&!/^https:\/\//i.test(link)) return err('The link must start with https://');
+  if(v('#a-about').length<10) return err('Write a few lines about why you want this.');
+  const b=$('#a-send'); b.disabled=true; b.textContent='Sending…';
+  const {error}=await sb.from('job_applications').insert({job:$('#jb-form').dataset.job,full_name:v('#a-name'),phone,
+    age:age?+age:null,city:v('#a-city')||null,ff_uid:uid||null,sample_link:link||null,about:v('#a-about')});
+  if(error&&error.code!=='23505'){b.disabled=false;b.textContent='Send application';return err('Could not send. Check your internet and try again.');}
+  mine.add($('#jb-form').dataset.job); closeForm(); render();
+}
+
+async function ownerView(){
+  // Row security shows the owner every application and everyone else only their own,
+  // so this list appears only for the owner (no email or id written in the page).
+  const {data,error}=await sb.from('job_applications').select('id,user_id,job,full_name,phone,age,city,ff_uid,sample_link,about,status,created_at').order('created_at',{ascending:false}).limit(200);
+  if(error||!data)return;
+  const others=data.filter(a=>a.user_id!==me.id);
+  if(!others.length)return;
+  $('#jb-own').hidden=false;
+  const S=['new','shortlisted','hired','rejected'];
+  $('#jb-apps').innerHTML=others.length?others.map(a=>`<div class="jb-app" data-id="${a.id}">
+      <b>${esc(a.full_name)}</b> · ${esc(a.phone)}${a.age?' · '+a.age:''}${a.city?' · '+esc(a.city):''}
+      <p>${esc(a.about)}</p>${a.ff_uid?`<p>FF UID ${esc(a.ff_uid)}</p>`:''}
+      <div class="row"><a href="https://wa.me/977${esc(a.phone)}" target="_blank" rel="noopener">WhatsApp</a>${a.sample_link?`<a href="${esc(a.sample_link)}" target="_blank" rel="noopener nofollow">Their video</a>`:''}
+      ${S.map(s=>`<button type="button" data-st="${s}" aria-pressed="${a.status===s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div></div>`).join('')
+    :'';
+}
+
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-apply]'); if(a) return openForm(a.dataset.apply);
+  if(e.target.closest('.jb-x')||e.target.id==='jb-ov') return closeForm();
+  const s=e.target.closest('[data-st]');
+  if(s){const card=s.closest('.jb-app');const {error}=await sb.from('job_applications').update({status:s.dataset.st}).eq('id',card.dataset.id);
+    if(!error)card.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',String(x===s)));}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm();});
+$('#jb-form').addEventListener('submit',send);
+
+(async()=>{
+  render();
+  if(!sb)return;
+  const {data:{session}}=await sb.auth.getSession();
+  me=session?.user||null;
+  if(me){
+    const {data}=await sb.from('job_applications').select('job').eq('user_id',me.id);
+    (data||[]).forEach(r=>mine.add(r.job));
+    ownerView();
+  }
+  render();
+})();
+</script>
+<script src="/ui.js?v=34" defer></script>
+</body>
+</html>
