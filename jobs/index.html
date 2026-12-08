@@ -51,7 +51,7 @@ button{font:inherit;color:inherit}
 .jb-for{margin:4px 0 0;font-size:.86rem;color:var(--silver)}
 .jb-facts{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 0}
 .jb-fact{font-size:.8rem;font-weight:600;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.05);color:var(--silver)}
-.jb-fact.unpaid{color:var(--gold-l);background:rgba(255,200,61,.08)}
+.jb-fact.paid{color:var(--gold-l);background:rgba(255,200,61,.08)}
 .jb-body{padding:6px 18px 4px}
 .jb-body h3{margin:14px 0 6px;font-size:.84rem;color:var(--gold-l)}
 .jb-body ul{margin:0;padding-left:18px;color:var(--cream);font-size:.93rem}
@@ -128,7 +128,7 @@ const JOBS=[{
   title:'Social media & esports intern',
   for:'JD Esports Arena and Jay Durge TVS Jhalari',
   seats:2, open:true,
-  facts:['3 months','Unpaid','Experience certificate','Work from your phone'],
+  facts:['3 months','Paid','Experience certificate','Work from your phone'],
   doo:['Help run JD Arena Free Fire tournaments: room cards, results, player chat',
        'Make short videos and posts for TikTok, Facebook and YouTube',
        'Make posts for the TVS showroom: new bikes, service offers, the free helmet offer',
@@ -136,7 +136,8 @@ const JOBS=[{
   want:['You love Free Fire, esports or bikes',
         'You can edit videos on a phone (CapCut or similar)',
         'You write well in Nepali and English'],
-  get:['An experience certificate after 3 months',
+  get:['Monthly pay (we tell you the amount on the call)',
+       'An experience certificate after 3 months',
        'Real work for your CV: live events, real customers, real numbers',
        'Your name in our videos and posts']
 }];
@@ -155,7 +156,7 @@ function render(){
     return `<article class="jb-card">
       <div class="jb-head"><div class="jb-seats" aria-label="${j.seats} places"><div><b>${j.seats}</b><small>${j.seats===1?'PLACE':'PLACES'}</small></div></div>
         <div><h2>${esc(j.title)}</h2><p class="jb-for">${esc(j.for)}</p></div></div>
-      <div class="jb-facts">${j.facts.map(f=>`<span class="jb-fact${f==='Unpaid'?' unpaid':''}">${esc(f)}</span>`).join('')}</div>
+      <div class="jb-facts">${j.facts.map(f=>`<span class="jb-fact${f==='Paid'?' paid':''}">${esc(f)}</span>`).join('')}</div>
       <div class="jb-body"><h3>What you will do</h3>${li(j.doo)}<h3>Who we want</h3>${li(j.want)}<h3>What you get</h3>${li(j.get)}</div>
       <div class="jb-act">${act}</div></article>`;
   }).join('');
