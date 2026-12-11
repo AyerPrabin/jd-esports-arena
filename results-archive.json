@@ -1,6 +1,226 @@
 {
  "events": [
   {
+   "name": "JD Free Fire Open #48",
+   "date": "Fri, Dec 11",
+   "start": "2026-12-11T21:00:00+05:45",
+   "maps": [
+    "nexterra",
+    "solara",
+    "bermuda"
+   ],
+   "prize": "190",
+   "winner": "Valhalla esp",
+   "kill_pts": 1,
+   "tb": "place",
+   "teams": [
+    {
+     "team": "Valhalla esp",
+     "r": [
+      {
+       "kills": 26,
+       "pts": 8
+      },
+      {
+       "kills": 16,
+       "pts": 12
+      },
+      {
+       "kills": 2,
+       "pts": 3
+      }
+     ]
+    },
+    {
+     "team": "BH HOOD",
+     "r": [
+      {
+       "kills": 9,
+       "pts": 9
+      },
+      {
+       "kills": 19,
+       "pts": 8
+      },
+      {
+       "kills": 9,
+       "pts": 7
+      }
+     ]
+    },
+    {
+     "team": "JD ESPORTS",
+     "r": [
+      {
+       "kills": 9,
+       "pts": 7
+      },
+      {
+       "kills": 12,
+       "pts": 9
+      },
+      {
+       "kills": 9,
+       "pts": 9
+      }
+     ]
+    },
+    {
+     "team": "JD ESPORTS 2",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 1,
+       "pts": 2
+      },
+      {
+       "kills": 28,
+       "pts": 12
+      }
+     ]
+    },
+    {
+     "team": "TEAM ONE DOT",
+     "r": [
+      {
+       "kills": 13,
+       "pts": 12
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 7,
+       "pts": 8
+      }
+     ]
+    },
+    {
+     "team": "NØ. MERCY",
+     "r": [
+      {
+       "kills": 3,
+       "pts": 1
+      },
+      {
+       "kills": 5,
+       "pts": 7
+      },
+      {
+       "kills": 17,
+       "pts": 6
+      }
+     ]
+    },
+    {
+     "team": "Gym_boys",
+     "r": [
+      {
+       "kills": 5,
+       "pts": 3
+      },
+      {
+       "kills": 12,
+       "pts": 6
+      },
+      {
+       "kills": 2,
+       "pts": 2
+      }
+     ]
+    },
+    {
+     "team": "RF ESPORTS",
+     "r": [
+      {
+       "kills": 8,
+       "pts": 6
+      },
+      {
+       "kills": 5,
+       "pts": 3
+      },
+      {
+       "kills": 1,
+       "pts": 1
+      }
+     ]
+    },
+    {
+     "team": "TEAM AYAKA",
+     "r": [
+      {
+       "kills": 6,
+       "pts": 5
+      },
+      {
+       "kills": 9,
+       "pts": 4
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      }
+     ]
+    },
+    {
+     "team": "Yk41s",
+     "r": [
+      {
+       "kills": 6,
+       "pts": 2
+      },
+      {
+       "kills": 0,
+       "pts": 1
+      },
+      {
+       "kills": 3,
+       "pts": 5
+      }
+     ]
+    },
+    {
+     "team": "ROYAL BAGLUNG",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 4
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 3,
+       "pts": 4
+      }
+     ]
+    },
+    {
+     "team": "Ffff",
+     "r": [
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      },
+      {
+       "kills": 0,
+       "pts": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
    "name": "JD Free Fire Open #47",
    "date": "Thu, Dec 10",
    "start": "2026-12-10T21:00:00+05:45",
