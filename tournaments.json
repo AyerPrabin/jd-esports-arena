@@ -1059,7 +1059,7 @@
     },
     {
       "map": "bermuda",
-      "date": "Sat, Dec 12",
+      "date": "Sun, Dec 13",
       "game": "Free Fire BR · Squad",
       "map2": "solara",
       "map3": "kalahari",
@@ -1068,7 +1068,7 @@
       "entry": "Free",
       "prize": "500",
       "slots": 12,
-      "start": "2026-12-12T21:00:00+05:45",
+      "start": "2026-12-13T21:00:00+05:45",
       "format": "BR · Best of 3",
       "status": "upcoming",
       "platform": "Mobile only",
@@ -1079,7 +1079,7 @@
     },
     {
       "map": "purgatory",
-      "date": "Sun, Dec 13",
+      "date": "Sat, Dec 12",
       "game": "Free Fire BR · Squad",
       "map2": "nexterra",
       "map3": "solara",
@@ -1088,7 +1088,7 @@
       "entry": "20 points",
       "prize": "190",
       "slots": 12,
-      "start": "2026-12-13T21:00:00+05:45",
+      "start": "2026-12-12T21:00:00+05:45",
       "format": "BR · Best of 3",
       "status": "upcoming",
       "platform": "Mobile only",
@@ -1292,5 +1292,5 @@
       }
     ]
   },
-  "_published_at": "2026-12-11T11:43:14.525Z"
+  "_published_at": "2026-12-11T11:45:46.086Z"
 }
