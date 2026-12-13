@@ -336,6 +336,12 @@ footer{padding:30px 28px 50px;text-align:center;color:var(--body);font-size:.8re
   .cs-row{grid-template-columns:30px 38px 1fr auto;gap:10px;padding:11px 12px}
   .cs-row .av{width:38px;height:38px}
 }
+.ss-banned{margin:12px 0;padding:10px 12px;border:1px solid #7f1d1d;border-radius:12px;background:rgba(185,28,28,.14);color:#fecaca;font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ss-banned span{padding:2px 8px;border-radius:6px;background:#b91c1c;color:#fff;font-weight:700;text-decoration:line-through}
+.ban-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#b91c1c;color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
+.lbg tr.lb-banned td{opacity:.6}
+.lbg tr.lb-banned td.team,.lbg tr.lb-banned td.team .ban-tag{opacity:1}
+.lbg tr.lb-banned .team-name{text-decoration:line-through;text-decoration-color:#ef4444}
 </style>
 <link rel="stylesheet" href="/ui.css?v=31">
 <link rel="stylesheet" href="/broadcast.css?v=7">
@@ -475,7 +481,7 @@ function renderSeason(){
     return `<div class="ss-row${fx?fxCardCls(fx):' ss-plain'}${i<3?' ss-top':''}">${fxDeco(fx)}<span class="ss-rk">${medal(i+1)}</span>${seasonAv(r.squad_name,fx)}`+
       `<span class="ss-main"><span class="ss-nm">${fx?`<span class="fx-name">${esc(r.squad_name)}</span>`:esc(r.squad_name)}</span><small>${sub}</small></span>`+
       `${fx?`<span class="sqfx-tag">${FX_TAG[fx]}</span>`:''}<span class="ss-pts"><b>${r.points}</b><small>pts</small></span></div>`;
-  }).join('')}</div><div class="ss-cta"><span>✨ <b>Make your squad stand out.</b> Squads with an effect glow on every board.</span><a href="/#tournaments">Get an effect</a></div>`;
+  }).join('')}</div>${BANNED_TEAMS.size?`<div class="ss-banned">🚫 <b>Banned squads</b> (points removed): ${[...BANNED_TEAMS].map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}<div class="ss-cta"><span>✨ <b>Make your squad stand out.</b> Squads with an effect glow on every board.</span><a href="/#tournaments">Get an effect</a></div>`;
 }
 async function loadClash(){
   const box=document.getElementById('cs-body');
@@ -705,6 +711,10 @@ function tableSkeleton(){
   const kc=_noKills?'':'<th class="num">M1 place · kills</th><th class="num">M2 place · kills</th><th class="num">M3 place · kills</th>';
   return `<table class="pts-table lbg${_noKills?' nok':''}"><thead><tr><th>#</th><th>Squad</th>${kc}<th class="num">Total</th></tr></thead><tbody id="lb-tbody"></tbody></table>`;
 }
+// squads banned for cheating/fraud stay on old boards so everyone sees it (13 Dec 2026: fake eSewa loads)
+const BANNED_TEAMS=new Set(['NØ. MERCY','Ffff']);
+const isBannedTeam=t=>BANNED_TEAMS.has(String(t||'').trim());
+const banTag=t=>isBannedTeam(t)?'<span class="ban-tag" title="This squad is banned from JD Arena">🚫 BANNED</span>':'';
 function plcHtml(p){return `<b class="plc${p===1?' p1':p&&p<=3?' p3':''}">${p?'#'+p:''}</b>`;}
 function setPlc(tr,role,p){const el=tr.querySelector(`[data-role="${role}"] .plc`);if(el)el.outerHTML=plcHtml(p);}
 function rowHTML(r){
@@ -713,7 +723,7 @@ function rowHTML(r){
     `<td class="num" data-role="r2">${plcHtml(r.r2p)}<span class="num-val">${r.r2k}</span><i class="kl">K</i><span class="arrow-slot">${mvArrow(r.moveR2)}</span></td>`+
     `<td class="num" data-role="r3">${plcHtml(r.r3p)}<span class="num-val">${r.r3k}</span><i class="kl">K</i><span class="arrow-slot">${mvArrow(r.moveR3)}</span></td>`;
   return `<td class="rk" data-role="rk">${r.rank}</td>`+
-    `<td class="team" data-role="team">${r.logo?`<img src="${esc(r.logo)}" alt="">`:''}<span class="team-name">${fxCardName(r.fx,r.team)}</span></td>`+
+    `<td class="team" data-role="team">${r.logo?`<img src="${esc(r.logo)}" alt="">`:''}<span class="team-name">${fxCardName(r.fx,r.team)}</span>${banTag(r.team)}</td>`+
     kc+
     `<td class="tot" data-role="tot"><span class="num-val">${r.totalPts}</span></td>`;
 }
@@ -737,12 +747,13 @@ function makeRow(r){
   const tr=document.createElement('tr');
   tr.dataset.flipKey=r.team;tr.dataset.fx=r.fx||'';
   tr.innerHTML=rowHTML(r);fxRow(tr,r.fx);
+  if(isBannedTeam(r.team))tr.classList.add('lb-banned');
   return tr;
 }
 function updateRow(tr,r,prev){
   tr.querySelector('[data-role="rk"]').textContent=r.rank;
   if(r.logo&&!tr.querySelector('.team img')){
-    tr.querySelector('[data-role="team"]').innerHTML=`<img src="${esc(r.logo)}" alt=""><span class="team-name">${fxCardName(r.fx,r.team)}</span>`;
+    tr.querySelector('[data-role="team"]').innerHTML=`<img src="${esc(r.logo)}" alt=""><span class="team-name">${fxCardName(r.fx,r.team)}</span>${banTag(r.team)}`;
   }else if(tr.dataset.fx!==(r.fx||'')){
     tr.querySelector('.team-name').innerHTML=fxCardName(r.fx,r.team);
   }
