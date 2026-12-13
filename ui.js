@@ -26,7 +26,7 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
   var path = location.pathname;
   var current =
     /^\/challenges/.test(path) ? 'fight' :
-    /^\/(chat|squad)/.test(path) ? 'chat' :
+    /^\/(chat|squad|world)/.test(path) ? 'chat' :
     /^\/events/.test(path) ? 'events' :
     /^\/leaderboard/.test(path) ? 'ranks' :
     /^\/(profile|wallet)/.test(path) ? 'me' :
@@ -113,7 +113,7 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
 // copyright year comes from the clock, so it never goes stale.
 (function () {
   var f = document.querySelector('footer');
-  if (!f && !/^\/(chat|admin)/.test(location.pathname) && !/^\/zulu-/.test(location.pathname)) {
+  if (!f && !/^\/(chat|admin|world)/.test(location.pathname) && !/^\/zulu-/.test(location.pathname)) {
     f = document.createElement('footer');
     f.className = 'site-foot';
     var tb = document.querySelector('.tabbar');
