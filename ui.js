@@ -426,25 +426,28 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
   });
 })();
 
-/* Banned-account banner (13 Dec 2026): a signed-in banned player sees a red notice on every page instead of
-   only error pop-ups. One tiny my_ban() call per tab session (cached in sessionStorage, egress rule). */
+/* Banned-account screen (13 Dec 2026): a signed-in banned player sees only a full red 'banned' screen with a
+   support button, no site or app UI. One tiny my_ban() call per tab session (cached in sessionStorage, egress rule). */
 (function () {
   var KEY = 'sb-cnoxvqvpmgowdiyrrusv-auth-token', API = 'https://cnoxvqvpmgowdiyrrusv.supabase.co', PK = 'sb_publishable_5n7uzH5crKrLe8A75K6OVQ_C_di-jil';
   function show(reason) {
     if (document.getElementById('jd-ban')) return;
     var s = document.createElement('style');
-    s.textContent = '#jd-ban{box-sizing:border-box;width:100%;position:sticky;top:0;z-index:9999;background:#991b1b;color:#fff;padding:12px 16px;font:600 14px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.4)}' +
-      '#jd-ban b{display:block;font-size:16px;margin-bottom:2px}#jd-ban small{display:block;font-weight:400;opacity:.9;margin-top:4px}#jd-ban a{color:#fecaca;text-decoration:underline}#jd-ban a.jd-ban-help{display:inline-block;margin-top:8px;padding:7px 14px;border-radius:999px;background:#fff;color:#991b1b;text-decoration:none;font-weight:700}';
+    s.textContent = '#jd-ban{position:fixed;inset:0;z-index:2147483647;background:#7f1d1d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;font:600 15px/1.45 system-ui,sans-serif;overflow:auto}' +
+      '#jd-ban .ic{font-size:64px;line-height:1}#jd-ban b{font-size:24px}#jd-ban small{display:block;font-weight:400;opacity:.9;max-width:420px}' +
+      '#jd-ban a.jd-ban-help{margin-top:12px;padding:12px 20px;border-radius:999px;background:#fff;color:#7f1d1d;text-decoration:none;font-weight:800}' +
+      'html.jd-banned body>*:not(#jd-ban){display:none!important}html.jd-banned,html.jd-banned body{overflow:hidden!important;background:#7f1d1d!important}';
     document.head.appendChild(s);
     var d = document.createElement('div'); d.id = 'jd-ban'; d.setAttribute('role', 'alert');
-    var b = document.createElement('b'); b.textContent = '🚫 Your account is banned';
+    var ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = '🚫';
+    var b = document.createElement('b'); b.textContent = 'Your account is banned';
     var r = document.createElement('div'); r.textContent = 'Reason: ' + (reason || 'Breaking JD Arena rules');
     var m = document.createElement('small');
-    m.innerHTML = 'You can\'t join events, load or withdraw points, send gifts or chat. Your name is on the <a href="/ban-list.html">Ban List</a>.';
+    m.textContent = 'You can no longer use JD Arena.';
     var sp = document.createElement('a'); sp.className = 'jd-ban-help'; sp.target = '_blank'; sp.rel = 'noopener';
     sp.href = 'https://wa.me/9779868813682?text=' + encodeURIComponent('Hi JD Arena, I think my account was banned by mistake. My username: ');
     sp.textContent = '💬 Banned by mistake? Contact support';
-    d.append(b, r, m, sp); document.body.prepend(d);
+    d.append(ic, b, r, m, sp); document.body.prepend(d); document.documentElement.classList.add('jd-banned');
   }
   window.jdShowBan = show;
   document.addEventListener('DOMContentLoaded', function () {
