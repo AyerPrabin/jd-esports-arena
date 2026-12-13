@@ -832,6 +832,7 @@
       }).join('') + '</div>';
     }
     if (tab === 'all' && !q) h += recsHtml();
+    if (tab === 'all' && (!q || 'world chat everyone global'.indexOf(q) >= 0)) h += '<a class="dm-row" href="/world/" style="text-decoration:none"><span class="dm-av" style="display:grid;place-items:center;font-size:1.3rem;background:linear-gradient(145deg,#ff4d6d,#ffb020)">🌍</span><span class="dm-mid"><span class="dm-name">World Chat</span><span class="dm-prev"><span>Talk with every JD player · send 🌹</span></span></span></a>';
     if (tab === 'all' && (!q || 'jd esports team support help zulu'.indexOf(q) >= 0)) h += jdRow();
     if (tab === 'all') h += hostChats.filter(function (t) { return !q || t.handle.indexOf(q) >= 0; }).map(hostRow).join('');
     if (tab === 'all' && (!q || 'alerts notifications room'.indexOf(q) >= 0)) h += alertsRow();
