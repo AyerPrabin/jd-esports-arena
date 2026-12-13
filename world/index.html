@@ -105,7 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <a class="wc-back" href="/chat/" aria-label="Back to chats">‹</a>
     <div class="wc-title"><b>🌍 World Chat</b><small><i></i><span id="online">connecting…</span></small></div>
   </div>
-  <div class="wc-pin">📌 <span>Be kind · no links or phone numbers · 🌹 = 1 point</span><a href="/events/">Join an event →</a></div>
+  <div class="wc-pin">📌 <span>Be kind · no bad words, links or numbers · 🌹 = 1 point</span><a href="/events/">Join an event →</a></div>
   <div class="wc-top" id="top" hidden></div>
   <div class="wc-mid">
     <div class="wc-list" id="list" aria-live="polite"></div>
@@ -236,6 +236,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     var r = await sb.rpc('world_send', { p_body: v });
     $('send').disabled = false;
     if (r.error) { err('err', r.error); return; }
+    if (r.data === -1) { $('err').textContent = 'Bad words are not allowed in World Chat. 3 tries = 30 min mute.'; return; }
+    if (r.data === -2) { $('err').textContent = 'You are muted in World Chat for 30 minutes for bad words.'; $('msg').value = ''; return; }
     $('msg').value = ''; if (!live) loadRecent(lastId);
   });
   ['gg 🔥', 'k cha?', 'join kasari?', 'room id kahile?', 'prize kati?', 'namaste 🙏'].forEach(function (q) {
