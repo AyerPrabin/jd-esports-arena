@@ -1080,7 +1080,7 @@
     },
     {
       "map": "purgatory",
-      "date": "Mon, Dec 21",
+      "date": "Mon, Dec 14",
       "game": "Free Fire BR · Squad",
       "map2": "nexterra",
       "map3": "solara",
@@ -1089,7 +1089,7 @@
       "entry": "20 points",
       "prize": "190",
       "slots": 12,
-      "start": "2026-12-21T21:00:00+05:45",
+      "start": "2026-12-14T21:00:00+05:45",
       "format": "BR · Best of 3",
       "status": "upcoming",
       "platform": "Mobile only",
@@ -1112,7 +1112,7 @@
       "slots": 12,
       "start": "2026-12-18T21:00:00+05:45",
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "cancelled",
       "platform": "Mobile only",
       "early_access": "yes",
       "platform_mode": "mobile",
@@ -1133,7 +1133,7 @@
       "slots": 12,
       "start": "2026-12-19T21:00:00+05:45",
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "cancelled",
       "platform": "Mobile only",
       "early_access": "yes",
       "platform_mode": "mobile",
@@ -1154,10 +1154,30 @@
       "slots": 12,
       "start": "2026-12-20T21:00:00+05:45",
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "cancelled",
       "platform": "Mobile only",
       "early_access": "yes",
       "platform_mode": "mobile",
+      "teams": [],
+      "registered": 0
+    },
+    {
+      "name": "JD Free Fire Open #57",
+      "game": "Free Fire BR · Squad",
+      "status": "upcoming",
+      "map": "bermuda",
+      "map2": "nexterra",
+      "map3": "kalahari",
+      "prize": "350",
+      "entry": "35 points",
+      "platform": "Mobile only",
+      "platform_mode": "mobile",
+      "slots": 12,
+      "format": "BR · Best of 3",
+      "early_access": "yes",
+      "start": "2026-12-15T21:00:00+05:45",
+      "date": "Tue, Dec 15",
+      "time": "9:00 PM NPT",
       "teams": [],
       "registered": 0
     }
@@ -1386,5 +1406,5 @@
       }
     ]
   },
-  "_published_at": "2026-12-12T13:04:17.210Z"
+  "_published_at": "2026-12-13T10:01:57.544Z"
 }
