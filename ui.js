@@ -425,3 +425,37 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
     }, { passive: true });
   });
 })();
+
+/* Banned-account banner (13 Dec 2026): a signed-in banned player sees a red notice on every page instead of
+   only error pop-ups. One tiny my_ban() call per tab session (cached in sessionStorage, egress rule). */
+(function () {
+  var KEY = 'sb-cnoxvqvpmgowdiyrrusv-auth-token', API = 'https://cnoxvqvpmgowdiyrrusv.supabase.co', PK = 'sb_publishable_5n7uzH5crKrLe8A75K6OVQ_C_di-jil';
+  function show(reason) {
+    if (document.getElementById('jd-ban')) return;
+    var s = document.createElement('style');
+    s.textContent = '#jd-ban{box-sizing:border-box;width:100%;position:sticky;top:0;z-index:9999;background:#991b1b;color:#fff;padding:12px 16px;font:600 14px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.4)}' +
+      '#jd-ban b{display:block;font-size:16px;margin-bottom:2px}#jd-ban small{display:block;font-weight:400;opacity:.9;margin-top:4px}#jd-ban a{color:#fecaca;text-decoration:underline}';
+    document.head.appendChild(s);
+    var d = document.createElement('div'); d.id = 'jd-ban'; d.setAttribute('role', 'alert');
+    var b = document.createElement('b'); b.textContent = '🚫 Your account is banned';
+    var r = document.createElement('div'); r.textContent = 'Reason: ' + (reason || 'Breaking JD Arena rules');
+    var m = document.createElement('small');
+    m.innerHTML = 'You can\'t join events, load or withdraw points, send gifts or chat. Your name is on the <a href="/ban-list.html">Ban List</a>.';
+    d.append(b, r, m); document.body.prepend(d);
+  }
+  window.jdShowBan = show;
+  document.addEventListener('DOMContentLoaded', function () {
+    var tok = null, uid = null;
+    try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); tok = j && j.access_token; uid = j && j.user && j.user.id; } catch (x) {}
+    if (!tok || !uid) return;
+    var ck = 'jd-ban:' + uid, c = sessionStorage.getItem(ck);
+    if (c !== null) { if (c) show(c); return; }
+    fetch(API + '/rest/v1/rpc/my_ban', { method: 'POST', headers: { apikey: PK, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (!rows) return;   // function missing or token expired: try again next session
+        var reason = rows.length ? (rows[0].reason || 'Breaking JD Arena rules') : '';
+        sessionStorage.setItem(ck, reason); if (reason) show(reason);
+      }).catch(function () {});
+  });
+})();
