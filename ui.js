@@ -450,13 +450,21 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
     d.append(ic, b, r, m, sp); document.body.prepend(d); document.documentElement.classList.add('jd-banned');
   }
   window.jdShowBan = show;
+  function dev() {   // random id for this browser, so a banned person's new account on the same phone is caught
+    var d = null; try { d = localStorage.getItem('jd-dev'); } catch (x) {}
+    if (!/^[A-Za-z0-9-]{16,64}$/.test(d || '')) {
+      d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+      try { localStorage.setItem('jd-dev', d); } catch (x) {}
+    }
+    return d;
+  }
   document.addEventListener('DOMContentLoaded', function () {
     var tok = null, uid = null;
     try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); tok = j && j.access_token; uid = j && j.user && j.user.id; } catch (x) {}
     if (!tok || !uid) return;
     var ck = 'jd-ban:' + uid, c = sessionStorage.getItem(ck);
     if (c !== null) { if (c) show(c); return; }
-    fetch(API + '/rest/v1/rpc/my_ban', { method: 'POST', headers: { apikey: PK, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: '{}' })
+    fetch(API + '/rest/v1/rpc/my_ban', { method: 'POST', headers: { apikey: PK, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_dev: dev() }) })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) {
         if (!rows) return;   // function missing or token expired: try again next session
