@@ -434,14 +434,17 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
     if (document.getElementById('jd-ban')) return;
     var s = document.createElement('style');
     s.textContent = '#jd-ban{box-sizing:border-box;width:100%;position:sticky;top:0;z-index:9999;background:#991b1b;color:#fff;padding:12px 16px;font:600 14px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.4)}' +
-      '#jd-ban b{display:block;font-size:16px;margin-bottom:2px}#jd-ban small{display:block;font-weight:400;opacity:.9;margin-top:4px}#jd-ban a{color:#fecaca;text-decoration:underline}';
+      '#jd-ban b{display:block;font-size:16px;margin-bottom:2px}#jd-ban small{display:block;font-weight:400;opacity:.9;margin-top:4px}#jd-ban a{color:#fecaca;text-decoration:underline}#jd-ban a.jd-ban-help{display:inline-block;margin-top:8px;padding:7px 14px;border-radius:999px;background:#fff;color:#991b1b;text-decoration:none;font-weight:700}';
     document.head.appendChild(s);
     var d = document.createElement('div'); d.id = 'jd-ban'; d.setAttribute('role', 'alert');
     var b = document.createElement('b'); b.textContent = '🚫 Your account is banned';
     var r = document.createElement('div'); r.textContent = 'Reason: ' + (reason || 'Breaking JD Arena rules');
     var m = document.createElement('small');
     m.innerHTML = 'You can\'t join events, load or withdraw points, send gifts or chat. Your name is on the <a href="/ban-list.html">Ban List</a>.';
-    d.append(b, r, m); document.body.prepend(d);
+    var sp = document.createElement('a'); sp.className = 'jd-ban-help'; sp.target = '_blank'; sp.rel = 'noopener';
+    sp.href = 'https://wa.me/9779868813682?text=' + encodeURIComponent('Hi JD Arena, I think my account was banned by mistake. My username: ');
+    sp.textContent = '💬 Banned by mistake? Contact support';
+    d.append(b, r, m, sp); document.body.prepend(d);
   }
   window.jdShowBan = show;
   document.addEventListener('DOMContentLoaded', function () {
