@@ -376,6 +376,8 @@ input:focus{border-color:var(--gold)}
               <input id="ld-code" type="text" maxlength="15" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="1VDLJI9">
               <label for="ld-name">Name on the eSewa account you paid from<small>First and last name, exactly as on your eSewa account. Then your points can be added automatically.</small></label>
               <input id="ld-name" type="text" maxlength="60" autocomplete="name" placeholder="Your eSewa name">
+              <label for="ld-phone">eSewa number you paid from<small>The 10-digit mobile number of that eSewa account, like 98XXXXXXXX</small></label>
+              <input id="ld-phone" type="tel" inputmode="numeric" maxlength="14" autocomplete="tel" placeholder="98XXXXXXXX">
             </div>
             <label class="shot-pick" id="shot-pick" for="shot-file">
               <input id="shot-file" type="file" accept="image/png,image/jpeg,image/webp">
@@ -687,7 +689,7 @@ function renderLoad(){
   $('uname').textContent=user;$('pe-user').textContent=user||'…';
   $('load-btn').textContent=`Send Rs ${loadAmt.toLocaleString()} screenshot for verification`;
 }
-try{const n=localStorage.getItem('jd_esewa_from');if(n)$('ld-name').value=n;}catch(e){}
+try{const n=localStorage.getItem('jd_esewa_from');if(n)$('ld-name').value=n;const ph=localStorage.getItem('jd_esewa_phone');if(ph)$('ld-phone').value=ph;}catch(e){}
 $('amt-custom').oninput=e=>{const v=parseInt(e.target.value,10);if(v>0){loadAmt=v;renderLoad();}};
 $('copy-user').onclick=()=>{
   const v=$('uname').textContent,btn=$('copy-user');
@@ -728,19 +730,21 @@ $('shot-file').onchange=async e=>{
 $('load-btn').onclick=async()=>{
   const msg=$('load-msg');msg.className='msg';msg.textContent='';
   if(!(loadAmt>0)){msg.className='msg err';msg.textContent='Choose the amount you paid.';return;}
-  const code=$('ld-code').value.toUpperCase().replace(/[^A-Z0-9]/g,''),sender=$('ld-name').value.trim().replace(/\s+/g,' ');
+  const code=$('ld-code').value.toUpperCase().replace(/[^A-Z0-9]/g,''),sender=$('ld-name').value.trim().replace(/\s+/g,' '),phone=$('ld-phone').value.replace(/[^0-9]/g,'').slice(-10);
   if(!/^[A-Z0-9]{6,15}$/.test(code)){msg.className='msg err';msg.textContent='Type the eSewa Transaction Code from your payment screen (like 1VDLJI9).';$('ld-code').focus();return;}
   if(sender.length<2){msg.className='msg err';msg.textContent='Type the name on the eSewa account you paid from.';$('ld-name').focus();return;}
+  if(!/^9[678][0-9]{8}$/.test(phone)){msg.className='msg err';msg.textContent='Type the 10-digit eSewa number you paid from (like 98XXXXXXXX).';$('ld-phone').focus();return;}
   if(!shotData){msg.className='msg err';msg.textContent='Upload your eSewa payment screenshot first.';return;}
   const pinToken=await needPin(msg);
   if(!pinToken)return;
   $('load-btn').disabled=true;msg.textContent='Uploading…';
-  const {data:res,error}=await sb.rpc('request_wallet_load',{p_amount:loadAmt,p_screenshot:shotData,p_pin_token:pinToken,p_code:code,p_sender:sender});
+  const {data:res,error}=await sb.rpc('request_wallet_load',{p_amount:loadAmt,p_screenshot:shotData,p_pin_token:pinToken,p_code:code,p_sender:sender,p_phone:phone});
   $('load-btn').disabled=false;
   if(error){msg.className='msg err';msg.textContent=pinClean(error.message);return;}
+  if(res&&res.status==='rejected'){msg.className='msg err';msg.textContent='This payment was refused. If you think this is a mistake, contact JD support.';return;}
   msg.className='msg ok';msg.textContent=res&&res.status==='approved'?`Done: we matched your Rs ${loadAmt.toLocaleString()} eSewa payment and added the points.`:`Sent. Your Rs ${loadAmt.toLocaleString()} payment is waiting for approval; the points are added once it is checked.`;
   $('ld-code').value='';
-  try{localStorage.setItem('jd_esewa_from',sender);}catch(e){}
+  try{localStorage.setItem('jd_esewa_from',sender);localStorage.setItem('jd_esewa_phone',phone);}catch(e){}
   if(res&&res.status==='approved')refresh();
   shotData=null;$('shot-file').value='';$('shot-prev').hidden=true;$('shot-pick').classList.remove('has');
   $('shot-txt').innerHTML='<b>📷 Choose screenshot</b><small>PNG or JPG from your gallery</small>';
