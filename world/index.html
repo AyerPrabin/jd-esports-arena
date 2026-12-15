@@ -52,6 +52,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gift img{width:22px;height:22px}
 .gift b{color:var(--gold-l)}
 .sys{align-self:center;font-size:.72rem;color:var(--body)}
+.day{align-self:center;font-size:.7rem;font-weight:700;letter-spacing:.04em;color:var(--body);padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.05);margin:6px 0 2px}
+.m.cont{margin-top:-5px}
+.m.cont .av{visibility:hidden;height:0}
+.m.cont .who{display:none}
+.bub{cursor:pointer}
+.at{color:var(--gold);font-weight:700}
+.wc-next{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,200,61,.10),rgba(255,77,109,.06));text-decoration:none}
+.wc-next[hidden]{display:none}
+.wc-next .ic{flex:none;font-size:1.3rem}
+.wc-next .tx{flex:1;min-width:0;font-size:.78rem;color:var(--body);line-height:1.3}
+.wc-next .tx b{display:block;color:var(--cream);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-next .tx em{font-style:normal;color:var(--gold-l);font-weight:700}
+.wc-next .go2{flex:none;padding:7px 13px;border-radius:999px;background:var(--gold);color:#0a0a12;font-weight:800;font-size:.8rem}
+.wc-reply{flex:none;display:flex;align-items:center;gap:8px;margin:6px 12px 0;padding:6px 10px;border-left:3px solid var(--gold);border-radius:8px;background:var(--panel);font-size:.78rem;color:var(--body)}
+.wc-reply[hidden]{display:none}
+.wc-reply span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-reply b{color:var(--gold-l)}
+.wc-reply button{border:0;background:none;color:var(--body);font-size:1rem;padding:0 4px}
 .wc-new{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;border:0;border-radius:999px;padding:7px 14px;background:var(--gold);color:#0a0a12;font-weight:800;font-size:.8rem;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .wc-new[hidden]{display:none}
 .wc-mid{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
@@ -105,12 +123,14 @@ button{font:inherit;color:inherit;cursor:pointer}
     <a class="wc-back" href="/chat/" aria-label="Back to chats">‹</a>
     <div class="wc-title"><b>🌍 World Chat</b><small><i></i><span id="online">connecting…</span></small></div>
   </div>
-  <div class="wc-pin">📌 <span>Be kind · no bad words, links or numbers · 🌹 = 1 point</span><a href="/events/">Join an event →</a></div>
+  <div class="wc-pin">📌 <span>Be kind · no bad words, links or numbers</span></div>
+  <a class="wc-next" id="next" href="/#tournaments" hidden></a>
   <div class="wc-top" id="top" hidden></div>
   <div class="wc-mid">
     <div class="wc-list" id="list" aria-live="polite"></div>
     <button class="wc-new" id="newpill" type="button" hidden>↓ New messages</button>
   </div>
+  <div class="wc-reply" id="reply" hidden><span></span><button type="button" id="replyx" aria-label="Cancel reply">✕</button></div>
   <div class="wc-qr" id="qr"></div>
   <p class="wc-err" id="err" role="alert"></p>
   <form class="wc-form" id="form" autocomplete="off">
@@ -170,15 +190,32 @@ button{font:inherit;color:inherit;cursor:pointer}
   var nearBottom = function () { return list.scrollHeight - list.scrollTop - list.clientHeight < 80; };
   var toBottom = function () { list.scrollTop = list.scrollHeight; $('newpill').hidden = true; };
 
+  var lastDay = '', lastWho = '', lastAt = 0;
+  var dayKey = function (t) { return new Date(t).toDateString(); };
+  var dayLabel = function (t) {
+    var d = new Date(t), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1);
+    if (d.toDateString() === n.toDateString()) return 'TODAY';
+    if (d.toDateString() === y.toDateString()) return 'YESTERDAY';
+    return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
+  };
+  var withAt = function (s) { return esc(s).replace(/(^|\s)(@[A-Za-z0-9_.\-]{2,30})/g, '$1<span class="at">$2</span>'); };
   function row(m) {
+    var pre = '', k = dayKey(m.created_at), at = Date.parse(m.created_at) || 0;
+    if (k !== lastDay) { pre = '<div class="day">' + dayLabel(m.created_at) + '</div>'; lastDay = k; lastWho = ''; }
+    var who = m.kind === 'gift' ? '' : (m.player_id || '') + '|' + (m.name || '');
+    var cont = who && who === lastWho && at - lastAt < 300000;
+    lastWho = who; lastAt = at;
+    return pre + row1(m, cont);
+  }
+  function row1(m, cont) {
     if (m.kind === 'gift') {
       return '<div class="gift" data-id="' + m.id + '"><img src="/world/gi/rose.webp" alt=""><span><b>' + esc(m.name) + '</b> sent ' + (m.gift_count || 1) +
         ' 🌹 to <b>' + esc(m.gift_to_name || 'JD Arena') + '</b></span></div>';
     }
     var mine = m.player_id && m.player_id === me, ment = !mine && myName && new RegExp('@' + myName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(m.body);
-    return '<div class="m' + (mine ? ' me' : '') + (m.kind === 'host' ? ' host' : '') + (ment ? ' ment' : '') + '" data-id="' + m.id + '">' + av(m) +
+    return '<div class="m' + (mine ? ' me' : '') + (m.kind === 'host' ? ' host' : '') + (ment ? ' ment' : '') + (cont ? ' cont' : '') + '" data-id="' + m.id + '">' + av(m) +
       '<div class="bub"><div class="who"><b>' + esc(m.name) + '</b>' + (m.kind === 'host' ? '<span class="tag">JD Host</span>' : '') +
-      (m.squad ? '<span>' + esc(m.squad) + '</span>' : '') + '<span>' + hm(m.created_at) + '</span></div><div class="txt">' + esc(m.body) + '</div></div>' +
+      (m.squad ? '<span>' + esc(m.squad) + '</span>' : '') + '<span>' + hm(m.created_at) + '</span></div><div class="txt">' + withAt(m.body) + '</div></div>' +
       (isMod && !mine ? '<button class="mod" type="button" data-mod="' + m.id + '" aria-label="Mod tools">⋯</button>' : '') + '</div>';
   }
   var byId = {};
@@ -209,7 +246,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     if (document.hidden) return;
     var r = await sb.rpc('world_people'); if (r.error || !r.data) return;
     people = r.data;
-    $('online').textContent = (people.online.length + 1) + ' chatting now';
+    var n = people.online.length + 1;
+    $('online').textContent = n > 1 ? n + ' chatting now' : 'You are here · say hi 👋';
     var t = people.top || [];
     $('top').hidden = !t.length;
     $('top').innerHTML = t.length ? '<span>🏆 Today\'s top roses</span>' + t.map(function (x, i) { return '<span>' + ['🥇', '🥈', '🥉', '4.', '5.'][i] + ' ' + esc(x.name) + ' · ' + x.roses + ' 🌹</span>'; }).join('') : '';
@@ -232,15 +270,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   $('form').addEventListener('submit', async function (e) {
     e.preventDefault();
     var v = $('msg').value.trim(); if (!v) return;
+    if (replyTo && v.indexOf('@' + replyTo) < 0) v = ('@' + replyTo + ' ' + v).slice(0, 200);
     $('send').disabled = true; $('err').textContent = '';
     var r = await sb.rpc('world_send', { p_body: v });
     $('send').disabled = false;
     if (r.error) { err('err', r.error); return; }
     if (r.data === -1) { $('err').textContent = 'Bad words are not allowed in World Chat. 3 tries = 30 min mute.'; return; }
     if (r.data === -2) { $('err').textContent = 'You are muted in World Chat for 30 minutes for bad words.'; $('msg').value = ''; return; }
-    $('msg').value = ''; if (!live) loadRecent(lastId);
+    $('msg').value = ''; replyTo = null; $('reply').hidden = true; $('qr').hidden = true; if (!live) loadRecent(lastId);
   });
-  ['gg 🔥', 'k cha?', 'join kasari?', 'room id kahile?', 'prize kati?', 'namaste 🙏'].forEach(function (q) {
+  ['namaste 🙏', 'team chahiyo? 🙋', 'duo khojdai', 'gg 🔥', 'join kasari?'].forEach(function (q) {
     var b = document.createElement('button'); b.type = 'button'; b.textContent = q;
     b.onclick = function () { $('msg').value = q; $('msg').focus(); };
     $('qr').appendChild(b);
@@ -272,6 +311,16 @@ button{font:inherit;color:inherit;cursor:pointer}
     $('gsheet').hidden = true; fly(); if (!live) loadRecent(lastId); loadPeople();
   };
 
+  // tap a message = reply to that player
+  var replyTo = null;
+  list.addEventListener('click', function (e) {
+    var bub = e.target.closest('.bub'); if (!bub || e.target.closest('[data-mod]')) return;
+    var m = byId[bub.parentNode.dataset.id]; if (!m || m.player_id === me || !m.name) return;
+    replyTo = m.name; $('reply').querySelector('span').innerHTML = 'Replying to <b>@' + esc(m.name) + '</b>: ' + esc(m.body);
+    $('reply').hidden = false; $('msg').focus();
+  });
+  $('replyx').onclick = function () { replyTo = null; $('reply').hidden = true; };
+
   // mods
   list.addEventListener('click', function (e) {
     var b = e.target.closest('[data-mod]'); if (!b) return;
@@ -292,6 +341,30 @@ button{font:inherit;color:inherit;cursor:pointer}
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.sheet').forEach(function (s) { s.hidden = true; }); });
 
+  var nextEv = null;
+  async function loadNext() {
+    try {
+      var d = await fetch('/tournaments.json?v=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.json(); });
+      var now = Date.now();
+      nextEv = (d.tournaments || []).filter(function (t) {
+        var st = String(t.status || 'upcoming').toLowerCase();
+        return st !== 'completed' && st !== 'cancelled' && !String(t.winner || '').trim() && Date.parse(t.start) > now - 3600000;
+      }).sort(function (a, b) { return Date.parse(a.start) - Date.parse(b.start); })[0] || null;
+    } catch (e) { nextEv = null; }
+    drawNext();
+  }
+  function drawNext() {
+    var t = nextEv, el = $('next'); if (!t) { el.hidden = true; return; }
+    var ms = Date.parse(t.start) - Date.now(), left;
+    if (ms <= 0) left = 'LIVE now';
+    else { var h = Math.floor(ms / 3600000), dd = Math.floor(h / 24); left = dd >= 1 ? 'in ' + dd + 'd ' + (h % 24) + 'h' : h >= 1 ? 'in ' + h + 'h ' + Math.floor(ms % 3600000 / 60000) + 'm' : 'in ' + Math.max(1, Math.round(ms / 60000)) + ' min'; }
+    var prize = String(t.prize || '').trim(), entry = String(t.entry || 'Free').trim();
+    el.innerHTML = '<span class="ic" aria-hidden="true">🏆</span><span class="tx"><b>' + esc(t.name) + '</b>' + esc([t.date, t.time].filter(Boolean).join(' · ')) +
+      ' · <em>' + esc(left) + '</em>' + (prize ? ' · Prize Rs ' + esc(prize) : '') + ' · Entry ' + esc(entry) + '</span><span class="go2">Join</span>';
+    el.hidden = false;
+  }
+  setInterval(drawNext, 30000);
+
   async function start() {
     if (!sb) { $('signin').hidden = false; return; }
     var s = (await sb.auth.getSession()).data.session;
@@ -302,7 +375,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     isMod = !!(await sb.rpc('is_moderator')).data;
     await loadRecent(0);
     if (!list.children.length) list.innerHTML = '<div class="sys">No messages yet — say hi 👋</div>';
-    connect(); loadPeople(); setInterval(loadPeople, 60000);
+    connect(); loadPeople(); loadNext(); setInterval(loadPeople, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) { loadRecent(lastId); loadPeople(); } });
   }
   start();
