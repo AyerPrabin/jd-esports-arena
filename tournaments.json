@@ -1,100 +1,82 @@
 {
   "bo3": {
-    "tournament": "JD Free Fire Open #50",
-    "title": "JD Free Fire Open #50 – Final Standings",
+    "tournament": "JD Free Fire Open #57",
+    "title": "JD Free Fire Open #57 – Final Standings",
     "published": true,
     "kill_pts": 1,
     "tb": "place",
     "teams": [
       {
-        "team": "Paragon esports",
-        "logo": "",
-        "r": [
-          {
-            "kills": 17,
-            "pts": 12
-          },
-          {
-            "kills": 22,
-            "pts": 12
-          },
-          {
-            "kills": 25,
-            "pts": 12
-          }
-        ],
-        "prize_won": 95
-      },
-      {
-        "team": "Infinity",
+        "team": "Valhalla esp",
         "logo": "",
         "r": [
           {
             "kills": 11,
+            "pts": 9
+          },
+          {
+            "kills": 6,
             "pts": 8
           },
+          {
+            "kills": 16,
+            "pts": 12
+          }
+        ],
+        "prize_won": 175
+      },
+      {
+        "team": "Paragon esports",
+        "logo": "",
+        "r": [
+          {
+            "kills": 8,
+            "pts": 7
+          },
+          {
+            "kills": 13,
+            "pts": 12
+          },
+          {
+            "kills": 8,
+            "pts": 9
+          }
+        ],
+        "prize_won": 105
+      },
+      {
+        "team": "JD ESPORTS",
+        "logo": "",
+        "r": [
           {
             "kills": 9,
             "pts": 8
           },
           {
             "kills": 5,
-            "pts": 4
-          }
-        ],
-        "prize_won": 57
-      },
-      {
-        "team": "Valhalla esp",
-        "logo": "",
-        "r": [
-          {
-            "kills": 0,
-            "pts": 2
-          },
-          {
-            "kills": 11,
-            "pts": 9
+            "pts": 7
           },
           {
             "kills": 10,
-            "pts": 7
+            "pts": 8
           }
         ],
-        "prize_won": 38
-      },
-      {
-        "team": "OG CLASSIC",
-        "logo": "",
-        "r": [
-          {
-            "kills": 9,
-            "pts": 7
-          },
-          {
-            "kills": 8,
-            "pts": 7
-          },
-          {
-            "kills": 3,
-            "pts": 3
-          }
-        ]
+        "prize_won": 70
       },
       {
         "team": "BH HOOD",
         "logo": "",
         "r": [
           {
+            "kills": 6,
+            "pts": 12
+          },
+          {
             "kills": 9,
             "pts": 9
           },
           {
-            "kills": 0,
-            "pts": 4
-          },
-          {
-            "kills": 8,
+            "kills": 1,
             "pts": 5
           }
         ]
@@ -104,16 +86,16 @@
         "logo": "",
         "r": [
           {
-            "kills": 2,
+            "kills": 1,
+            "pts": 6
+          },
+          {
+            "kills": 1,
             "pts": 5
           },
           {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 7,
-            "pts": 8
+            "kills": 4,
+            "pts": 6
           }
         ]
       },
@@ -123,74 +105,20 @@
         "r": [
           {
             "kills": 0,
-            "pts": 3
+            "pts": 0
           },
           {
-            "kills": 1,
-            "pts": 2
-          },
-          {
-            "kills": 4,
-            "pts": 9
-          }
-        ]
-      },
-      {
-        "team": "JD ESPORTS",
-        "logo": "",
-        "r": [
-          {
-            "kills": 3,
-            "pts": 4
-          },
-          {
-            "kills": 4,
-            "pts": 3
+            "kills": 0,
+            "pts": 6
           },
           {
             "kills": 2,
-            "pts": 1
+            "pts": 7
           }
         ]
       },
       {
-        "team": "₦₲team",
-        "logo": "",
-        "r": [
-          {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 0,
-            "pts": 0
-          }
-        ]
-      },
-      {
-        "team": "JD ESPORTS 2",
-        "logo": "",
-        "r": [
-          {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 0,
-            "pts": 0
-          },
-          {
-            "kills": 0,
-            "pts": 0
-          }
-        ]
-      },
-      {
-        "team": "YOUTH ESPORTS",
+        "team": "Teentitans",
         "logo": "",
         "r": [
           {
@@ -1304,11 +1232,11 @@
       "teams": [],
       "format": "BR · Best of 3",
       "status": "completed",
+      "winner": "Paragon esports",
       "platform": "Mobile only",
       "registered": 0,
       "early_access": "yes",
-      "platform_mode": "mobile",
-      "winner": "Paragon esports"
+      "platform_mode": "mobile"
     },
     {
       "map": "nexterra",
@@ -1387,11 +1315,12 @@
       "start": "2026-12-15T21:00:00+05:45",
       "teams": [],
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "completed",
       "platform": "Mobile only",
       "registered": 0,
       "early_access": "yes",
-      "platform_mode": "mobile"
+      "platform_mode": "mobile",
+      "winner": "Valhalla esp"
     },
     {
       "map": "bermuda",
@@ -1594,5 +1523,5 @@
       "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2026-12-14T16:26:25.511Z"
+  "_published_at": "2026-12-15T16:12:39.606Z"
 }
