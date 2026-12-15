@@ -177,10 +177,29 @@ button{font:inherit;color:inherit;cursor:pointer}
   var people = { online: [], top: [] }, gTo = null, gN = 1, modMsg = null;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var hue = function (s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+  // profile photos: only players who switched on "Show my photo in World Chat" (world_photo.sql decides in can_see_avatar),
+  // plus friends/squad as before. One signed-URL batch per new set of players, kept 50 min.
+  var PIC = {}, picWant = {}, picT = null;
+  function wantPic(id) { if (PIC[id] === undefined && !picWant[id]) { picWant[id] = 1; clearTimeout(picT); picT = setTimeout(signPics, 150); } }
+  async function signPics() {
+    var ids = Object.keys(picWant); picWant = {}; if (!ids.length) return;
+    ids.forEach(function (i) { PIC[i] = false; });
+    try {
+      var r = await sb.storage.from('avatars').createSignedUrls(ids.map(function (i) { return i + '/avatar.jpg'; }), 3600);
+      (r.data || []).forEach(function (x, k) { if (!x.error && x.signedUrl) PIC[ids[k]] = x.signedUrl; });
+    } catch (e) {}
+    ids.forEach(function (i) {
+      if (!PIC[i]) return;
+      list.querySelectorAll('.av[data-pid="' + i + '"]').forEach(function (el) { el.innerHTML = '<img src="' + esc(PIC[i]) + '" alt="" loading="lazy" onerror="this.remove()">'; });
+    });
+  }
+  setInterval(function () { PIC = {}; }, 50 * 60000);
   var av = function (m) {
     if (m.kind === 'host') return '<span class="av"><img src="/world/gi/jd.webp" alt=""></span>';
-    var h = hue(m.player_id || m.name);
-    return '<span class="av" style="background:linear-gradient(145deg,hsl(' + h + ' 70% 50%),hsl(' + ((h + 40) % 360) + ' 75% 36%))">' + esc(String(m.name || '?').charAt(0)) + '</span>';
+    var id = /^[0-9a-f-]{36}$/i.test(m.player_id || '') ? m.player_id : '', h = hue(m.player_id || m.name);
+    if (id) wantPic(id);
+    var inner = id && PIC[id] ? '<img src="' + esc(PIC[id]) + '" alt="" loading="lazy" onerror="this.remove()">' : esc(String(m.name || '?').charAt(0));
+    return '<span class="av"' + (id ? ' data-pid="' + id + '"' : '') + ' style="background:linear-gradient(145deg,hsl(' + h + ' 70% 50%),hsl(' + ((h + 40) % 360) + ' 75% 36%))">' + inner + '</span>';
   };
   var hm = function (t) { var d = new Date(t); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
   var list = $('list');
