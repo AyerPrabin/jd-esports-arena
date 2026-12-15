@@ -74,8 +74,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wc-new[hidden]{display:none}
 .wc-mid{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .wc-typing{flex:none;height:0}
-.wc-qr{flex:none;display:flex;gap:6px;overflow-x:auto;padding:6px 12px 0;scrollbar-width:none}
-.wc-qr button{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:.78rem}
 .wc-form{flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px 10px}
 .wc-form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--cream);border-radius:999px;padding:11px 15px;font:inherit;font-size:16px;outline:none}
 .wc-form input:focus{border-color:var(--gold)}
@@ -131,7 +129,6 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="wc-new" id="newpill" type="button" hidden>↓ New messages</button>
   </div>
   <div class="wc-reply" id="reply" hidden><span></span><button type="button" id="replyx" aria-label="Cancel reply">✕</button></div>
-  <div class="wc-qr" id="qr"></div>
   <p class="wc-err" id="err" role="alert"></p>
   <form class="wc-form" id="form" autocomplete="off">
     <button class="wc-rose" type="button" id="rosebtn" aria-label="Send roses"><img src="/world/gi/rose.webp" alt=""></button>
@@ -277,12 +274,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     if (r.error) { err('err', r.error); return; }
     if (r.data === -1) { $('err').textContent = 'Bad words are not allowed in World Chat. 3 tries = 30 min mute.'; return; }
     if (r.data === -2) { $('err').textContent = 'You are muted in World Chat for 30 minutes for bad words.'; $('msg').value = ''; return; }
-    $('msg').value = ''; replyTo = null; $('reply').hidden = true; $('qr').hidden = true; if (!live) loadRecent(lastId);
-  });
-  ['namaste 🙏', 'team chahiyo? 🙋', 'duo khojdai', 'gg 🔥', 'join kasari?'].forEach(function (q) {
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = q;
-    b.onclick = function () { $('msg').value = q; $('msg').focus(); };
-    $('qr').appendChild(b);
+    $('msg').value = ''; replyTo = null; $('reply').hidden = true; if (!live) loadRecent(lastId);
   });
   $('newpill').onclick = toBottom;
   list.addEventListener('scroll', function () { if (nearBottom()) $('newpill').hidden = true; }, { passive: true });
