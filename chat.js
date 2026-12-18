@@ -832,7 +832,7 @@
       }).join('') + '</div>';
     }
     if (tab === 'all' && !q) h += recsHtml();
-    if (tab === 'all' && (!q || 'world chat everyone global'.indexOf(q) >= 0)) h += '<a class="dm-row" href="/world/" style="text-decoration:none"><span class="dm-av" style="display:grid;place-items:center;font-size:1.3rem;background:linear-gradient(145deg,#ff4d6d,#ffb020)">🌍</span><span class="dm-mid"><span class="dm-name">World Chat</span><span class="dm-prev"><span>Talk with every JD player · send 🌹</span></span></span></a>';
+    if (tab === 'all' && (!q || 'world chat everyone global'.indexOf(q) >= 0)) h += '<a class="dm-row" href="/world/" style="text-decoration:none;margin:6px 8px 10px;border-radius:16px;background:linear-gradient(100deg,rgba(255,77,109,.2),rgba(17,24,39,.92) 45%,rgba(255,200,61,.16));border:1px solid rgba(255,200,61,.45);box-shadow:0 6px 18px rgba(0,0,0,.3)"><span class="dm-av" style="display:grid;place-items:center;font-size:1.3rem;background:radial-gradient(circle at 35% 30%,#ff7a90,#c3123a);box-shadow:0 0 14px rgba(255,77,109,.45)">🌍</span><span class="dm-mid"><span class="dm-name">World Chat <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.62rem;font-weight:800;vertical-align:2px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);color:#b7f0cb">LIVE</span></span><span class="dm-prev"><span>Everyone on JD · ⚔️ challenges · 🌹 roses</span></span></span></a>';
     if (tab === 'all' && (!q || 'jd esports team support help zulu'.indexOf(q) >= 0)) h += jdRow();
     if (tab === 'all') h += hostChats.filter(function (t) { return !q || t.handle.indexOf(q) >= 0; }).map(hostRow).join('');
     if (tab === 'all' && (!q || 'alerts notifications room'.indexOf(q) >= 0)) h += alertsRow();
