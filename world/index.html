@@ -233,8 +233,9 @@ button{font:inherit;color:inherit;cursor:pointer}
         ' 🌹 to <b>' + esc(m.gift_to_name || 'JD Arena') + '</b></span></div>';
     }
     if (m.kind === 'challenge' && /^[0-9a-f-]{36}$/i.test(m.challenge_id || '')) {
-      var own = m.player_id && m.player_id === me;
-      return '<a class="wchal" data-id="' + m.id + '" href="/challenges/?c=' + m.challenge_id + '"><span><b>' + esc(own ? 'You' : m.name) + '</b> ' + esc(m.body) + '</span><span class="go3">' + (own ? 'View' : 'Take it') + '</span></a>';
+      var own = m.player_id && m.player_id === me, open = /^⚔️ Open/.test(m.body || '');
+      return '<a class="wchal" data-id="' + m.id + '" href="/challenges/?c=' + m.challenge_id + '"><span>' + (open ? '<b>' + esc(own ? 'You' : m.name) + '</b> ' : '') + esc(m.body) +
+        '</span><span class="go3">' + (open && !own ? 'Take it' : 'View') + '</span></a>';
     }
     var mine = m.player_id && m.player_id === me, ment = !mine && myName && new RegExp('@' + myName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(m.body);
     return '<div class="m' + (mine ? ' me' : '') + (m.kind === 'host' ? ' host' : '') + (ment ? ' ment' : '') + (cont ? ' cont' : '') + '" data-id="' + m.id + '">' + av(m) +
