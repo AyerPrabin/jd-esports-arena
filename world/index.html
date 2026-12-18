@@ -48,6 +48,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tag{font-size:.6rem;font-weight:800;padding:1px 5px;border-radius:5px;background:var(--gold);color:#0a0a12;letter-spacing:.03em}
 .txt{font-size:.92rem;line-height:1.38;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
 .mod{border:0;background:none;color:var(--body);font-size:.9rem;padding:0 2px;align-self:center}
+.wchal{align-self:center;display:flex;align-items:center;gap:10px;max-width:94%;padding:9px 10px 9px 14px;border-radius:14px;text-decoration:none;font-size:.84rem;color:var(--body);background:linear-gradient(90deg,rgba(255,200,61,.16),rgba(120,90,255,.12));border:1px solid rgba(255,200,61,.4)}
+.wchal b{color:var(--cream)}
+.wchal .go3{flex:none;padding:6px 12px;border-radius:999px;background:var(--gold);color:#0a0a12;font-weight:800;font-size:.78rem}
+.wc-reply .chal{flex:none;padding:4px 10px;border-radius:999px;background:var(--gold);color:#0a0a12;font-weight:800;font-size:.76rem;text-decoration:none}
 .gift{align-self:center;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:.82rem;background:linear-gradient(90deg,rgba(255,77,109,.18),rgba(255,200,61,.14));border:1px solid rgba(255,77,109,.35)}
 .gift img{width:22px;height:22px}
 .gift b{color:var(--gold-l)}
@@ -128,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="wc-list" id="list" aria-live="polite"></div>
     <button class="wc-new" id="newpill" type="button" hidden>↓ New messages</button>
   </div>
-  <div class="wc-reply" id="reply" hidden><span></span><button type="button" id="replyx" aria-label="Cancel reply">✕</button></div>
+  <div class="wc-reply" id="reply" hidden><span></span><a class="chal" id="replych" href="/challenges/">⚔️ Challenge</a><button type="button" id="replyx" aria-label="Cancel reply">✕</button></div>
   <p class="wc-err" id="err" role="alert"></p>
   <form class="wc-form" id="form" autocomplete="off">
     <button class="wc-rose" type="button" id="rosebtn" aria-label="Send roses"><img src="/world/gi/rose.webp" alt=""></button>
@@ -172,7 +176,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 (function () {
   var sb = (typeof supabase !== 'undefined') ? supabase.createClient('https://cnoxvqvpmgowdiyrrusv.supabase.co', 'sb_publishable_5n7uzH5crKrLe8A75K6OVQ_C_di-jil') : null;
   var $ = function (id) { return document.getElementById(id); };
-  var COLS = 'id,player_id,name,squad,kind,body,gift_to,gift_to_name,gift_count,created_at';
+  var COLS = 'id,player_id,name,squad,kind,body,gift_to,gift_to_name,gift_count,created_at', CCOL = ',challenge_id';   // CCOL dropped if world_challenge.sql not run yet
   var me = null, myName = '', isMod = false, seen = {}, lastId = 0, ch = null, live = false, pollT = null;
   var people = { online: [], top: [] }, gTo = null, gN = 1, modMsg = null;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -218,7 +222,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   function row(m) {
     var pre = '', k = dayKey(m.created_at), at = Date.parse(m.created_at) || 0;
     if (k !== lastDay) { pre = '<div class="day">' + dayLabel(m.created_at) + '</div>'; lastDay = k; lastWho = ''; }
-    var who = m.kind === 'gift' ? '' : (m.player_id || '') + '|' + (m.name || '');
+    var who = (m.kind === 'gift' || m.kind === 'challenge') ? '' : (m.player_id || '') + '|' + (m.name || '');
     var cont = who && who === lastWho && at - lastAt < 300000;
     lastWho = who; lastAt = at;
     return pre + row1(m, cont);
@@ -227,6 +231,10 @@ button{font:inherit;color:inherit;cursor:pointer}
     if (m.kind === 'gift') {
       return '<div class="gift" data-id="' + m.id + '"><img src="/world/gi/rose.webp" alt=""><span><b>' + esc(m.name) + '</b> sent ' + (m.gift_count || 1) +
         ' 🌹 to <b>' + esc(m.gift_to_name || 'JD Arena') + '</b></span></div>';
+    }
+    if (m.kind === 'challenge' && /^[0-9a-f-]{36}$/i.test(m.challenge_id || '')) {
+      var own = m.player_id && m.player_id === me;
+      return '<a class="wchal" data-id="' + m.id + '" href="/challenges/?c=' + m.challenge_id + '"><span><b>' + esc(own ? 'You' : m.name) + '</b> ' + esc(m.body) + '</span><span class="go3">' + (own ? 'View' : 'Take it') + '</span></a>';
     }
     var mine = m.player_id && m.player_id === me, ment = !mine && myName && new RegExp('@' + myName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(m.body);
     return '<div class="m' + (mine ? ' me' : '') + (m.kind === 'host' ? ' host' : '') + (ment ? ' ment' : '') + (cont ? ' cont' : '') + '" data-id="' + m.id + '">' + av(m) +
@@ -253,9 +261,11 @@ button{font:inherit;color:inherit;cursor:pointer}
     i.style.left = (35 + Math.random() * 30) + '%'; document.body.appendChild(i); setTimeout(function () { i.remove(); }, 1700);
   }
   async function loadRecent(since) {
-    var q = sb.from('world_messages').select(COLS).order('id', { ascending: false }).limit(60);
+    var q = sb.from('world_messages').select(COLS + CCOL).order('id', { ascending: false }).limit(60);
     if (since) q = q.gt('id', since);
-    var r = await q; if (r.error) return;
+    var r = await q;
+    if (r.error && CCOL) { CCOL = ''; return loadRecent(since); }
+    if (r.error) return;
     add((r.data || []).reverse(), !since);
   }
   async function loadPeople() {
@@ -327,7 +337,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   list.addEventListener('click', function (e) {
     var bub = e.target.closest('.bub'); if (!bub || e.target.closest('[data-mod]')) return;
     var m = byId[bub.parentNode.dataset.id]; if (!m || m.player_id === me || !m.name) return;
-    replyTo = m.name; $('reply').querySelector('span').innerHTML = 'Replying to <b>@' + esc(m.name) + '</b>: ' + esc(m.body);
+    replyTo = m.name; $('replych').href = '/challenges/?invite=' + encodeURIComponent(m.name);
+    $('reply').querySelector('span').innerHTML = 'Replying to <b>@' + esc(m.name) + '</b>: ' + esc(m.body);
     $('reply').hidden = false; $('msg').focus();
   });
   $('replyx').onclick = function () { replyTo = null; $('reply').hidden = true; };
