@@ -1249,16 +1249,16 @@
     },
     {
       "map": "bermuda",
-      "date": "Sat, Dec 19",
+      "date": "Sun, Dec 20",
       "game": "Free Fire BR · Squad",
       "map2": "nexterra",
       "map3": "solara",
       "name": "JD Free Fire Open #61",
-      "time": "9:00 PM NPT",
+      "time": "2:30 PM NPT",
       "entry": "30 points",
       "prize": "260",
       "slots": 12,
-      "start": "2026-12-19T21:00:00+05:45",
+      "start": "2026-12-20T14:30:00+05:45",
       "format": "BR · Best of 3",
       "status": "upcoming",
       "platform": "Mobile only",
@@ -1504,5 +1504,5 @@
       }
     ]
   },
-  "_published_at": "2026-12-18T16:25:52.555Z"
+  "_published_at": "2026-12-19T15:05:18.154Z"
 }
