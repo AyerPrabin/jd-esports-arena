@@ -1,9 +1,9 @@
 {
-    "version":  "7.0",
-    "url":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.0.exe",
-    "sha256":  "51bbe28f4b0ffbe9120187ebc9065b9f0c7c4952fa4638520bec3f3551c22045",
-    "size":  2359795,
-    "zip":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.0.zip",
-    "notes":  "Performance Center adds match results, live diagnostics and system care.",
+    "version":  "7.1",
+    "url":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.1.exe",
+    "sha256":  "49779d6e3c7427dd35301113553d5642f99d1c234d6c814095869b4599257b78",
+    "size":  2362561,
+    "zip":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.1.zip",
+    "notes":  "Optional Laptop FPS mode in Performance Center \u003e System care reduces emulator rendering load on supported laptops.",
     "date":  "2026-12-21"
 }
