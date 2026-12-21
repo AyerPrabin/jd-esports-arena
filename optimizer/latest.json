@@ -1,9 +1,9 @@
 {
-  "version": "6.4",
-  "url": "https://jdesport.co.uk/optimizer/JD-Optimiers-6.4.exe",
-  "sha256": "47f99f16163a05243892174f5e0adc93b3847c6b86452de8599c5c189fc95bc5",
-  "size": 2333743,
-  "zip": "https://jdesport.co.uk/optimizer/JD-Optimiers-6.4.zip",
-  "notes": "JD Frag Engine 6.4: finds the most common cause of stutter on laptops - the emulator running in Hyper-V mode - and turns Windows virtualization off in one click (admin, restart, undo any time). Warns if Game Bar is recording your matches. Extreme boost now keeps hybrid AMD + NVIDIA graphics at full performance. Dips now say when one CPU core was full. Ctrl+Alt+J hides or shows the window. Never touches the game.",
-  "date": "2026-11-29"
+    "version":  "7.0",
+    "url":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.0.exe",
+    "sha256":  "51bbe28f4b0ffbe9120187ebc9065b9f0c7c4952fa4638520bec3f3551c22045",
+    "size":  2359795,
+    "zip":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.0.zip",
+    "notes":  "Performance Center adds match results, live diagnostics and system care.",
+    "date":  "2026-12-21"
 }
