@@ -416,3 +416,24 @@ html.app-gated .tabbar,html.app-gated .fab,html.app-gated .storage-note,html.app
 .jd-top:active{transform:scale(.92)}
 @media(max-width:640px){body.has-tabbar .jd-top{left:12px;bottom:calc(var(--tabbar-h) + var(--safe-b) + 12px)}}
 @media(prefers-reduced-motion:reduce){.jd-net,.jd-top{transition:none}.jd-load.go{animation:none;width:70%}}
+
+
+/* Shared keyboard and touch affordances. */
+:where(header,main,footer,.tabbar) :is(a,button,input,select,textarea,[tabindex]):focus-visible {
+  outline:3px solid #ffdb83; outline-offset:3px;
+}
+header .bar .brand { gap:12px; }
+header .bar .brand b { letter-spacing:-.015em; }
+header .bar .lang-btn { transition:background-color .16s,border-color .16s,color .16s; }
+header .bar .lang-btn:hover { border-color:#ffc83d66; }
+.storage-note { border-color:#ffffff2e; box-shadow:0 12px 30px #0005; }
+@media(min-width:1000px) {
+  .storage-note { left:auto; right:178px; bottom:18px; }
+}
+@media(max-width:640px) {
+  .storage-note button { min-height:44px; }
+  .tabbar a:focus-visible { outline-offset:-3px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  header .bar .lang-btn { transition:none; }
+}

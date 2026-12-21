@@ -1409,3 +1409,67 @@ html.is-pc .dl-menu a.pc-only{display:block!important}
 /* 13 Nov 2026: full event cards. Prize split under the other facts at full width; logged-out visitors never see an empty streak box */
 .tcard:not(.past) .tmeta .r-split{grid-column:1/-1}
 .streak[hidden]{display:none}
+
+/* Arena landing page. Keep the scoreboard in flow even with every payout field visible. */
+#main-content > .hero:has(.hero-content) {
+  --hero-edge:clamp(24px,6vw,112px);
+  flex-direction:column; align-items:stretch; justify-content:center;
+  gap:clamp(28px,5vh,60px); padding:clamp(56px,8vh,110px) 0 52px;
+  background:#090c12; isolation:isolate;
+}
+#main-content > .hero.has-ticker:has(.hero-content) { padding-bottom:78px; }
+#main-content .hero-bg { background-position:67% 30%; }
+#main-content .hero-bg::after {
+  background:linear-gradient(90deg,rgba(6,8,13,.96),rgba(6,8,13,.75) 32%,rgba(6,8,13,.05) 79%),
+             linear-gradient(0deg,#080b12,transparent 40%);
+}
+#main-content .hero-content { padding-inline:var(--hero-edge); }
+#main-content .hero-inner { max-width:760px; }
+#main-content .hero-inner .eye { display:flex; width:fit-content; text-transform:uppercase; font-size:.8rem; letter-spacing:.16em; margin-bottom:16px; }
+#main-content .hero-inner .eye::before { width:24px; height:11px; transform:skewX(-22deg); background:repeating-linear-gradient(90deg,var(--gold) 0 5px,transparent 5px 8px); }
+html[lang=en] #main-content .hero-inner h1 { font-size:clamp(3rem,6.7vw,7.6rem); letter-spacing:-.035em; line-height:.96; margin-bottom:20px; }
+#main-content .hero-inner h1 em { display:block; width:fit-content; padding-right:.04em; text-shadow:none; background-image:linear-gradient(105deg,#ffe6a3,#ffbf38 75%); }
+#main-content .hero-inner p { display:block; overflow:visible; max-width:47ch; margin-bottom:26px; color:#e1e6f0; line-height:1.55; text-shadow:0 1px 6px #000; }
+#main-content .hero .btns a { min-height:52px; display:inline-flex; align-items:center; justify-content:center; gap:12px; border-radius:10px; }
+#main-content .hero .btn-primary::after { content:""; width:8px; height:8px; border-right:2px solid; border-bottom:2px solid; transform:translateY(-2px) rotate(45deg); }
+#main-content .hero .arena-stats {
+  position:relative; inset:auto; display:flex; margin:0 var(--hero-edge); width:auto;
+  background:linear-gradient(110deg,#171d28fa,#0a0e16ed); border:1px solid #ffffff25; border-radius:14px;
+  box-shadow:0 16px 38px #0004; overflow-x:auto; scroll-snap-type:x proximity; mask-image:none;
+}
+#main-content .arena-stats .stat { flex:1 0 auto; min-width:130px; padding:18px 20px; border-bottom:0; scroll-snap-align:start; }
+#main-content .arena-stats .stat b { color:#fff4d9; font-size:clamp(1.65rem,2.55vw,2.65rem); font-variant-numeric:tabular-nums; }
+#main-content .arena-stats .stat span { font-size:.8rem; color:#c1cad9; }
+#main-content .feature-strip { margin-top:24px; gap:14px; }
+#main-content .feature-card,#main-content .step { border:1px solid #ffffff19; background:linear-gradient(125deg,#151b26,#10151e); border-radius:14px; }
+#main-content .feature-card span { color:#b4bed1; font-size:.8rem; }
+#main-content .sec-h .ln { background:linear-gradient(90deg,#ffffff38,transparent); }
+#main-content .arena-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:20px; }
+#main-content .arena-grid .tcard { border-radius:16px; box-shadow:0 8px 22px #0002; }
+#main-content .arena-grid .tcard:hover { transform:translateY(-3px); border-color:#ffc83d90; }
+#main-content .tcard-body { padding:20px; }
+@media(max-width:900px) {
+  #main-content > .hero:has(.hero-content) { --hero-edge:var(--gutter,20px); padding-top:32px; gap:0; padding-bottom:30px; }
+  #main-content > .hero.has-ticker:has(.hero-content) { padding-bottom:58px; }
+  #main-content .hero .arena-stats { margin-top:24px; justify-content:flex-start; }
+  #main-content .hero-bg::after { background:linear-gradient(95deg,#080b12e6,#080b1240),linear-gradient(0deg,#080b12 3%,#080b1277 56%,transparent); }
+  #main-content .arena-stats .stat { min-width:110px; padding:14px 12px; }
+}
+@media(max-width:640px) {
+  #main-content .hero-inner .eye { margin:0 0 12px; font-size:.74rem; }
+  html[lang=en] #main-content .hero-inner h1 { font-size:clamp(2rem,10.4vw,4rem); margin-bottom:16px; }
+  #main-content .hero-inner p { font-size:1rem; line-height:1.45; margin-bottom:20px; }
+  #main-content .hero .arena-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #main-content .arena-stats .stat { min-width:0; padding:13px 4px; display:flex; flex-direction:column; align-items:center; }
+  #main-content .arena-stats .stat:nth-child(3n) { border-right:0; }
+  #main-content .arena-stats .stat:nth-child(n+4) { border-top:1px solid #ffffff1c; }
+  #main-content .arena-stats .stat b:not(.stat-logo) { font-size:clamp(1.1rem,5.4vw,1.65rem); max-width:100%; overflow-wrap:anywhere; }
+  #main-content .arena-stats #stat-logo-wrap { display:none; }
+  #main-content .arena-stats .stat[hidden] { display:none; }
+  #main-content .arena-stats .stat span { font-size:.74rem; }
+  #main-content .hero-bg { background-position:64% center; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #main-content .arena-grid .tcard:hover { transform:none; }
+  #main-content .hero .btns a,#main-content .arena-grid .tcard { transition:none; }
+}
