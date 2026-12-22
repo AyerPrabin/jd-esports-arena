@@ -1037,14 +1037,36 @@ let _roomCodes=new Map(); // tournament name -> {room_id, room_pass}, from the p
 function saveOfflineTickets(){
   try{
     if(!_player){localStorage.removeItem('jd_offline_tickets');return;}
+    if(!_myRegsLoaded)return; // tickets not read yet: never replace the saved copy with an empty one
     const evs=new Map(((_lastData&&_lastData.tournaments)||[]).map(t=>[t.name,t]));
     const list=[..._myRegs].filter(([,r])=>r.status==='confirmed'||r.status==='approved').map(([slug,r])=>{
       const t=evs.get(slug)||{},rc=_roomCodes.get(slug)||{};
       return {event:slug,start:t.start||'',when:[t.date,t.time].filter(Boolean).join(' · '),squad:r.squad_name||'',slot:r.slot||null,
         confirmed:!!r.checked_in_at,room_id:rc.room_id||'',room_pass:rc.room_pass||''};
     }).filter(x=>!x.start||Date.parse(x.start)>Date.now()-4*3600e3).sort((a,b)=>(Date.parse(a.start)||9e15)-(Date.parse(b.start)||9e15)).slice(0,3);
-    localStorage.setItem('jd_offline_tickets',JSON.stringify({at:new Date().toISOString(),player:_player.username||'',list}));
+    localStorage.setItem('jd_offline_tickets',JSON.stringify({at:new Date().toISOString(),player:_player.username||'',pid:_player.id,list}));
   }catch(e){}
+}
+// The saved copy may hold a Room ID, so it goes as soon as a different player signs in on this device.
+function dropOthersTickets(id,uname){
+  try{
+    const d=JSON.parse(localStorage.getItem('jd_offline_tickets')||'null');
+    if(d&&(d.pid?d.pid!==id:uname&&d.player!==uname))localStorage.removeItem('jd_offline_tickets');
+  }catch(e){}
+}
+/* _sess goes up on every sign-in change. Anything that waits for the server remembers it first and drops its
+   answer if it moved, so one player's late answer never lands on the next player's screen or storage. */
+let _sess=0,_authSeq=0;
+function newPlayerSession(){
+  _sess++;_regsMin=_regsSeq;_regsAt=0;_regsOkAt=0;_regsErr=false;_myRegsLoaded=false;_myRegs=new Map();_myPass=null;_myPassEnd=null;
+  _roomCodes=new Map();_notifUnread=0;_notifRows=[];_notifStamp=null;_notifHasLoadedOnce=false;
+  _wallet=0;_walletLoaded=false;_walletUnlimited=false;_vouchers=0;_cards=[];_freeOk=undefined;_myPrizes=null;_myPrizesAt=0;
+  regsNote();
+  confirmClose(false);regClose();fxShopClose(); // an open pay, withdraw or join box belongs to the player who opened it
+}
+function playerSignedOut(){
+  _authSeq++;_player=null;newPlayerSession();_discordLinkCode=null;
+  try{localStorage.removeItem('jd_offline_tickets');}catch(e){}
 }
 let _notifHasLoadedOnce=false; // suppress the chime on the very first load (existing unread shouldn't "ding")
 let _gateActive=false; // true while the whole site sits behind the forced login/signup gate
@@ -1475,7 +1497,7 @@ async function authForgot(){
 async function authLogout(){
   await forgetPushDevice(); // while still signed in: the delete only matches this player's own rows
   await sb.auth.signOut();
-  _player=null;_myRegs=new Map();_roomCodes=new Map();_notifUnread=0;try{localStorage.removeItem('jd_offline_tickets');}catch(e){}_discordLinkCode=null;
+  playerSignedOut();
   trackPresence();
   updateAcctBtn();updateNotifHistBtn();updateGate();renderCur();
 }
@@ -1553,7 +1575,7 @@ async function authConfirmDeleteAccount(){
     if(!r.ok)throw new Error(await r.text());
     await sb.auth.signOut();
     forgetPushDevice();
-    _player=null;_myRegs=new Map();_roomCodes=new Map();_notifUnread=0;try{localStorage.removeItem('jd_offline_tickets');}catch(e){}
+    playerSignedOut();
     trackPresence();
     // updateGate()/authRender() below would otherwise overwrite auth-body (login form) —
     // showMsg() uses its own dedicated overlay, so it's untouched by that.
@@ -1616,11 +1638,18 @@ async function claimAppPerks(){
   }
 }
 async function authRefreshPlayer(){
-  const {data:{user}}=await sb.auth.getUser();
-  if(!user){_player=null;updateAcctBtn();updateGate();trackPresence();return;}
+  const as=++_authSeq; // only the newest sign-in check may set the player
+  const {data:{user},error:ue}=await sb.auth.getUser();
+  if(as!==_authSeq)return;
+  if(!user){
+    // no internet is not a sign-out: keep the offline copy of the tickets for offline.html
+    if(ue&&ue.name==='AuthRetryableFetchError'){_player=null;newPlayerSession();}else playerSignedOut();
+    updateAcctBtn();updateGate();trackPresence();return;}
   let tag=null,uname=null;
   const {data}=await sb.from('players').select('player_tag, username, discord_username, terms_accepted_at, squad_name, squad_logo, app_installed_at, ff_uid, ff_name').eq('id',user.id).single();
+  if(as!==_authSeq)return;
   if(data){tag=data.player_tag;uname=data.username;}
+  if(!_player||_player.id!==user.id){newPlayerSession();dropOthersTickets(user.id,uname);}
   _player={id:user.id,email:user.email,tag:tag,username:uname,discord_username:data&&data.discord_username||null,avatar:null,termsAccepted:!!(data&&data.terms_accepted_at&&Date.parse(data.terms_accepted_at)>=TERMS_UPDATED_AT),verified:!!user.email_confirmed_at,squad_name:(data&&data.squad_name)||'',squad_logo:(data&&data.squad_logo)||''};
   _player.app=!!(data&&data.app_installed_at);
   _player.ff_uid=(data&&data.ff_uid)||'';_player.ff_name=(data&&data.ff_name)||'';
@@ -1636,9 +1665,11 @@ async function authRefreshPlayer(){
   jdTourFirst(user);
   claimInvite();
   await loadMyAvatarUrl();
+  if(as!==_authSeq)return;
   updateAcctBtn();
   const avImg=document.getElementById('pm-avatar-img');if(avImg&&_player.avatar)avImg.src=_player.avatar;
   await loadMyRegs();
+  if(as!==_authSeq)return;
   loadNotifications(false);
   loadStreak();
 }
@@ -1791,10 +1822,14 @@ if(sb){
         document.getElementById('auth-body').innerHTML=`<h3>Confirm account deletion</h3><p class="sub">This permanently deletes your account${_player&&_player.username?' (@'+esc(_player.username)+')':''}, including your registrations and notification history. This cannot be undone.</p><div class="msg" id="au-msg"></div><div class="row2"><button class="btn-primary" style="flex:1;background:#ff7676" onclick="authConfirmDeleteAccount()">Yes, permanently delete</button></div><p class="sub" style="margin-top:16px"><button class="link" onclick="authClose()">Cancel</button></p>`;
         document.getElementById('auth-overlay').classList.add('open');
       });
+    }else if(_player&&(event==='SIGNED_OUT'||(session&&session.user&&session.user.id!==_player.id))){
+      // signed out or switched account in another tab: this page must not go on as the old player
+      playerSignedOut();trackPresence();updateAcctBtn();updateNotifHistBtn();updateGate();renderCur();
+      if(session)setTimeout(authRefreshPlayer,0); // not inside this callback: supabase-js holds its lock here
     }
   });
-  sb.auth.getSession().then(({data:{session}})=>{
-    if(!session){updateGate();return;}
+  sb.auth.getSession().then(({data:{session},error})=>{
+    if(!session){if(!error)playerSignedOut();updateGate();return;}
     authRefreshPlayer().then(()=>{
       // Only the sign-in that JUST completed (flag set in authGoogleSignIn, right before
       // the redirect to Google) triggers this — a returning player who already has a
@@ -1842,30 +1877,78 @@ let _myRegs=new Map(); // tournament name -> {id, squad_name, squad_logo, status
 let _regTarget=null,_regLogoData=null,_regPayData=null;
 // poll=true (the background tick) leaves out squad_logo - a base64 picture per row that never changes on its own -
 // and keeps the logo already on the device; every other call reads the full rows
-let _regsAt=0;
+// With an expired sign-in the server answers "no rows" instead of an error, so check who is signed in before trusting an empty list.
+async function signedInAs(pid){
+  try{const {data}=await sb.auth.getSession();return !!(data&&data.session&&data.session.user&&data.session.user.id===pid);}catch(e){return false;}
+}
+let _regsAt=0,_regsOkAt=0,_regsErr=false; // last try, last good read, did the last try fail
+let _regsSeq=0,_regsMin=0; // number of the newest read; answers numbered _regsMin or lower are out of date
 async function loadMyRegs(poll){
   if(!sb||!_player){_myRegs=new Map();return;}
   _regsAt=Date.now();
-  const lite=poll&&_myRegsLoaded,prev=_myRegs;
-  const {data}=await sb.from('registrations').select('id, tournament_slug, squad_name, '+(lite?'':'squad_logo, ')+'status, checked_in_at, verified_at, lineup, lineup_at, effect, paid_points, promoted_at, created_at').eq('player_id',_player.id);
-  if(lite)(data||[]).forEach(r=>{const o=prev.get(r.tournament_slug);r.squad_logo=o&&o.id===r.id?o.squad_logo:'';});
-  _myRegsLoaded=true;
+  const lite=poll&&_myRegsLoaded,sess=_sess,seq=++_regsSeq,pid=_player.id;
   loadWallet();
-  _myRegs=new Map((data||[]).map(r=>[r.tournament_slug,{id:r.id,squad_name:r.squad_name,squad_logo:r.squad_logo,status:r.status||'confirmed',checked_in_at:r.checked_in_at||null,promoted_at:r.promoted_at||null,created_at:r.created_at||null,verified_at:r.verified_at||null,lineup:r.lineup||null,lineup_at:r.lineup_at||null,effect:r.effect||'',paid_points:r.paid_points||0,squad_logo:r.squad_logo||(_player&&_player.squad_logo)||''}]));
+  let data=null;
+  try{
+    const r=await sb.from('registrations').select('id, tournament_slug, squad_name, '+(lite?'':'squad_logo, ')+'status, checked_in_at, verified_at, lineup, lineup_at, effect, paid_points, promoted_at, created_at').eq('player_id',pid);
+    if(!r.error&&Array.isArray(r.data)&&(r.data.length||await signedInAs(pid)))data=r.data;
+  }catch(e){}
+  if(sess!==_sess)return;                    // another player (or nobody) is signed in now
+  if(seq<=_regsMin){_regsAt=0;return;}       // a newer read or a join/pay/withdraw came first: read again on the next tick
+  if(!data){                                 // a failed read is not "no tickets": keep what we have and say so
+    _regsErr=true;regsNote();renderCur();return;
+  }
+  _regsMin=seq;_regsErr=false;_regsOkAt=Date.now();_myRegsLoaded=true;
+  const prev=_myRegs;
+  _myRegs=new Map(data.map(r=>{
+    const o=prev.get(r.tournament_slug),same=o&&o.id===r.id?o:{};
+    return [r.tournament_slug,{id:r.id,squad_name:r.squad_name,status:r.status||'confirmed',checked_in_at:r.checked_in_at||null,promoted_at:r.promoted_at||null,created_at:r.created_at||null,verified_at:r.verified_at||null,lineup:r.lineup||null,lineup_at:r.lineup_at||null,effect:r.effect||'',paid_points:r.paid_points||0,squad_logo:(lite?same.squad_logo:r.squad_logo)||(_player&&_player.squad_logo)||'',
+      slot:same.slot,wpos:same.wpos,wtotal:same.wtotal,wpro:same.wpro}]; // kept until the reads below answer
+  }));
+  regsNote();
+  const stale=()=>sess!==_sess||seq!==_regsMin;
   // slot number per tournament (rule: sit in the seat matching your app slot)
-  try{const {data:sl}=await sb.rpc('my_tournament_slots');(sl||[]).forEach(x=>{const r=_myRegs.get(x.tournament_slug);if(r)r.slot=x.slot;});}catch(e){}
+  try{const {data:sl,error}=await sb.rpc('my_tournament_slots');if(stale())return;
+    if(!error&&sl){const m=new Map(sl.map(x=>[x.tournament_slug,x.slot]));_myRegs.forEach((r,k)=>{r.slot=m.get(k);});}}catch(e){if(stale())return;}
   // place in the waitlist queue (waitlist_position.sql - Pro pass first, then sign-up time)
-  if([..._myRegs.values()].some(r=>r.status==='waitlisted'))try{const {data:wp}=await sb.rpc('my_waitlist_positions');(wp||[]).forEach(x=>{const r=_myRegs.get(x.tournament_slug);if(r){r.wpos=x.pos;r.wtotal=x.total;r.wpro=x.pro;}});}catch(e){}
+  if([..._myRegs.values()].some(r=>r.status==='waitlisted'))try{const {data:wp}=await sb.rpc('my_waitlist_positions');if(stale())return;(wp||[]).forEach(x=>{const r=_myRegs.get(x.tournament_slug);if(r){r.wpos=x.pos;r.wtotal=x.total;r.wpro=x.pro;}});}catch(e){if(stale())return;}
   saveOfflineTickets();
-  const pr=await sb.from('effect_passes').select('tier, effect, starts_at, expires_at').eq('player_id',_player.id).gt('expires_at',new Date().toISOString()).order('starts_at',{ascending:true});
-  const passes=pr.data||[];
-  _myPass=passes.find(x=>Date.parse(x.starts_at)<=Date.now())||null;
-  _myPassEnd=passes.length?passes[passes.length-1].expires_at:null;
+  try{
+    const pr=await sb.from('effect_passes').select('tier, effect, starts_at, expires_at').eq('player_id',pid).gt('expires_at',new Date().toISOString()).order('starts_at',{ascending:true});
+    if(sess!==_sess)return;
+    if(!pr.error){
+      const passes=pr.data||[];
+      _myPass=passes.find(x=>Date.parse(x.starts_at)<=Date.now())||null;
+      _myPassEnd=passes.length?passes[passes.length-1].expires_at:null;
+    }
+  }catch(e){if(sess!==_sess)return;}
   renderCur();
+}
+// after a join, payment, confirm or withdraw: a read that started before it is out of date
+function regsChanged(){_regsMin=_regsSeq;saveOfflineTickets();}
+// the line above the events when the tickets could not be read
+function regsNote(){
+  const el=document.getElementById('regs-note');if(!el)return;
+  el.hidden=!(_player&&_regsErr);
+  if(el.hidden){el.innerHTML='';return;}
+  const ne=lang==='ne',at=_regsOkAt?new Date(_regsOkAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
+  el.innerHTML=`<span>${at?(ne?`सेभ गरिएका टिकट देखाइँदैछ (${esc(at)})।`:`Showing your saved tickets from ${esc(at)}.`):(ne?'तपाईंका टिकट लोड हुन सकेनन्।':"Couldn't load your tickets.")}</span> <button type="button" class="link" onclick="regsRetry()">${ne?'फेरि प्रयास गर्नुहोस्':'Retry'}</button>`;
+}
+let _regsRetrying=null;
+function regsRetry(){
+  if(_regsRetrying)return _regsRetrying;
+  document.querySelectorAll('[onclick*="regsRetry"]').forEach(b=>{b.disabled=true;});
+  return _regsRetrying=loadMyRegs().finally(()=>{_regsRetrying=null;regsNote();});
 }
 async function registerInApp(name){
   if(!sb)return;
   if(!_player){authOpen('login');return;}
+  if(!_myRegsLoaded){ // may already be in this event: never offer to join (and pay) before we know
+    await regsRetry();
+    if(!_player)return;
+    if(!_myRegsLoaded){showMsg("Couldn't load your tickets",'Check your internet and try again. We need to see your tickets before you can join.',true);return;}
+    if(_myRegs.has(name)){renderCur();return;}
+  }
   const t=((_lastData||ARENA_SAMPLE).tournaments||[]).find(x=>x.name===name)||{};
   const slots=+t.slots||0;
   const paid=isPaidTournament(t);
@@ -2072,7 +2155,9 @@ async function submitRegister(){
   // server-side, so a rush of joins right at capacity can't over-subscribe the tournament
   // the way a client-only check (registerInApp's early gate above) could.
   const deviceType=(document.getElementById('reg-device')||{}).value||'mobile';
+  const sess=_sess; // stop at once if the account changes on the way: never pay from the next player's wallet
   const {data:reg,error}=await sb.rpc('register_for_tournament',{p_tournament_slug:name,p_squad_name:squad,p_squad_logo:_regLogoData,p_status:status,p_payment_screenshot:_regPayData,p_device_type:deviceType,...(_regWlDep?{p_pay_points:true,p_price_seen:_regWlDep}:_regPayPts?{p_pay_points:true,p_price_seen:15}:{})});
+  if(sess!==_sess)return;
   if(error){
     if(/duplicate/i.test(error.message))msg.textContent="You're already registered for this one.";
     else if(/tournament full/i.test(error.message))msg.textContent='This tournament just filled up — all squad slots are taken.';
@@ -2095,6 +2180,7 @@ async function submitRegister(){
   if(wa&&reg&&reg.id){try{await sb.rpc('set_registration_whatsapp',{p_reg_id:reg.id,p_whatsapp:wa});_myContact=Object.assign({},_myContact||{},{whatsapp:wa,device_type:deviceType});}catch(e){}}
   if(!paid||_regWlDep)loadWallet(); // a free card or a waitlist deposit may just have been used
   // Paid: entry is paid in points only — taken straight away when the wallet covers it.
+  if(sess!==_sess)return;
   let codeErr='';
   const useV=paid&&vFit(entryAmount(t))>0&&(!canAfford(entryAmount(t))||((document.getElementById('reg-use-v')||{}).checked));
   if(paid&&effectiveStatus==='pending'&&useV){
@@ -2104,13 +2190,15 @@ async function submitRegister(){
     const rr=await sb.rpc('pay_entry_with_points',{p_tournament_slug:name});
     if(rr.error)codeErr=rr.error.message;else{effectiveStatus='approved';loadWallet();}
   }
+  if(sess!==_sess)return;
   _myRegs.set(name,{id:reg&&reg.id,squad_name:squad,squad_logo:_regLogoData||_player.squad_logo||"",status:effectiveStatus,checked_in_at:null,paid_points:effectiveStatus==='waitlisted'?(reg&&reg.paid_points)||0:effectiveStatus==='approved'&&paid?entryAmount(t):0});
+  regsChanged();
   megaCredit(name);
   regClose();
   regSuccessOpen(t,effectiveStatus,reg);
   // a squad that verified before gets its saved line-up copied in (squad_verify_saved.sql): only ask the others
   if(reg&&reg.id)sb.from('registrations').select('lineup, lineup_at').eq('id',reg.id).maybeSingle().then(({data:lu})=>{
-    const r=_myRegs.get(name);if(r&&lu&&lu.lineup){r.lineup=lu.lineup;r.lineup_at=lu.lineup_at;renderCur();return;}
+    if(sess!==_sess)return;const r=_myRegs.get(name);if(r&&lu&&lu.lineup){r.lineup=lu.lineup;r.lineup_at=lu.lineup_at;renderCur();return;}
     const n=document.getElementById('rs-note');if(n)n.innerHTML+=`<br><br><b>🛡️ Next: verify your squad.</b> Add your real squad name and your 4 players' Free Fire names + UIDs so everyone knows who's playing.<br><button type="button" class="inapp-reg mt-sqv-btn" style="margin-top:10px" onclick="regSuccessClose();sqvOpen(${esc(JSON.stringify(name))})">🛡️ Verify your squad now</button>`;});
   if(codeErr){const n=document.getElementById('rs-note');if(n)n.innerHTML+=`<br><br><b>Payment not completed:</b> ${esc(codeErr)} Your place is held — you can pay from your ticket.`;}
   renderCur();
@@ -2265,11 +2353,13 @@ function checkinWindowOpen(t){
 }
 async function checkInForTournament(name){
   if(!sb||!_player)return;
+  const sess=_sess;
   const {data,error}=await sb.rpc('check_in_for_tournament',{p_tournament_slug:name});
+  if(sess!==_sess)return;
   if(error){showMsg('Check-in failed',error.message,true);return;}
   const r=_myRegs.get(name)||{};
   _myRegs.set(name,{...r,checked_in_at:(data&&data.checked_in_at)||new Date().toISOString()});
-  renderCur();
+  regsChanged();renderCur();
 }
 // Confirmation rule (2026-10): after registering, a squad must tap "Confirm you're playing".
 // Squads not confirmed by 24h before start are removed by jd_confirm_sweep() (schema.sql),
@@ -2285,11 +2375,13 @@ function lateUp(t,r){const s=Date.parse(t&&t.start),n=Date.now();if(!r||isNaN(s)
 function confirmDeadline(t){const s=Date.parse(t&&t.start);return isNaN(s)?'':new Date(s-24*3600*1000).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
 async function confirmAttendance(name){
   if(!sb||!_player)return;
+  const sess=_sess;
   const {data,error}=await sb.rpc('confirm_attendance',{p_slug:name});
+  if(sess!==_sess)return;
   if(error){showMsg('Could not confirm',error.message,true);return;}
   const r=_myRegs.get(name)||{};
   _myRegs.set(name,{...r,checked_in_at:(data&&data.checked_in_at)||new Date().toISOString()});
-  renderCur();
+  regsChanged();renderCur();
 }
 /* Match ticket: everything a registered player needs on match day, on the card itself —
    squad + ticket code (tap to copy), a 3-step tracker (Registered → Checked in → Room
@@ -2345,23 +2437,29 @@ function entryCodeBoxHtml(t,r){
   return `<div class="mt-codebox"><p>⏳ <b>Place held.</b> Pay the entry from your points to confirm your slot.</p>${vFit(price)?`<button type="button" class="pts-btn" data-v-entry="${esc(t.name)}" style="margin-bottom:8px">🎟️ Use a free-entry card (${vFit(price)} fit)</button>`:''}${ptsPayHtml(price,'Entry',`data-pts-entry="${esc(t.name)}"`)}</div>`;
 }
 async function payEntryWithVoucher(name){
+  const sess=_sess;
   const ok=await confirmBox('Use a free entry?',`One free-entry voucher confirms your squad for ${name}. If you withdraw before the start, the voucher comes back.`,'Use free entry','Cancel');
-  if(!ok)return;
+  if(!ok||sess!==_sess)return;
   const {data,error}=await sb.rpc('pay_entry_with_voucher',{p_tournament_slug:name});
+  if(sess!==_sess)return;
   if(error){showMsg('Entry not confirmed',error.message,true);return;}
   const r=_myRegs.get(name);if(r){r.status='approved';r.paid_points=0;}
+  regsChanged();
   _vouchers=(data&&data.vouchers)||0;megaCredit(name);loadWallet();
   showMsg('Entry confirmed',`Free-entry card used. Your squad is confirmed for ${name}. Cards left: ${_vouchers}.`);
   await loadWallet();await loadPublicRoster();renderCur();
 }
 async function payEntryWithPoints(name){
+  const sess=_sess;
   const t=((_lastData||ARENA_SAMPLE).tournaments||[]).find(x=>x.name===name)||{};
   const price=entryAmount(t);
   const ok=await confirmBox(`Pay ${price} points?`,`${price} points will be taken from your wallet to confirm your squad for ${name}. Withdraw more than 24 hours before the start for a full refund to your wallet (10% on the last day).`,'Pay '+price+' points','Cancel');
-  if(!ok)return;
+  if(!ok||sess!==_sess)return;
   const {data,error}=await sb.rpc('pay_entry_with_points',{p_tournament_slug:name});
+  if(sess!==_sess)return;
   if(error){showMsg('Payment not completed',error.message,true);return;}
   const r=_myRegs.get(name);if(r){r.status='approved';r.paid_points=price;}
+  regsChanged();
   megaCredit(name);
   showMsg('Entry confirmed',`${price} points paid. Your squad is confirmed for ${name}. Wallet balance: ${data&&data.balance!=null?data.balance:'—'} points.`);
   await loadWallet();await loadPublicRoster();renderCur();
@@ -2383,6 +2481,7 @@ function inAppRegBtn(t,st,full){if(t&&t.parent)return '';
     return res+(sb?`<div class="review-summary" data-review-summary="${esc(t.name)}"></div>`:'');
   }
   if(!sb)return '';
+  if(_player&&!_myRegsLoaded&&_regsErr)return `<button type="button" class="inapp-reg" onclick="event.stopPropagation();regsRetry()">${lang==='ne'?'टिकट लोड भएन · फेरि प्रयास गर्नुहोस्':"Couldn't load your ticket · Retry"}</button>`;
   if(_myRegs.has(t.name)){
     const r=_myRegs.get(t.name);
     if(r.status==='waitlisted')return `<div class="inapp-reg-done pending"><span>🕒 Waitlisted${r.squad_name?' as '+esc(r.squad_name):''}${wlDeposit(t)?" — we'll move you up automatically if a slot opens":''}</span></div>${wlDeposit(t)?'':`<button type="button" class="pts-btn" data-wbuy="${esc(t.name)}">🎟 Pay 20 points for a place</button>`}${r.wpos?`<div class="mt-wpos"><b>${r.wpos===1?"You're next in line":'#'+r.wpos+' in line'}</b><span>${r.wtotal} squad${r.wtotal===1?'':'s'} waiting${r.wpro?' · ⭐ your Pro pass puts you ahead':' · Pro pass holders move up first'}. Squads that don't confirm lose their slot, so keep alerts on.</span></div>`:''}${sqvTicketHtml(t,r)}${canWithdraw(t)?`<button type="button" class="mt-withdraw" data-withdraw="${esc(t.name)}">Withdraw squad</button>`:''}`;
@@ -2622,14 +2721,15 @@ function walletLabel(){return _walletUnlimited?'100B':String(_wallet);}
 /* my prizes from the last 14 days (event name -> points), for "Prize paid ✓" on finished cards; at most every 5 min */
 let _myPrizes=null,_myPrizesAt=0;
 function loadMyPrizes(){
-  if(!sb||!_player||Date.now()-_myPrizesAt<300000)return;_myPrizesAt=Date.now();
+  if(!sb||!_player||Date.now()-_myPrizesAt<300000)return;_myPrizesAt=Date.now();const sess=_sess;
   sb.from('wallet_ledger').select('ref, delta').eq('player_id',_player.id).eq('reason','prize').gte('created_at',new Date(Date.now()-14*864e5).toISOString()).limit(30)
-    .then(({data})=>{if(!data)return;const m=new Map();data.forEach(x=>{const ev=String(x.ref||'').replace(/^prize:/,'').replace(/:[^:]*$/,'');if(ev&&x.delta>0)m.set(ev,(m.get(ev)||0)+x.delta);});_myPrizes=m;renderCur();},()=>{});
+    .then(({data})=>{if(!data||sess!==_sess)return;const m=new Map();data.forEach(x=>{const ev=String(x.ref||'').replace(/^prize:/,'').replace(/:[^:]*$/,'');if(ev&&x.delta>0)m.set(ev,(m.get(ev)||0)+x.delta);});_myPrizes=m;renderCur();},()=>{});
 }
 async function loadWallet(){
   if(!sb||!_player){_wallet=0;return;}
-  loadMyPrizes();
+  loadMyPrizes();const sess=_sess;
   const [{data},vr]=await Promise.all([sb.from('wallets').select('balance, unlimited').eq('player_id',_player.id).maybeSingle(),sb.rpc('promo_mine').then(r=>r,()=>null)]);
+  if(sess!==_sess)return;
   _vouchers=(vr&&vr.data&&vr.data.vouchers)||0;_cards=(vr&&vr.data&&vr.data.cards)||[];_freeOk=vr&&vr.data?vr.data.free_ok:undefined;
   const prev=_wallet;_wallet=(data&&data.balance)||0;_walletUnlimited=!!(data&&data.unlimited);_walletLoaded=true;
   const el=document.getElementById('pts-bal');if(el)el.textContent=walletLabel();
@@ -2788,6 +2888,7 @@ function canWithdraw(t){
   return isNaN(startMs)||Date.now()<startMs;
 }
 async function withdrawSquad(name){
+  const sess=_sess;
   const r=_myRegs.get(name);
   const t=((_lastData||ARENA_SAMPLE).tournaments||[]).find(x=>x.name===name);
   if(!sb||!_player||!r||!r.id||!t)return;
@@ -2808,10 +2909,11 @@ async function withdrawSquad(name){
   const ok=await confirmBox(lateLoss?`Withdraw ${squad}? Only ${back} of ${r.paid_points} points back`:`Withdraw ${squad}?`,
     `${squad} will be removed from ${name} and the slot released to the next team.\n\n${fee}\n\nYou can register again later if a slot is still open.`,
     lateLoss?`Withdraw, get ${back} back`:'Withdraw squad','Keep my spot');
-  if(!ok)return;
+  if(!ok||sess!==_sess)return;
   const {data,error}=await sb.rpc('withdraw_registration',{p_tournament_slug:name});
+  if(sess!==_sess)return;
   if(error){showMsg('Withdrawal failed',error.message,true);return;}
-  _myRegs.delete(name);
+  _myRegs.delete(name);regsChanged();
   const got=(data&&data.refund)||0;
   showMsg('Squad withdrawn',`${squad} has been removed from ${name} and the slot has been released.`+(got?(lateLoss?`\n\n${got} of your ${r.paid_points} points were refunded to your wallet (10% late-withdraw rule, as shown before you confirmed).`:`\n\n${got} points were refunded to your wallet.`):(isPaid&&r.paid_points===0&&(r.status==='approved'||r.status==='confirmed')?`\n\n${fee}`:'')));
   await loadWallet();
@@ -2847,7 +2949,7 @@ function notifTicketHtml(n,unreadClass){
   const t=((_lastData||ARENA_SAMPLE).tournaments||[]).find(x=>x.name===n.tournament_slug)||{};
   const paid=isPaidTournament(t);
   const cur=_myRegs.get(n.tournament_slug);
-  const withdrawn=_myRegsLoaded&&(!cur||regTicketCode(cur)!==ticket);
+  const withdrawn=_myRegsLoaded&&!_regsErr&&(!cur||regTicketCode(cur)!==ticket);
   const [st,cls]=withdrawn?['Withdrawn','off']:waitlisted?['Waitlisted','warn']:pending?['Pending check','warn']:['Registered','ok'];
   const meta=[t.prize?'💰 '+t.prize:'',paid?(t.entry?'🎫 '+t.entry:''):'🎫 Free',t.name?''+platText(t):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   return `<div class="notif-item k-tour nf-ticket${unreadClass}"><span class="ni-ic" aria-hidden="true">🎟️</span><div class="ni-main"><div class="ni-top"><div class="t">${esc(notifTitle(n.title))}</div>${notifTimeHtml(n.created_at)}</div>`
@@ -3018,9 +3120,12 @@ let _notifStamp=null;
 async function loadNotifications(markSeenOnOpen,poll){
   const list=document.getElementById('notif-list');if(!list)return;
   if(!sb||!_player){list.innerHTML='<p class="sub">Log in to see your notifications.</p>';_notifUnread=0;updateNotifHistBtn();return;}
+  const sess=_sess;
   if(poll&&_notifHasLoadedOnce){
+    if(!await signedInAs(_player.id)||sess!==_sess)return;
     const [top,un]=await Promise.all([sb.from('notifications').select('id,created_at').eq('player_id',_player.id).order('created_at',{ascending:false}).limit(1),
       sb.from('notifications').select('id',{count:'exact',head:true}).eq('player_id',_player.id).is('read_at',null)]);
+    if(sess!==_sess)return;
     if(!top.error&&!un.error){
       const stamp=((top.data&&top.data[0]&&top.data[0].id)||'')+'|'+(un.count||0);
       if(stamp===_notifStamp)return;
@@ -3028,8 +3133,11 @@ async function loadNotifications(markSeenOnOpen,poll){
     }
   }
   const {data,error}=await sb.from('notifications').select('*').eq('player_id',_player.id).order('created_at',{ascending:false}).limit(80);
+  if(sess!==_sess)return;
   if(error){list.innerHTML='<p class="sub">Couldn\'t load notifications.</p>';return;}
   const rows=data||[];
+  if(!rows.length&&!await signedInAs(_player.id))return; // keep the alerts and Room IDs we have
+  if(sess!==_sess)return;
   const prevUnread=_notifUnread;
   _notifUnread=rows.filter(r=>!r.read_at).length;
   _notifStamp=((rows[0]&&rows[0].id)||'')+'|'+_notifUnread;
