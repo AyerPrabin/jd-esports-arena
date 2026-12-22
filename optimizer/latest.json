@@ -1,9 +1,9 @@
 {
-    "version":  "7.1",
-    "url":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.1.exe",
-    "sha256":  "49779d6e3c7427dd35301113553d5642f99d1c234d6c814095869b4599257b78",
-    "size":  2362561,
-    "zip":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.1.zip",
-    "notes":  "Optional Laptop FPS mode in Performance Center \u003e System care reduces emulator rendering load on supported laptops.",
-    "date":  "2026-12-21"
+    "version":  "7.2",
+    "url":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.2.exe",
+    "sha256":  "fd9052a8a66103049894c043ab34dc5d807b810eba4d2581f59c9064dfeb15ca",
+    "size":  2363073,
+    "zip":  "https://jdesport.co.uk/optimizer/JD-Optimiers-7.2.zip",
+    "notes":  "Optional Stability mode skips Extreme boost. With the emulator closed, choose Mode \u003e Stability and Apply best profile for OpenGL and 6 GB on PCs reporting at least 15 GB RAM. Review all changes before applying.",
+    "date":  "2026-12-22"
 }
