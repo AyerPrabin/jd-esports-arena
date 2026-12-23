@@ -1,6 +1,9 @@
 -- 2026-12-23 owner's rule: the inviter gets 10 points once the invited friend has played 3 tournaments AND 2 challenges
 -- (any of 1v1, 2v2, 3v3, 4v4). No more free card for an invite, and none for the friend's first prize.
--- Max 3 friends as before. pg_cron job invite-first-play (every 10 min) keeps calling the same function.
+-- The 2 challenges must be against 2 different players, and never against the inviter (owner, 23 Dec 2026).
+-- No limit on how many friends a player can invite (owner, 23 Dec 2026; was 3).
+-- The friend has 30 days from using the code to play them (owner, 23 Dec 2026). Invites from before 23 Dec 2026 have until the end of 22 Jan 2027.
+-- pg_cron job invite-first-play now runs once a day, 02:15 UTC = 08:00 Nepal (owner; was every 10 min).
 -- Undo: invite_10_points_rollback.sql. Safe to run again.
 begin;
 create or replace function public.invite_first_play_sweep()
@@ -13,30 +16,32 @@ begin
     select rf.referred_id, rf.referrer_id, coalesce(f.username, f.player_tag, 'Your invited friend') as friend
     from public.referrals rf
     join public.players f on f.id = rf.referred_id
+    -- judged by when they played, not when this runs, so the daily check can't make anyone late
+    cross join lateral (select greatest(rf.created_at, timestamptz '2026-12-24 00:00+00') + interval '30 days' as ends) d
     where rf.bonus_paid_at is null
       and coalesce(trim(f.ff_uid), '') <> ''
       and not public._referral_same_account(rf.referred_id, rf.referrer_id)
       and not exists (select 1 from public.players o where o.id <> f.id and trim(o.ff_uid) = trim(f.ff_uid) and o.created_at < f.created_at)
       and not exists (select 1 from public.banned_players b where b.player_id = rf.referrer_id)
-      and (select count(*) from public.referrals x where x.referrer_id = rf.referrer_id and x.bonus_paid_at is not null) < 3
       -- 3 different tournaments, joined with their own points, checked in and played
       and (select count(distinct g.tournament_slug) from public.registrations g
         where g.player_id = f.id and coalesce(g.paid_points, 0) >= 15
           and g.status in ('confirmed', 'approved') and g.checked_in_at is not null
-          and public.tournament_start_at(g.tournament_slug) between f.created_at and now() - interval '2 hours'
+          and public.tournament_start_at(g.tournament_slug) between f.created_at and least(now() - interval '2 hours', d.ends)
           and exists (select 1 from public.site_content s, jsonb_array_elements(s.content->'tournaments') t
                       where s.key = 'tournaments' and t->>'name' = g.tournament_slug and coalesce(t->>'status', '') <> 'cancelled')
           and not exists (select 1 from public.jd_no_show_log ns
                           where ns.tournament_slug = g.tournament_slug and ns.player_id = g.player_id and ns.restored_at is null)) >= 3
-      -- 2 finished challenges in any mode (1v1, 2v2, 3v3, 4v4), won or lost
-      and (select count(*) from public.challenges c
-        where c.status = 'completed' and f.id in (c.creator, c.opponent)) >= 2
+      -- 2 finished challenges in any mode (1v1, 2v2, 3v3, 4v4), won or lost, against 2 different players, never the inviter
+      and (select count(distinct case when c.creator = f.id then c.opponent else c.creator end) from public.challenges c
+        where c.status = 'completed' and f.id in (c.creator, c.opponent)
+          and coalesce(c.accepted_at, c.created_at) <= d.ends
+          and rf.referrer_id not in (c.creator, c.opponent)) >= 2
     order by rf.created_at
   loop
     perform pg_advisory_xact_lock(hashtext('ref:' || r.referrer_id::text));
     update public.referrals set bonus_paid_at = now()
-      where referred_id = r.referred_id and bonus_paid_at is null
-        and (select count(*) from public.referrals x where x.referrer_id = r.referrer_id and x.bonus_paid_at is not null) < 3;
+      where referred_id = r.referred_id and bonus_paid_at is null;
     if found then
       perform public._wallet_apply(r.referrer_id, 10, 'referral', 'referral:' || r.referred_id, 'Invite reward: ' || r.friend);
       insert into public.notifications (player_id, title, body) values (r.referrer_id, 'Invite reward: +10 points',
@@ -114,13 +119,10 @@ begin
   if public._referral_same_account(auth.uid(), v_ref) then raise exception 'That code can''t be used.'; end if;
   if exists(select 1 from public.banned_players where player_id = v_ref) then raise exception 'That code can''t be used.'; end if;
   perform pg_advisory_xact_lock(hashtext('ref:' || v_ref::text));
-  if (select count(*) from public.referrals where referrer_id = v_ref) >= 3 then
-    raise exception '% already invited 3 friends, the most allowed. Ask another friend for their code.', v_name;
-  end if;
   insert into public.referrals (referred_id, referrer_id) values (auth.uid(), v_ref);
   insert into public.notifications (player_id, title, body) values (v_ref, 'A friend joined with your code',
     coalesce((select coalesce(username, player_tag) from public.players where id = auth.uid()), 'A new player') ||
-    ' signed up with your invite. When they have played 3 tournaments and 2 challenges, you get 10 points.');
+    ' signed up with your invite. When they have played 3 tournaments and 2 challenges within 30 days, you get 10 points.');
   return jsonb_build_object('inviter', v_name);
 end;
 $function$;
@@ -150,4 +152,5 @@ revoke all on function public.invite_first_play_sweep() from public, anon, authe
 revoke all on function public._award_one(text, text, integer) from public, anon, authenticated;
 revoke all on function public.set_referrer(text) from public, anon;
 revoke all on function public.my_referrals() from public, anon;
+select cron.schedule('invite-first-play', '15 2 * * *', $$select public.invite_first_play_sweep()$$);
 commit;

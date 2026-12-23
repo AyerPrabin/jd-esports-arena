@@ -158,4 +158,5 @@ revoke all on function public.invite_first_play_sweep() from public, anon, authe
 revoke all on function public._award_one(text, text, integer) from public, anon, authenticated;
 revoke all on function public.set_referrer(text) from public, anon;
 revoke all on function public.my_referrals() from public, anon;
+select cron.schedule('invite-first-play', '*/10 * * * *', $$select public.invite_first_play_sweep()$$);
 commit;

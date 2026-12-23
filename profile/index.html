@@ -118,10 +118,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .squad .ph{display:grid;place-items:center;font-family:var(--display);font-size:1.8rem;color:var(--gold-l);background:rgba(255,200,61,.08)}
 .squad b{display:block;font-family:var(--display);font-size:1.5rem;line-height:1.1}
 .squad small{font-size:.74rem;color:var(--body)}
-/* invite progress: one bar per friend (max 3), green once that friend played */
-.ref-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}
-.ref-bar span{height:6px;border-radius:3px;background:rgba(255,255,255,.1)}
-.ref-bar .inv{background:rgba(255,200,61,.45)}.ref-bar .ok{background:#5EDB95}
 .ref-note{margin:0 0 10px;font-size:.74rem;color:var(--body)}
 #invite .btn.wa{background:#25D366;color:#06210f;border-color:#25D366;box-shadow:none}
 label.lbl{display:block;margin:12px 0 6px;font-size:.74rem;font-weight:600;color:var(--silver)}
@@ -323,10 +319,9 @@ input[type=text]:focus{border-color:var(--gold)}
 
       <section class="card" id="invite">
         <h2>Invite friends</h2>
-        <p style="margin:0 0 10px;font-size:.84rem;color:var(--silver)">Share your code. When a friend you invited has played <b>3 tournaments and 2 challenges</b>, you get <b style="color:var(--gold-l)">10 points</b>. Invite up to 3 friends, so up to 30 points.</p>
+        <p style="margin:0 0 10px;font-size:.84rem;color:var(--silver)">Share your code. When a friend you invited plays <b>3 tournaments and 2 challenges within 30 days</b> of using it, you get <b style="color:var(--gold-l)">10 points</b>. Invite as many friends as you like: 10 points for each one.</p>
         <div class="squad"><span style="font-size:1.6rem">🤝</span><div><b id="ref-code">…</b><small id="ref-stats">Loading…</small></div></div>
-        <div class="ref-bar" id="ref-bar" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p class="ref-note">Your friend saves their own Free Fire UID. Tournaments count when they join with their own points (15 or more, not a free card) and play. Challenges can be 1v1, 2v2, 3v3 or 4v4, won or lost, and your friend must be the one who made or accepted them. The points come by themselves.</p>
+        <p class="ref-note">Your friend saves their own Free Fire UID. Tournaments count when they join with their own points (15 or more, not a free card) and play. Challenges can be 1v1, 2v2, 3v3 or 4v4, won or lost, against 2 different players and not against you. Your friend must be the one who made or accepted them. We check once every 24 hours and the points come by themselves.</p>
         <div class="row">
           <button class="btn wa" id="ref-wa" type="button">Send on WhatsApp</button>
           <button class="btn" id="ref-share" type="button">Share invite link</button>
@@ -656,10 +651,9 @@ async function loadInvite(){
   if(!data)return;
   refCode=data.code||'';
   $('ref-code').textContent=refCode||'-';
-  const inv=Math.min(3,data.invited||0),played=Math.min(3,data.played??data.won??0);
-  $('ref-stats').textContent=`${inv} of 3 invited, ${played} finished, ${data.points||0} points earned`+
+  const inv=data.invited||0,played=data.played??data.won??0;
+  $('ref-stats').textContent=`${inv} invited, ${played} finished, ${data.points||0} points earned`+
     (data.inviter?`. You joined with ${data.inviter}'s code`:'');
-  $('ref-bar').querySelectorAll('span').forEach((b,i)=>b.className=i<played?'ok':i<inv?'inv':'');
   $('ref-enter').hidden=!data.can_enter;
 }
 const refLink=()=>'https://jdesport.co.uk/?ref='+encodeURIComponent(refCode);
