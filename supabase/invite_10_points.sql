@@ -1,6 +1,7 @@
 -- 2026-12-23 owner's rule: the inviter gets 10 points once the invited friend has played 3 tournaments AND 2 challenges
 -- (any of 1v1, 2v2, 3v3, 4v4). No more free card for an invite, and none for the friend's first prize.
 -- The 2 challenges must be against 2 different players, and never against the inviter (owner, 23 Dec 2026).
+-- A challenge against another friend invited by the same person doesn't count (owner, 23 Dec 2026): stops groups of fake accounts.
 -- No limit on how many friends a player can invite (owner, 23 Dec 2026; was 3).
 -- The friend has 30 days from using the code to play them (owner, 23 Dec 2026). Invites from before 23 Dec 2026 have until the end of 22 Jan 2027.
 -- pg_cron job invite-first-play now runs once a day, 02:15 UTC = 08:00 Nepal (owner; was every 10 min).
@@ -36,7 +37,9 @@ begin
       and (select count(distinct case when c.creator = f.id then c.opponent else c.creator end) from public.challenges c
         where c.status = 'completed' and f.id in (c.creator, c.opponent)
           and coalesce(c.accepted_at, c.created_at) <= d.ends
-          and rf.referrer_id not in (c.creator, c.opponent)) >= 2
+          and rf.referrer_id not in (c.creator, c.opponent)
+          and not exists (select 1 from public.referrals o where o.referrer_id = rf.referrer_id
+                          and o.referred_id = case when c.creator = f.id then c.opponent else c.creator end)) >= 2
     order by rf.created_at
   loop
     perform pg_advisory_xact_lock(hashtext('ref:' || r.referrer_id::text));
