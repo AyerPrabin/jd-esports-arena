@@ -2,19 +2,33 @@
 -- (any of 1v1, 2v2, 3v3, 4v4). No more free card for an invite, and none for the friend's first prize.
 -- The 2 challenges must be against 2 different players, and never against the inviter (owner, 23 Dec 2026).
 -- A challenge against another friend invited by the same person doesn't count (owner, 23 Dec 2026): stops groups of fake accounts.
+-- An opponent counts for only one paid friend per inviter, and needs their own saved Free Fire UID (owner, 23 Dec 2026):
+-- without this, the same 2 helper accounts could qualify any number of fake friends.
 -- No limit on how many friends a player can invite (owner, 23 Dec 2026; was 3).
 -- The friend has 30 days from using the code to play them (owner, 23 Dec 2026). Invites from before 23 Dec 2026 have until the end of 22 Jan 2027.
 -- pg_cron job invite-first-play now runs once a day, 02:15 UTC = 08:00 Nepal (owner; was every 10 min).
 -- Undo: invite_10_points_rollback.sql. Safe to run again.
 begin;
+-- private: which opponents were already used for a paid invite (server functions only)
+create table if not exists public.invite_counted_opponents (
+  referrer_id uuid not null references public.players(id) on delete cascade,
+  opponent_id uuid not null references public.players(id) on delete cascade,
+  referred_id uuid not null,
+  counted_at timestamptz not null default now(),
+  primary key (referrer_id, opponent_id)
+);
+alter table public.invite_counted_opponents enable row level security;
+revoke all on public.invite_counted_opponents from public, anon, authenticated;
+
 create or replace function public.invite_first_play_sweep()
 returns integer language plpgsql security definer set search_path = public as $$
 declare
   r record;
   n integer := 0;
+  v_opps uuid[];
 begin
   for r in
-    select rf.referred_id, rf.referrer_id, coalesce(f.username, f.player_tag, 'Your invited friend') as friend
+    select rf.referred_id, rf.referrer_id, coalesce(f.username, f.player_tag, 'Your invited friend') as friend, d.ends
     from public.referrals rf
     join public.players f on f.id = rf.referred_id
     -- judged by when they played, not when this runs, so the daily check can't make anyone late
@@ -33,19 +47,33 @@ begin
                       where s.key = 'tournaments' and t->>'name' = g.tournament_slug and coalesce(t->>'status', '') <> 'cancelled')
           and not exists (select 1 from public.jd_no_show_log ns
                           where ns.tournament_slug = g.tournament_slug and ns.player_id = g.player_id and ns.restored_at is null)) >= 3
-      -- 2 finished challenges in any mode (1v1, 2v2, 3v3, 4v4), won or lost, against 2 different players, never the inviter
-      and (select count(distinct case when c.creator = f.id then c.opponent else c.creator end) from public.challenges c
-        where c.status = 'completed' and f.id in (c.creator, c.opponent)
-          and coalesce(c.accepted_at, c.created_at) <= d.ends
-          and rf.referrer_id not in (c.creator, c.opponent)
-          and not exists (select 1 from public.referrals o where o.referrer_id = rf.referrer_id
-                          and o.referred_id = case when c.creator = f.id then c.opponent else c.creator end)) >= 2
     order by rf.created_at
   loop
     perform pg_advisory_xact_lock(hashtext('ref:' || r.referrer_id::text));
+    -- 2 finished challenges in any mode (1v1, 2v2, 3v3, 4v4), won or lost, against 2 different real players:
+    -- not the inviter, not another friend of the inviter, not a second account, not already used for another paid friend
+    select array_agg(x.opp) into v_opps from (
+      select op.id as opp
+      from public.challenges c
+      join public.players op on op.id = case when c.creator = r.referred_id then c.opponent else c.creator end
+      where c.status = 'completed' and r.referred_id in (c.creator, c.opponent)
+        and coalesce(c.accepted_at, c.created_at) <= r.ends
+        and op.id <> r.referrer_id
+        and coalesce(trim(op.ff_uid), '') <> ''
+        and not exists (select 1 from public.players o where o.id <> op.id and trim(o.ff_uid) = trim(op.ff_uid) and o.created_at < op.created_at)
+        and not public._referral_same_account(op.id, r.referrer_id)
+        and not public._referral_same_account(op.id, r.referred_id)
+        and not exists (select 1 from public.referrals o where o.referrer_id = r.referrer_id and o.referred_id = op.id)
+        and not exists (select 1 from public.invite_counted_opponents u where u.referrer_id = r.referrer_id and u.opponent_id = op.id)
+      group by op.id
+      order by min(coalesce(c.accepted_at, c.created_at)), op.id
+      limit 2) x;
+    continue when coalesce(cardinality(v_opps), 0) < 2;
     update public.referrals set bonus_paid_at = now()
       where referred_id = r.referred_id and bonus_paid_at is null;
     if found then
+      insert into public.invite_counted_opponents (referrer_id, opponent_id, referred_id)
+        select r.referrer_id, o, r.referred_id from unnest(v_opps) o;
       perform public._wallet_apply(r.referrer_id, 10, 'referral', 'referral:' || r.referred_id, 'Invite reward: ' || r.friend);
       insert into public.notifications (player_id, title, body) values (r.referrer_id, 'Invite reward: +10 points',
         r.friend || ' has played 3 tournaments and 2 challenges, so you got 10 points in your wallet.');
