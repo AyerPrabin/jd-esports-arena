@@ -1509,9 +1509,9 @@
       "platform": "Mobile only",
       "prize_max": "570",
       "registered": 0,
-      "platform_mode": "mobile",
       "merged_into": "JD Free Fire Open #70",
-      "cancel_reason": "Joined with Open #70 on Sat, Dec 26"
+      "cancel_reason": "Joined with Open #70 on Sat, Dec 26",
+      "platform_mode": "mobile"
     },
     {
       "map": "solara",
@@ -1528,11 +1528,13 @@
       "start": "2026-12-25T21:00:00+05:45",
       "teams": [],
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "cancelled",
       "platform": "Mobile only",
       "prize_max": "228",
       "registered": 0,
-      "platform_mode": "mobile"
+      "platform_mode": "mobile",
+      "merged_into": "JD Free Fire Open #71",
+      "cancel_reason": "Joined with Open #71 on Sat, Dec 26"
     },
     {
       "map": "bermuda",
@@ -1544,7 +1546,7 @@
       "name": "JD Free Fire Open #70",
       "time": "7:30 PM NPT",
       "entry": "50 points",
-      "prize": "0",
+      "prize": "95",
       "slots": 12,
       "start": "2026-12-26T19:30:00+05:45",
       "teams": [],
@@ -1661,5 +1663,5 @@
       "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2026-12-25T11:45:02.451Z"
+  "_published_at": "2026-12-25T13:15:05.848Z"
 }
