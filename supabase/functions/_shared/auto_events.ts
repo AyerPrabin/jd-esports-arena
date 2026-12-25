@@ -24,6 +24,7 @@ export function plan(input: any, regs: Regs, now: number) {
     if (!t.auto || !open(t)) continue;
     const start = Date.parse(t.start), r = regs.get(t.name) || { teams: 0, points: 0 };
     if (!Number.isFinite(start)) continue;
+    const wasGo = t.go === true;
     if (!t.go && now >= start - DECIDE_MS && now < start + LATE_MS) {
       if (r.teams < MIN_TEAMS) {
         let next = start + DAY;
@@ -33,7 +34,9 @@ export function plan(input: any, regs: Regs, now: number) {
       } else { t.go = true; log.push(`${t.name}: ${r.teams} squads, playing`); publish = true; }
     }
     if (now >= Date.parse(t.start)) continue;                      // started: the prize is fixed
-    const want = pool(r.points), next = t.go ? Math.max(want, +t.prize || 0) : want;   // once it is on, it never drops
+    const want = pool(r.points), next = wasGo ? Math.max(want, +t.prize || 0) : want;
+    // Locked at the points held when it is decided: a squad that left minutes before (full refund) must not stay in the prize.
+    // After that it never drops: a late leaver gets only 10% back, so at worst JD's own 5% covers the gap.
     if (String(next) !== String(t.prize)) { log.push(`${t.name}: prize ${t.prize} -> ${next}`); t.prize = String(next); prizeOnly = true; }
   }
   for (const k of TIERS) {

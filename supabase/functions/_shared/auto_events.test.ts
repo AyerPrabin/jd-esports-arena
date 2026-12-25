@@ -46,3 +46,13 @@ test('admin cancels one: the replacement is the next day, not the same slot', ()
 test('dates roll over the year and the UTC day', () => {
   assert.deepEqual(when(T('2027-01-01T00:15:00')), { date: 'Fri, Jan 1', time: '12:15 AM NPT', start: '2027-01-01T00:15:00+05:45' });
   assert.deepEqual([pool(240), pool(600), pool(350), pool(20)], [228, 570, 332, 19]); });
+test('a squad that left just before the decision is not in the locked prize', () => {
+  const p = plan(d0(), R({ 'JD Free Fire Open #68': [8, 400] }), T('2026-12-25T17:26:00'));
+  assert.equal(get(p.doc, 68).prize, '380');
+  const q = plan(p.doc, R({ 'JD Free Fire Open #68': [7, 350] }), T('2026-12-25T17:31:00'));
+  assert.deepEqual([get(q.doc, 68).go, get(q.doc, 68).prize], [true, '332']);
+  // join and leave again after the lock: raises it once, never adds up
+  const j = plan(q.doc, R({ 'JD Free Fire Open #68': [8, 400] }), T('2026-12-25T17:40:00')).doc;
+  const l = plan(j, R({ 'JD Free Fire Open #68': [7, 350] }), T('2026-12-25T17:45:00')).doc;
+  assert.equal(get(plan(l, R({ 'JD Free Fire Open #68': [8, 400] }), T('2026-12-25T17:50:00')).doc, 68).prize, '380');
+});
