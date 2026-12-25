@@ -640,7 +640,9 @@ function mapsText(t){
 }
 /* every JD prize pool: 50 / 30 / 20 %, same rounding as zulu-admin-command. Partner hosts pay their own prize. */
 function prizeSplit(t){const m=String(t&&t.prize||'').trim().match(/^(?:Rs\.?\s*)?(\d[\d,]*)$/);if(!m||t.host)return null;const p=+m[1].replace(/,/g,'');if(!p)return null;const b=Math.floor(p*.3),c=Math.round(p*.2);return [p-b-c,b,c];}
-function prizeSplitText(t){const s=prizeSplit(t);return s?`1st Rs ${s[0].toLocaleString('en-IN')} · 2nd Rs ${s[1].toLocaleString('en-IN')} · 3rd Rs ${s[2].toLocaleString('en-IN')}`:'';}
+function prizeSplitText(t){
+  if(prizeGrows(t))return lang==='ne'?'१ औं 50% · २ औं 30% · ३ औं 20%':'1st 50% · 2nd 30% · 3rd 20%';   // still growing: shares, not today's small amounts
+  const s=prizeSplit(t);return s?`1st Rs ${s[0].toLocaleString('en-IN')} · 2nd Rs ${s[1].toLocaleString('en-IN')} · 3rd Rs ${s[2].toLocaleString('en-IN')}`:'';}
 function fmtPrize(p){const v=String(p==null?'':p).trim();if(!v)return '—';return /^\d[\d,]*$/.test(v)?'Rs '+Number(v.replace(/,/g,'')).toLocaleString('en-IN'):v;}
 /* daily events (events-auto): the prize grows with every paid squad, prize_max is a full room */
 function prizeGrows(t){return !!(t&&t.auto&&+t.prize_max&&!t.winner&&(t.status||'upcoming')==='upcoming'&&Date.now()<Date.parse(t.start));}
