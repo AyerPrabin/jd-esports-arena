@@ -642,6 +642,10 @@ function mapsText(t){
 function prizeSplit(t){const m=String(t&&t.prize||'').trim().match(/^(?:Rs\.?\s*)?(\d[\d,]*)$/);if(!m||t.host)return null;const p=+m[1].replace(/,/g,'');if(!p)return null;const b=Math.floor(p*.3),c=Math.round(p*.2);return [p-b-c,b,c];}
 function prizeSplitText(t){const s=prizeSplit(t);return s?`1st Rs ${s[0].toLocaleString('en-IN')} · 2nd Rs ${s[1].toLocaleString('en-IN')} · 3rd Rs ${s[2].toLocaleString('en-IN')}`:'';}
 function fmtPrize(p){const v=String(p==null?'':p).trim();if(!v)return '—';return /^\d[\d,]*$/.test(v)?'Rs '+Number(v.replace(/,/g,'')).toLocaleString('en-IN'):v;}
+/* daily events (events-auto): the prize grows with every paid squad, prize_max is a full room */
+function prizeGrows(t){return !!(t&&t.auto&&+t.prize_max&&!t.winner&&(t.status||'upcoming')==='upcoming'&&Date.now()<Date.parse(t.start));}
+function prizeShown(t){return prizeGrows(t)?(lang==='ne'?'Rs '+t.prize_max+' सम्म':'Up to Rs '+t.prize_max):fmtPrize(t.prize);}
+function prizeNow(t){return lang==='ne'?`अहिले Rs ${+t.prize||0}, हरेक squad सँगै बढ्छ`:`Rs ${+t.prize||0} now, grows with every squad`;}
 function effectiveStatus(t){
   const s=(t.status||'upcoming').toLowerCase();
   // a declared winner means the event is over — the card flips to the champion even if
@@ -697,7 +701,7 @@ function bcRender(d){
   }
   // ticker items
   const items=[];
-  const prize=t=>t.prize&&t.prize!=='—'?` · ${ne?'इनाम':'Prize'} <em>${esc(t.prize)}</em>`:'';
+  const prize=t=>t.prize&&t.prize!=='—'?` · ${ne?'इनाम':'Prize'} <em>${esc(prizeGrows(t)?prizeShown(t):t.prize)}</em>`:'';
   const slotsOf=t=>{const sl=+t.slots||0,rg=teamsFor(t).length||+t.registered||0;return sl?` · ${rg}/${sl} ${ne?'स्क्वाड':'squads'}`:'';};
   if(live)items.push(`<span class="bc-tk-item">🔴 <b>${esc(live.name)}</b> ${ne?'अहिले लाइभ':'is live now'}${prize(live)}</span>`);
   ups.slice(0,3).forEach(t=>items.push(`<span class="bc-tk-item"><b>${esc(t.name)}</b> ${esc([t.date,t.time].filter(x=>x&&x!=='—').join(' · ')||'TBA')}${prize(t)}${slotsOf(t)}${/^free$/i.test(String(t.entry||'').trim())?' · '+(ne?'Card वा 15 points':'Card or 15 points'):''}</span>`));
@@ -765,12 +769,12 @@ function render(d){
     const left=slots?Math.max(0,slots-reg):null;
     const open=st==='upcoming'||st==='live';
     const urgency=(open&&slots&&!_myRegs.has(t.name))?(left===0?`<span class="tm-urg full">Full${(sb&&(!isPaidTournament(t)||wlDeposit(t)))?' · waitlist open':''}</span>`:(left<=3?`<span class="tm-urg hot">🔥 ${left} slot${left===1?'':'s'} left</span>`:'')):'';
-    const prizeTxt=fmtPrize(t.prize),entryTxt=String(t.entry||'Free');
+    const prizeTxt=prizeShown(t),entryTxt=String(t.entry||'Free');
     const host=String(t.host||'').replace(/^@+/,'').trim();
     const org=host?`<span class="tm-org host" title="Run by partner host @${esc(host)}"><img src="${hostPic(host)?'/hosts/'+esc(host.toLowerCase())+'.jpg':SUPABASE_URL+'/storage/v1/object/public/host-photos/'+encodeURIComponent(host.toLowerCase())+'.jpg'}" alt="" data-i="${esc(host.charAt(0).toUpperCase())}" onerror="var i=document.createElement('i');i.textContent=this.dataset.i;this.replaceWith(i)">Hosted by @${esc(host)}</span>`
                   :`<span class="tm-org" title="Official JD Esports event"><img src="/logo.webp" alt="">JD Official</span>`;
     const bo3=!t.image&&(t.map2||t.map3);
-    const media=`<div class="tcard-media${bo3?' bo3':''}" style="background-image:linear-gradient(180deg,rgba(17,24,39,0) 40%,rgba(17,24,39,.92) 100%)${bo3?'':`,url('${esc(t.image||('maps/ff-'+mapOf(t)+'.webp'))}')`}">${bo3?mapsStrip(t):''}${org}<div class="tm-over">${prizeTxt!=='—'?`<span class="tm-prize">🏆 ${esc(prizeTxt)}</span>`:''}<span class="tm-entry${/^free$/i.test(entryTxt.trim())?' free':''}">${/^free$/i.test(entryTxt.trim())?'Card or 15 points':'Entry '+esc(entryTxt)}</span></div>${urgency}</div>`;
+    const media=`<div class="tcard-media${bo3?' bo3':''}" style="background-image:linear-gradient(180deg,rgba(17,24,39,0) 40%,rgba(17,24,39,.92) 100%)${bo3?'':`,url('${esc(t.image||('maps/ff-'+mapOf(t)+'.webp'))}')`}">${bo3?mapsStrip(t):''}${org}<div class="tm-over">${prizeTxt!=='—'?`<span class="tm-prize">🏆 ${esc(prizeTxt)}${prizeGrows(t)?`<small style="display:block;font:600 .72rem var(--font-body);opacity:.9">${esc(prizeNow(t))}</small>`:''}</span>`:''}<span class="tm-entry${/^free$/i.test(entryTxt.trim())?' free':''}">${/^free$/i.test(entryTxt.trim())?'Card or 15 points':'Entry '+esc(entryTxt)}</span></div>${urgency}</div>`;
     const isPast=st==='completed'||st==='cancelled';
     return `<div class="tcard${isPast?' past':''}" data-tname="${esc(t.name)}" onclick="cardTap(event,this)">${media}<div class="tcard-body"><span class="tbadge ${st}">${st==='live'?'● Live':(st==='cancelled'?'✕ Cancelled':(st.charAt(0).toUpperCase()+st.slice(1)))}</span>${modeTag(t)}<div class="tname">${esc(t.name)}</div><div class="tgame">${esc(t.game||'Free Fire')}</div>${(st==='upcoming'&&t.start)?`<div class="tcount" data-start="${esc(t.start)}"></div><div class="tcount-bar"><span></span></div>`:''}<div class="tmeta"><div class="row"><span>Date</span><b>${esc(t.date||'TBA')}${t.time&&t.time!=='—'?' · '+esc(t.time):''}</b></div><div class="row"><span>Format</span><b>${esc(t.format||'BR')}</b></div><div class="row${t.map2||t.map3?' r-maps':''}"><span>${t.map2||t.map3?'Maps':'Map'}</span><b>${esc(mapsText(t))}</b></div><div class="row r-plat"><span>Platform</span><b>${esc(platText(t))}</b></div>${host?`<div class="row"><span>Host</span><b>@${esc(host)}</b></div>`:''}${prizeSplit(t)?`<div class="row r-split"><span>Prize split</span><b>${esc(prizeSplitText(t))}</b></div>`:''}</div>${host?`<p class="thost-note">Run by partner host <b>@${esc(host)}</b>: they send the room ID and pay the prize. JD Arena handles sign-up, slots and alerts.</p>`:''}${slots?`<div class="tslots"><span style="width:${pct}%"></span></div><button class="tslots-label" data-roster="${esc(t.name)}">${reg}/${slots} ${lang==='ne'?tr('sqview'):({solo:'players',duo:'duos',squad:'squads'}[evMode(t)])+' · tap to view'}</button>`:''}${teams.length?`<div class="troster">${teams.slice(0,CHIP_MAX).map(tm=>{const fx=squadFx(tm);const cls=fx?' '+fx.cls:'';const badge=(fx&&fx.badge)?`<span class="fx-badge">${fx.badge}</span> `:'';const particles=fxParticlesHtml(fx);const nameHtml=fxNameHtml(fx,tm.name);return tm.logo?`<span class="${(fx?fx.cls:'')}"><img src="${esc(tm.logo)}" alt="">${badge}${nameHtml}${particles}</span>`:`<span class="nologo${cls}">${badge}${nameHtml}${particles}</span>`;}).join('')}${teams.length>CHIP_MAX?`<button type="button" class="chip-more" data-roster="${esc(t.name)}">+${teams.length-CHIP_MAX} more</button>`:''}</div>`:''}${btn}${inAppRegBtn(t,st,full)}${(sb&&open)?`<button type="button" class="tm-evbtn" data-lfg="${esc(t.name)}">👥 Find teammate</button>`:''}</div></div>`;
   }).join(''):(lang==='ne'?'<p class="ev-empty">अहिले कुनै आगामी प्रतियोगिता छैन — अर्को प्रतियोगिता पहिले Discord मा घोषणा हुन्छ। त्यतिन्जेल <a href="/events/">पुराना प्रतियोगिता</a> हेर्नुहोस्।</p>':'<p class="ev-empty">No upcoming tournaments right now — the next one is announced on Discord first. Meanwhile, see <a href="/events/">past events</a>.</p>');
@@ -2281,7 +2285,7 @@ function regSuccessOpen(t,status,reg){
       :"Your <b>Room ID and Password</b> will appear in Notification History once released by the host. Please arrive 15 minutes before the match starts.");
   document.getElementById('rs-tournament').textContent=t.name;
   const prizeRow=document.getElementById('rs-prize-row');
-  if(t.prize){prizeRow.style.display='';document.getElementById('rs-prize').textContent=prizeSplit(t)?fmtPrize(t.prize)+' ('+prizeSplitText(t)+')':t.prize;}
+  if(t.prize){prizeRow.style.display='';document.getElementById('rs-prize').textContent=prizeGrows(t)?prizeShown(t)+' ('+prizeNow(t)+')':prizeSplit(t)?fmtPrize(t.prize)+' ('+prizeSplitText(t)+')':t.prize;}
   else prizeRow.style.display='none';
   const entryEl=document.getElementById('rs-entry');
   entryEl.textContent=isPaidTournament(t)?(t.entry||''):'Free card or 15 points';
@@ -2392,22 +2396,22 @@ async function confirmAttendance(name){
 function matchOver(t){const s=Date.parse(t&&t.start);return !isNaN(s)&&Date.now()>s+((t.map2||t.map3)?150:75)*60000;}
 function matchTicketHtml(t,r){
   const rc=_roomCodes.get(t.name),checked=!!r.checked_in_at,win=checkinWindowOpen(t);
-  const steps=CONFIRM_REQUIRED?[['Registered',true],['Confirmed',checked],['Room code',!!rc]]:(CHECKIN_REQUIRED?[['Registered',true],['Checked in',checked],['Room code',!!rc]]:[['Registered',true],['Slot kept',true],['Room code',!!rc]]);
+  const steps=CONFIRM_REQUIRED&&!t.auto?[['Registered',true],['Confirmed',checked],['Room code',!!rc]]:(CHECKIN_REQUIRED?[['Registered',true],['Checked in',checked],['Room code',!!rc]]:[['Registered',true],['Slot kept',true],['Room code',!!rc]]);
   const cur=steps.findIndex(x=>!x[1]),needSteps=!rc&&cur>=0&&cur<2;
   const stepHtml=steps.map(([l,done],i)=>`<li class="${done?'done':(i===cur?'now':'')}"><i>${done?'✓':i+1}</i><span>${l}</span></li>`).join('');
   const slot=r.slot?`<span class="mt-seat" role="note" aria-label="Your slot: number ${r.slot}. Sit in seat ${r.slot} in the room"><i>Slot</i><b>${r.slot}</b></span>`:'';
   let next;
   if(rc){
     next=`<div class="mt-room"><div class="mt-room-h"><span class="mt-live-dot"></span>Room is open — join now</div><div class="mt-room-row"><button type="button" class="mt-copy" data-copy="${esc(rc.room_id)}"><span>Room ID</span><b>${esc(rc.room_id)}</b><em>Tap to copy</em></button>${rc.room_pass?`<button type="button" class="mt-copy" data-copy="${esc(rc.room_pass)}"><span>Password</span><b>${esc(rc.room_pass)}</b><em>Tap to copy</em></button>`:''}</div></div>`;
-  }else if(CONFIRM_REQUIRED&&!checked&&!confirmWindowOpen(t)&&lateUp(t,r)){
+  }else if(CONFIRM_REQUIRED&&!t.auto&&!checked&&!confirmWindowOpen(t)&&lateUp(t,r)){
     next=`<button class="inapp-reg mt-checkin" data-confirm="${esc(t.name)}">✅ Confirm you're playing</button><div class="mt-next warn">🎟 ${r.promoted_at?'You got this slot from the waitlist':'You joined after the main deadline'}. Confirm now so the slot stays yours.</div>`;
-  }else if(CONFIRM_REQUIRED&&!checked&&confirmWindowOpen(t)){
+  }else if(CONFIRM_REQUIRED&&!t.auto&&!checked&&confirmWindowOpen(t)){
     const dl=confirmDeadline(t);
     next=`<button class="inapp-reg mt-checkin" data-confirm="${esc(t.name)}">✅ Confirm you're playing</button><div class="mt-next warn">Confirm${dl?` by <b>${esc(dl)}</b>`:''} (24h before start) or your seat is given to another squad. We need real players!</div>`;
-  }else if(CONFIRM_REQUIRED&&!checked&&confirmBeforeWindow(t)){
+  }else if(CONFIRM_REQUIRED&&!t.auto&&!checked&&confirmBeforeWindow(t)){
     const op=confirmOpensAt(t);
     next=`<div class="mt-next">⏰ Confirmation opens 48 hours before start${op?` (<b>${esc(op)}</b>)`:''} — we'll remind you. Confirm then, or your seat is released.</div>`;
-  }else if(CONFIRM_REQUIRED&&!checked){
+  }else if(CONFIRM_REQUIRED&&!t.auto&&!checked){
     next=`<div class="mt-next warn">⚠️ Confirmation has closed (24h before start). If you didn't confirm, your seat may be released to another squad.</div>`;
   }else if(checked||!CHECKIN_REQUIRED){
     next=`<div class="mt-next">🔑 Your Room ID and password will appear here about 5 minutes before the match starts.</div>`;
@@ -2453,7 +2457,7 @@ async function payEntryWithPoints(name){
   const sess=_sess;
   const t=((_lastData||ARENA_SAMPLE).tournaments||[]).find(x=>x.name===name)||{};
   const price=entryAmount(t);
-  const ok=await confirmBox(`Pay ${price} points?`,`${price} points will be taken from your wallet to confirm your squad for ${name}. Withdraw more than 24 hours before the start for a full refund to your wallet (10% on the last day).`,'Pay '+price+' points','Cancel');
+  const ok=await confirmBox(`Pay ${price} points?`,`${price} points will be taken from your wallet to confirm your squad for ${name}. Withdraw more than ${t.auto?2:24} hours before the start for a full refund to your wallet (10% after that).`,'Pay '+price+' points','Cancel');
   if(!ok||sess!==_sess)return;
   const {data,error}=await sb.rpc('pay_entry_with_points',{p_tournament_slug:name});
   if(sess!==_sess)return;
@@ -2874,7 +2878,7 @@ function entryAmount(t){const m=String((t&&t.entry)||'').replace(/,/g,'').match(
 // the last 24 hours before the start. After room details / kickoff, canWithdraw() is false.
 function refundInfo(t){
   const startMs=Date.parse(t&&t.start);
-  const late=!isNaN(startMs)&&startMs-Date.now()<24*3600*1000;
+  const late=!isNaN(startMs)&&startMs-Date.now()<(t&&t.auto?2:24)*3600*1000;
   const pct=late?10:100;
   return {late,pct,amount:Math.floor(entryAmount(t)*pct/100)};
 }
@@ -2951,7 +2955,7 @@ function notifTicketHtml(n,unreadClass){
   const cur=_myRegs.get(n.tournament_slug);
   const withdrawn=_myRegsLoaded&&!_regsErr&&(!cur||regTicketCode(cur)!==ticket);
   const [st,cls]=withdrawn?['Withdrawn','off']:waitlisted?['Waitlisted','warn']:pending?['Pending check','warn']:['Registered','ok'];
-  const meta=[t.prize?'💰 '+t.prize:'',paid?(t.entry?'🎫 '+t.entry:''):'🎫 Free',t.name?''+platText(t):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  const meta=[t.prize?'💰 '+(prizeGrows(t)?prizeShown(t):t.prize):'',paid?(t.entry?'🎫 '+t.entry:''):'🎫 Free',t.name?''+platText(t):''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   return `<div class="notif-item k-tour nf-ticket${unreadClass}"><span class="ni-ic" aria-hidden="true">🎟️</span><div class="ni-main"><div class="ni-top"><div class="t">${esc(notifTitle(n.title))}</div>${notifTimeHtml(n.created_at)}</div>`
     +`<div class="nf-tk"><span class="nf-st ${cls}">${st}</span></div>${meta?`<div class="nf-meta">${meta}</div>`:''}</div></div>`;
 }

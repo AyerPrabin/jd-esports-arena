@@ -101,7 +101,7 @@ export async function eventFocus(message: string): Promise<string> {
   });
   if (!hits.length) return `\nTHE PLAYER NAMED EVENT #${nums.join(', #')}: it is not in the live list (finished, removed or never made). Say so; never answer with another event's details.`;
   return '\nTHE PLAYER IS ASKING ABOUT (answer about exactly this event, not the soonest one):\n' + hits.slice(0, 3).map((t) =>
-    `- ${t.name}: status=${t.status || 'upcoming'}, date=${t.date || 'TBA'}, time=${t.time || 'TBA'}, mode=${modeTxt(t)}, format=${t.format || 'BR'}${maps(t) ? ', maps=' + maps(t) : ''}, prize=${t.prize || '-'}, entry=${t.entry || 'Free'}${t.cancel_reason ? ', cancelled because: ' + t.cancel_reason : ''}` +
+    `- ${t.name}: status=${t.status || 'upcoming'}, date=${t.date || 'TBA'}, time=${t.time || 'TBA'}, mode=${modeTxt(t)}, format=${t.format || 'BR'}${maps(t) ? ', maps=' + maps(t) : ''}, prize=${t.prize || '-'}${t.auto && t.prize_max ? ` right now (DAILY EVENT: the prize is 95% of the points squads paid, grows with each paid squad, up to Rs ${t.prize_max} when full; under 7 squads two hours before the start it moves to the next day and squads keep their slot)` : ''}, entry=${t.entry || 'Free'}${t.cancel_reason ? ', cancelled because: ' + t.cancel_reason : ''}` +
     (t.status === 'completed' && !String(t.winner || '').trim() ? ', results NOT published yet. ' + RESULTS_PENDING : (t.winner ? ', winner ' + t.winner : ''))).join('\n');
 }
 
@@ -157,7 +157,7 @@ export async function zuluSystemPrompt(lang: 'en' | 'ne'): Promise<string> {
   if (list.length) {
     scheduleContext += '\nLive and upcoming tournaments, soonest first (live data, use it to answer schedule/prize/entry/mode/seats/format questions exactly — do not contradict it; mode= is the truth about solo/duo/squad):\n' +
       list.slice(0, 8).map((t) =>
-        `- ${t.name || 'Tournament'}: status=${t.status}, date=${t.date || 'TBA'}, time=${t.time || 'TBA'}, prize=${t.prize || '—'}${split(t)}, entry=${t.entry || 'Free'}, mode=${modeTxt(t)}, format=${t.format || 'BR'}${maps(t) ? ', maps=' + maps(t) : ''}${t.stage ? ', stage=' + t.stage : ''}, ${seats(t)}` +
+        `- ${t.name || 'Tournament'}: status=${t.status}, date=${t.date || 'TBA'}, time=${t.time || 'TBA'}, prize=${t.prize || '—'}${split(t)}${t.auto && t.prize_max ? ` right now (DAILY EVENT: the prize is 95% of the points squads paid, grows with each paid squad, up to Rs ${t.prize_max} when full; under 7 squads two hours before the start it moves to the next day and squads keep their slot)` : ''}, entry=${t.entry || 'Free'}, mode=${modeTxt(t)}, format=${t.format || 'BR'}${maps(t) ? ', maps=' + maps(t) : ''}${t.stage ? ', stage=' + t.stage : ''}, ${seats(t)}` +
         (t.playing != null && t.confirmed ? `, ${t.playing} of them confirmed playing` : '') +
         (t.host ? `, hosted by @${t.host} (a partner host, not JD: that host runs it and pays its prize, JD doesn't)` : '') +
         (t.room_sent_at ? `, room details SENT ${ago(t.room_sent_at)} (players find them in Alerts and on their ticket; never repeat or guess a code)` : '') +

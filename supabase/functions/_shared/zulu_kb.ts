@@ -238,8 +238,8 @@ const K: KBEntry[] = [
     en: 'Tap "Forgot PIN?" on the PIN screen and verify with your account\'s Google sign-in or a Gmail link, then set a new PIN. Withdrawals pause for 24h after a reset. 5 wrong tries lock it for 30 minutes.',
     ne: 'PIN screen ma "Forgot PIN?" thichera account ko Google wa Gmail link le verify gara, naya PIN rakha. Reset pachi 24h withdraw band huncha. 5 choti galat = 30 min lock.' },
   { id: 'refundrules', q: 'refund|refund kaile|refund kasari|refund milcha|withdraw from event|event chhodne|leave event|unregister|cancel my entry|entry firta|paisa firta',
-    en: 'Leaving an event 24h+ before the start = full entry back; in the last 24 hours = 10% back; nothing once the room details are out. Cancelled events and removed squads get their entry back automatically. Refunds are points in your JD wallet.',
-    ne: 'Start bhanda 24h agadi chhode pura entry firta; antim 24h ma 10% matra; room details aaye pachi kei pani hudaina. Cancel bhayeko event ra hatayeko team ko entry aafai firta. Refund JD wallet ma points ma aaucha.' },
+    en: 'Daily events (20 and 50 points): full entry back until 2 hours before the start. Other events: leaving 24h+ before the start = full entry back; in the last 24 hours = 10% back; nothing once the room details are out. Cancelled events and removed squads get their entry back automatically. Refunds are points in your JD wallet.',
+    ne: 'Daily event (20 ra 50 points): start bhanda 2 ghanta agadi samma pura firta. Aru event: start bhanda 24h agadi chhode pura entry firta; antim 24h ma 10% matra; room details aaye pachi kei pani hudaina. Cancel bhayeko event ra hatayeko team ko entry aafai firta. Refund JD wallet ma points ma aaucha.' },
   { id: 'tenpercent', q: 'withdraw garda 1 point|withdraw garako 1 point|15 point withdraw|leave garda 1 point|1 point matra|1point matra|10%|10 percent|kina 1 point|thorai matra aayo|full refund aayena|15 points firta|hamro 15 points|refund kam aayo|last moment withdraw',
     en: 'Withdrawing in the last 24 hours before the start returns only 10% of the entry (e.g. 15 → 1). Leaving 24h or more before gives the full entry back. If the event was then cancelled, a JD team member will check it.',
     ne: 'Start bhanda antim 24h ma withdraw garda entry ko 10% matra aaucha (15 bata 1). 24h agadi chhode pura firta. Pachhi event cancel bhayeko bhaye JD team le check garcha.', flag: true },
@@ -381,8 +381,8 @@ const K: KBEntry[] = [
     en: 'Yes, the JD eSewa QR is in the owner\'s name, Prabin Ayer. Only pay the QR shown on Wallet > Load. /wallet/#load',
     ne: 'Ho, JD ko eSewa QR owner Prabin Ayer ko name ma cha. Wallet > Load ma dekhaeko QR ma matra pay gara. /wallet/#load' },
   { id: 'fewteams', q: 'room full navaye|room full na vayeni|kam team aaye|5 team matra|team kam bhaye|team jati vayeni|prize change huncha|not enough teams|kina cancel bhayo',
-    en: 'The posted prize doesn\'t shrink if fewer squads join. If too few squads come the event can be cancelled, and every entry goes back to the wallet automatically.',
-    ne: 'Kam team aaye pani lekheko prize ghatdaina. Dherai kam team aaye event cancel huna sakcha, ani sabai ko entry aafai wallet ma pharkancha.' },
+    en: 'In the daily events the prize is 95% of the points squads paid, so it grows with every paid squad up to the maximum on the card. If fewer than 7 squads are in two hours before the start, the event moves to the next day: you keep your slot, or withdraw up to 2 hours before the start and get all your points back. Other events keep their posted prize.',
+    ne: 'Daily event ma prize bhaneko squad le tireko points ko 95% ho, tyesaile paid squad badhda prize pani badhcha (card ma lekheko maximum samma). Start bhanda 2 ghanta agadi 7 squad pugena bhane event bholi sarcha: slot timrai huncha, ya start bhanda 2 ghanta agadi samma withdraw gare sabai points firta. Aru event ko lekheko prize ghatdaina.' },
 ];
 
 // ── matching ──
