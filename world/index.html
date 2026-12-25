@@ -428,9 +428,9 @@ body.chat-page{background:radial-gradient(120% 60% at 50% -10%,rgba(255,200,61,.
     var ms = Date.parse(t.start) - Date.now(), left;
     if (ms <= 0) left = 'LIVE now';
     else { var h = Math.floor(ms / 3600000), dd = Math.floor(h / 24); left = dd >= 1 ? 'in ' + dd + 'd ' + (h % 24) + 'h' : h >= 1 ? 'in ' + h + 'h ' + Math.floor(ms % 3600000 / 60000) + 'm' : 'in ' + Math.max(1, Math.round(ms / 60000)) + ' min'; }
-    var prize = String(t.prize || '').trim(), entry = String(t.entry || 'Free').trim();
+    var prize = t.auto && +t.prize_max ? 'Up to Rs ' + t.prize_max : t.prize ? 'Rs ' + String(t.prize).trim() : '', entry = String(t.entry || 'Free').trim();
     el.innerHTML = '<span class="ic" aria-hidden="true">🏆</span><span class="tx"><b>' + esc(t.name) + '</b>' + esc([t.date, t.time].filter(Boolean).join(' · ')) +
-      ' · <em>' + esc(left) + '</em>' + (prize ? ' · Prize Rs ' + esc(prize) : '') + ' · Entry ' + esc(entry) + '</span><span class="go2">Join</span>';
+      ' · <em>' + esc(left) + '</em>' + (prize ? ' · Prize ' + esc(prize) : '') + ' · Entry ' + esc(entry) + '</span><span class="go2">Join</span>';
     el.hidden = false;
   }
   setInterval(drawNext, 30000);

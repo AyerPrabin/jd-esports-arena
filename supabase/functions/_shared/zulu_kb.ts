@@ -381,8 +381,8 @@ const K: KBEntry[] = [
     en: 'Yes, the JD eSewa QR is in the owner\'s name, Prabin Ayer. Only pay the QR shown on Wallet > Load. /wallet/#load',
     ne: 'Ho, JD ko eSewa QR owner Prabin Ayer ko name ma cha. Wallet > Load ma dekhaeko QR ma matra pay gara. /wallet/#load' },
   { id: 'fewteams', q: 'room full navaye|room full na vayeni|kam team aaye|5 team matra|team kam bhaye|team jati vayeni|prize change huncha|not enough teams|kina cancel bhayo',
-    en: 'In the daily events the prize is 95% of the points squads paid, so it grows with every paid squad up to the maximum on the card. If fewer than 7 squads are in two hours before the start, the event moves to the next day: you keep your slot, or withdraw up to 2 hours before the start and get all your points back. Other events keep their posted prize.',
-    ne: 'Daily event ma prize bhaneko squad le tireko points ko 95% ho, tyesaile paid squad badhda prize pani badhcha (card ma lekheko maximum samma). Start bhanda 2 ghanta agadi 7 squad pugena bhane event bholi sarcha: slot timrai huncha, ya start bhanda 2 ghanta agadi samma withdraw gare sabai points firta. Aru event ko lekheko prize ghatdaina.' },
+    en: 'In the daily events the prize is 95% of the points squads paid, so it grows with every paid squad up to the maximum on the card. If fewer than 7 squads are in two hours before the start, its squads are joined into the next day\'s event for free (unless a JD admin decides to play it anyway). If that one is full or you are already in it, your entry comes back. You can also withdraw up to 2 hours before the start and get all your points back. Other events keep their posted prize.',
+    ne: 'Daily event ma prize bhaneko squad le tireko points ko 95% ho, tyesaile paid squad badhda prize pani badhcha (card ma lekheko maximum samma). Start bhanda 2 ghanta agadi 7 squad pugena bhane timro squad bholi ko event ma free ma jodincha (JD admin le khelaune nirnaya gare bahek). Tyo full bhaye ya timi pahile nai tyaha bhaye entry firta. Start bhanda 2 ghanta agadi samma withdraw gare sabai points firta. Aru event ko lekheko prize ghatdaina.' },
 ];
 
 // ── matching ──

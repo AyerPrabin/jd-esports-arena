@@ -17,6 +17,7 @@ function linkFor(n: any): { url: string; tag: string; category?: string } {
   // a new video: /watch/ hands over to TikTok
   if (typeof n.link === 'string' && /^\/watch\/(\?v=\d{6,25})?$/.test(n.link)) return { url: SITE + n.link, tag: 'jd-video', category: 'videos' };
   // staff alerts open the tool that handles them, before any word in them can match a player route
+  if (/Mod panel → Daily/.test(t)) return { url: `${SITE}/mod/#daily`, tag: 'jd-mod-daily' };
   if (/Mod panel (→|>) Promo/.test(t)) return { url: `${SITE}/mod/#promo`, tag: 'jd-mod-promo' };
   if (/New withdrawal request|Payment screenshot to check|Admin → (Points|Wallet)/.test(t)) return { url: `${SITE}/admin/#wallets`, tag: 'jd-admin-wallet' };
   if (/squad chat|friend request|now your friend/i.test(t)) return { url: `${SITE}/chat/`, tag: 'jd-chat', category: 'friends' };

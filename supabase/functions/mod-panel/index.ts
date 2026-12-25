@@ -23,7 +23,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI } from '../_shared/ai.ts';
 import { drawEvent, modeOf, nextStage, ROOM, unfinishedBefore } from '../_shared/stages.ts';
-import { isAdmin as adminOk } from '../_shared/admin.ts';
+import { adminEmails, isAdmin as adminOk } from '../_shared/admin.ts';
+import { choiceKey, DECIDE_MS, MIN_TEAMS, PLAY_MIN } from '../_shared/auto_events.ts';
 
 // only the owner may notify every player on JD Arena
 const OWNER_EMAIL = (Deno.env.get('ADMIN_EMAIL') || 'ayerprabin95@gmail.com').toLowerCase();
@@ -234,6 +235,30 @@ Deno.serve(async (req: Request) => {
   if (action === 'my_earnings') {
     const { data, error } = await admin.rpc('commission_report', { p_email: email });
     return error ? fail(error.message, 500) : json({ pct, agreed_at: agreedAt, rows: data });
+  }
+  // daily events short of squads: an admin says play or move, events-auto acts on it two hours before the start (event_choices.sql)
+  if (action === 'day_list' || action === 'day_choose') {
+    if (!adminEmails().includes(email)) return fail('Only a JD admin can decide this.', 403);
+    const { data: sc, error: e1 } = await admin.from('site_content').select('content').eq('key', 'tournaments').maybeSingle();
+    if (e1) return fail(e1.message, 500);
+    const live = ((sc?.content as any)?.tournaments || []).filter((t: any) => t.auto && String(t.status || 'upcoming').toLowerCase() === 'upcoming' && Date.parse(t.start) > Date.now() && Date.parse(t.start) < Date.now() + 40 * 3600e3);
+    if (action === 'day_choose') {
+      const t = live.find((x: any) => x.name === p.event && x.start === p.start);
+      if (!t || t.go || Date.now() >= Date.parse(t.start) - DECIDE_MS) return fail('Too late: this event is already decided. Refresh to see it.', 409);
+      if (!['play', 'move'].includes(p.choice)) return fail('Choose play or move.');
+      const { error } = await admin.from('event_choices').upsert({ event: t.name, start: t.start, choice: p.choice, by: email, at: new Date().toISOString() });
+      if (error) return fail(error.message, 500);
+      await admin.from('mod_actions').insert({ mod_email: email, action: 'day_choose', detail: `${t.name} · ${t.date}: ${p.choice}` });
+      return json({ ok: true });
+    }
+    const names = live.map((t: any) => t.name);
+    const [rg, ch] = await Promise.all([
+      admin.from('registrations').select('tournament_slug').in('tournament_slug', names).in('status', ['confirmed', 'approved']),
+      admin.from('event_choices').select('event, start, choice').in('event', names)]);
+    if (rg.error || ch.error) return fail((rg.error || ch.error)!.message, 500);
+    const said = new Map((ch.data || []).map((c: any) => [`${c.event}|${Date.parse(c.start)}`, c.choice]));
+    return json({ min: MIN_TEAMS, play_min: PLAY_MIN, events: live.map((t: any) => ({ name: t.name, start: t.start, date: t.date, time: t.time, entry: t.entry, prize: t.prize, go: !!t.go,
+      squads: (rg.data || []).filter((r: any) => r.tournament_slug === t.name).length, choice: said.get(choiceKey(t)) || null, decide_at: Date.parse(t.start) - DECIDE_MS })) });
   }
   if (isHost && action.startsWith('chat_')) return fail('The JD Esports chat is for the JD team only. Use Message on a squad to send them a notification.', 403);
 

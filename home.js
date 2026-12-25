@@ -645,7 +645,8 @@ function fmtPrize(p){const v=String(p==null?'':p).trim();if(!v)return '—';retu
 /* daily events (events-auto): the prize grows with every paid squad, prize_max is a full room */
 function prizeGrows(t){return !!(t&&t.auto&&+t.prize_max&&!t.winner&&(t.status||'upcoming')==='upcoming'&&Date.now()<Date.parse(t.start));}
 function prizeShown(t){return prizeGrows(t)?(lang==='ne'?'Rs '+t.prize_max+' सम्म':'Up to Rs '+t.prize_max):fmtPrize(t.prize);}
-function prizeNow(t){return lang==='ne'?`अहिले Rs ${+t.prize||0}, हरेक squad सँगै बढ्छ`:`Rs ${+t.prize||0} now, grows with every squad`;}
+// the current amount shows only from a third of the maximum: a small number puts players off (owner, 25 Dec 2026)
+function prizeNow(t){const n=+t.prize||0,big=n*3>=+t.prize_max;return lang==='ne'?(big?`अहिले Rs ${n}, `:'')+'हरेक squad सँगै बढ्छ':big?`Rs ${n} now, grows with every squad`:'Grows with every squad';}
 function effectiveStatus(t){
   const s=(t.status||'upcoming').toLowerCase();
   // a declared winner means the event is over — the card flips to the champion even if
@@ -2982,6 +2983,7 @@ function copyOne(btn,val){
 function notifKind(n){
   const t=(n.title||'')+' '+(n.body||'');
   if(/^\/watch\/(\?v=\d{6,25})?$/.test(n.link||''))return {k:'other',ic:'🎬',go:n.link,lbl:'Watch on TikTok'};
+  if(/Mod panel → Daily/.test(t))return {k:'tour',ic:'❓',go:'/mod/#daily',lbl:'Choose what to do'};
   if(/squad chat|friend request|now your friend/i.test(t))return {k:'social',ic:/squad chat/i.test(t)?'👥':'🤝',go:'chat',lbl:'Open Messages'};
   if(/challenge/i.test(t))return {k:'challenge',ic:'⚔️',go:'/challenges/',lbl:'Open challenges'};
   if(/wallet|points added|withdraw/i.test(t))return {k:'wallet',ic:'🪙',go:'/wallet/',lbl:'Open wallet'};

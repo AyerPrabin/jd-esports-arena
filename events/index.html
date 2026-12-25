@@ -403,7 +403,7 @@ function evStatus(t){const s=status(t);if(s==='upcoming'){const m=startMs(t);if(
 const isPaid=t=>{const e=String(t.entry||'').trim().toLowerCase();return !!e&&e!=='free';};
 /* daily events (events-auto): the prize grows with every paid squad, prize_max is a full room */
 const grows=t=>!!(t.auto&&+t.prize_max&&!t.winner&&(t.status||'upcoming')==='upcoming'&&Date.now()<Date.parse(t.start));
-const upTo=t=>TXT.ne?`Rs ${t.prize_max} सम्म`:`Up to Rs ${t.prize_max}`,growNote=t=>TXT.ne?`अहिले Rs ${+t.prize||0}, हरेक squad सँगै बढ्छ`:`Rs ${+t.prize||0} now, grows with every squad`;
+const upTo=t=>TXT.ne?`Rs ${t.prize_max} सम्म`:`Up to Rs ${t.prize_max}`,growNote=t=>{const n=+t.prize||0,big=n*3>=+t.prize_max;return TXT.ne?(big?`अहिले Rs ${n}, `:'')+'हरेक squad सँगै बढ्छ':big?`Rs ${n} now, grows with every squad`:'Grows with every squad';};
 const prizeNum=t=>{const m=String(t.prize||'').replace(/,/g,'').match(/\d+/);return m?+m[0]:0;};
 const dayKey=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:NPT});
 function dayTitle(t){
@@ -518,7 +518,7 @@ function renderEvents(){
     const keys=[...new Set(L.map(t=>startMs(t)==null?'':dayKey(startMs(t))))];
     html+=keys.map(k=>{const it=L.filter(t=>(startMs(t)==null?'':dayKey(startMs(t)))===k),[a,b]=dayTitle(it[0]);return group(a,b,it,'day',a===TXT.tonight);}).join('');
   }else if(evSort==='prize'){
-    html=group(TXT.biggest,'',L.slice().sort((a,b)=>prizeNum(b)-prizeNum(a)||byTime(a,b)),'prize');
+    html=group(TXT.biggest,'',L.slice().sort((a,b)=>(grows(b)?+b.prize_max:prizeNum(b))-(grows(a)?+a.prize_max:prizeNum(a))||byTime(a,b)),'prize');
   }else{
     const hosts=[...new Set(L.map(hostOf))].sort((a,b)=>a.localeCompare(b));   // '' (JD) sorts first
     html=hosts.map(h=>{const it=L.filter(t=>hostOf(t)===h);return group(h?'@'+h:'JD Esports',TXT.events(it.length),it,'host');}).join('');
@@ -561,6 +561,6 @@ refreshEvents();
 setInterval(()=>{if(!document.hidden)refreshEvents();},30000);
 </script>
 <script src="/ui.js?v=36" defer></script>
-<script src="/chat.js?v=52" defer></script>
+<script src="/chat.js?v=53" defer></script>
 </body>
 </html>

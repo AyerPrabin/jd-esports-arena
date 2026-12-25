@@ -264,7 +264,7 @@ fetch('/tournaments.json',{cache:'no-cache'}).then(function(r){return r.json();}
   set('nx-when',dd+', '+tm+' Nepal time');
   set('nx-mode',{solo:'Solo',duo:'Duo',squad:'Squad'}[t.mode]||'Squad');
   set('nx-entry',/free/i.test(t.entry||'')?'Free card or 15 points':String(t.entry));
-  set('nx-prize',t.prize?'Rs '+Number(String(t.prize).replace(/[^\d]/g,'')).toLocaleString('en-IN'):'');
+  set('nx-prize',t.auto&&+t.prize_max?'Up to Rs '+t.prize_max:t.prize?'Rs '+Number(String(t.prize).replace(/[^\d]/g,'')).toLocaleString('en-IN'):'');
 }).catch(function(){});
 </script>
 <script src="/ui.js?v=36" defer></script>

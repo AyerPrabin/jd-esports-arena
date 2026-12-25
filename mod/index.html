@@ -486,6 +486,7 @@ textarea{min-height:96px;resize:vertical}
   <button type="button" class="in-more" role="tab" aria-selected="false" data-tab="promo" hidden><span class="tb"><svg aria-hidden="true"><use href="#i-ticket"/></svg><span class="badge" id="badge-promo" hidden></span>Promo</span></button>
   <button type="button" class="in-more" role="tab" aria-selected="false" data-tab="loads" hidden><span class="tb"><svg aria-hidden="true"><use href="#i-coin"/></svg><span class="badge" id="badge-loads" hidden></span>Loads</span></button>
   <button type="button" class="in-more" role="tab" aria-selected="false" data-tab="challenges" hidden><span class="tb"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span class="badge" id="badge-cq" hidden></span>Challenges</span></button>
+  <button type="button" class="in-more" role="tab" aria-selected="false" data-tab="daily" hidden><span class="tb"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span class="badge" id="badge-daily" hidden></span>Daily events</span></button>
   <button type="button" class="in-more" role="tab" aria-selected="false" data-tab="help"><span class="tb"><svg aria-hidden="true"><use href="#i-help"/></svg>Help</span></button>
   <button type="button" class="in-more" role="tab" aria-selected="false" data-tab="earnings" hidden><span class="tb"><svg aria-hidden="true"><use href="#i-coin"/></svg>Earnings</span></button>
   <button type="button" class="more-btn" id="more-btn" aria-haspopup="dialog" aria-expanded="false"><span class="tb"><svg aria-hidden="true"><use href="#i-menu"/></svg><span class="badge" id="badge-more" hidden></span>Menu</span></button>
@@ -599,6 +600,15 @@ textarea{min-height:96px;resize:vertical}
       <div class="sec-h"><h2 id="h-promo">Promo posts</h2><button type="button" class="btn alt" id="pr-reload" style="font-size:.9rem;padding:6px 12px">Refresh</button></div>
       <details class="howto"><summary>What to check before approving</summary><p>Open each link. Approve only if the post is about JD Arena, tags @jdesportsarena and has both #JDEsportsArena and #JDEsports in the caption and shows 1,000+ views now. Each player can have up to 3 approved videos. Approving gives the player 1 free-entry card (30 days): Bronze Rs 5, or a lucky draw for Silver Rs 50 / Gold Rs 100 at 10,000+ views. Reject fake or bought views, reposts and someone else's video.</p></details>
       <div id="pr-q"></div>
+    </div>
+  </section>
+
+  <!-- daily events short of squads: play or move (admins only, event_choices.sql) -->
+  <section class="tab" id="tab-daily" aria-labelledby="h-daily">
+    <div class="panel">
+      <div class="sec-h"><h2 id="h-daily">Daily events</h2><button type="button" class="btn alt" id="dy-reload" style="font-size:.9rem;padding:6px 12px">Refresh</button></div>
+      <p class="note">ZULU decides two hours before the start: 7 squads or more plays, fewer are joined into the next day's event. You can choose for it here.</p>
+      <div id="dy-list" aria-live="polite"></div>
     </div>
   </section>
 
@@ -1482,7 +1492,7 @@ function showTab(name){
   if(name==='chats'&&matchMedia('(min-width:1080px)').matches) name='squads';   // chats is always open beside the tool on desktop
   document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name?'true':'false'));
   centerTab();
-  ['squads','results','chats','room','notify','promo','loads','challenges','earnings','help'].forEach(n=>$('tab-'+n).classList.toggle('on',n===name));
+  ['squads','results','chats','room','notify','promo','loads','challenges','earnings','daily','help'].forEach(n=>$('tab-'+n).classList.toggle('on',n===name));
   try{history.replaceState(null,'','#'+name);}catch(e){}
   window.scrollTo({top:0});
   if(name==='results') rsAutoReload();
@@ -1490,7 +1500,33 @@ function showTab(name){
   if(name==='loads') ldLoad();
   if(name==='challenges') cqLoad();
   if(name==='earnings') earnLoad();
+  if(name==='daily') dyLoad();
 }
+/* ── daily events: an admin's play/move choice; events-auto acts on it ── */
+let dyData=null;
+async function dyLoad(){
+  const el=$('dy-list');
+  try{ dyData=await call({action:'day_list'}); }catch(e){ el.innerHTML='<p class="msg err">'+esc(e.message)+'</p>'; return; }
+  const ask=e=>!e.go&&!e.choice&&e.squads>=dyData.play_min&&e.squads<dyData.min&&Date.now()>e.decide_at-2*3600e3&&Date.now()<e.decide_at;
+  const n=dyData.events.filter(ask).length,bd=$('badge-daily'); bd.hidden=!n; bd.textContent=n;
+  el.innerHTML=dyData.events.map((e,i)=>{
+    const by=new Date(e.decide_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kathmandu'}),open=!e.go&&Date.now()<e.decide_at;
+    const st=e.go?'This event is on. Make the room and send the code before the start.':!open?'ZULU is deciding now. Refresh in a few minutes.'
+      :e.choice==='play'?`You chose: play anyway. It needs at least ${dyData.play_min} squads at ${by}.`:e.choice==='move'?`You chose: join tomorrow. ZULU does it at ${by}.`
+      :e.squads>=dyData.min?`Enough squads. It plays unless squads leave before ${by}.`:`No answer by ${by} = ZULU joins these squads into the next day's event.`;
+    return `<div class="cq-side" style="margin-top:12px;padding:14px"><b style="font-size:1.05rem">${esc(e.name)}</b><br><span class="note" style="margin:0">${esc(e.date)}, ${esc(e.time)}. Entry ${esc(e.entry)}</span>`+
+      `<p style="margin:8px 0"><b>${e.squads} of ${dyData.min} squads</b>, prize Rs ${esc(e.prize)}</p><p style="margin:0 0 4px">${esc(st)}</p>`+
+      (open?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" class="btn sm${e.choice==='play'?'':' alt'}" data-dy="${i}" data-c="play" aria-pressed="${e.choice==='play'}"${e.squads<dyData.play_min?' disabled style="cursor:default"':''}>Play anyway</button><button type="button" class="btn sm${e.choice==='move'?'':' alt'}" data-dy="${i}" data-c="move" aria-pressed="${e.choice==='move'}">Join tomorrow</button></div>`+
+        (e.squads<dyData.play_min?`<p class="note" style="margin:8px 0 0">Playing needs at least ${dyData.play_min} squads, because there are three prizes.</p>`:''):'')+'</div>';
+  }).join('')||'<p class="note">No daily event is open right now. ZULU makes the next ones by itself.</p>';
+}
+$('dy-reload').onclick=dyLoad;
+$('dy-list').onclick=async ev=>{
+  const b=ev.target.closest('[data-dy]'); if(!b||!dyData) return; const e=dyData.events[+b.dataset.dy];
+  document.querySelectorAll('#dy-list button').forEach(x=>x.disabled=true);
+  try{ await call({action:'day_choose',event:e.name,start:e.start,choice:b.dataset.c}); toast(b.dataset.c==='play'?'Saved: play anyway':'Saved: join tomorrow'); }catch(err){ toast(err.message,null,true); }
+  dyLoad();
+};
 /* ── commission: terms once, then what each event earned ── */
 const AGREE_TEXT=p=>`No salary. You earn per event only: ${p}% of the entry points squads actually paid, for each JD event you run (the first mod to send its room code runs it). Paid after the event finishes and the owner checks it. Nothing is owed for cancelled or unfinished events, or free-card entries. You must not pay yourself, your squad or your friends, share room codes early, or take money from players. Breaking this ends the agreement and any unpaid commission for those events. Either side can end it at any time.`;
 async function agreeAsk(){
@@ -1614,8 +1650,9 @@ async function busyLoad(){
     $('main').hidden=false; $('tabs').hidden=false;
     busyLoad().catch(()=>{}); setInterval(()=>{ if(!document.hidden) busyLoad().catch(()=>{}); },300000);
     const h=(location.hash||'').slice(1); if(['results','room','notify','help','loads','challenges','promo','earnings'].concat(isHostMod()?[]:['chats']).includes(h)) showTab(h);
+    if(me.owner){ document.querySelector('#tabs [data-tab=daily]').hidden=false; if(h==='daily') showTab('daily'); else dyLoad(); }
     setTopH();
-    loadTournaments(); modTourFirst();
+    loadTournaments(); if(h!=='daily') modTourFirst();
     loadInbox(); if(!isHostMod()) startLive();
     if(!isHostMod()){ document.querySelector('#tabs [data-tab=loads]').hidden=false; ldLoad(); setInterval(()=>{ if(!document.hidden) ldLoad(); },60000);
       document.querySelector('#tabs [data-tab=challenges]').hidden=false; centerTab(); cqLoad(); setInterval(()=>{ if(!document.hidden) cqLoad(); },120000); }

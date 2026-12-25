@@ -658,7 +658,7 @@
         var st = String(t.status || 'upcoming').toLowerCase(), ms = Date.parse(t.start);
         return (st === 'upcoming' || st === 'live') && !String(t.winner || '').trim() && (!isFinite(ms) || ms > Date.now() - 3 * 3600e3);
       }).sort(function (a, b) { return (Date.parse(a.start) || 9e15) - (Date.parse(b.start) || 9e15); })[0];
-      if (next) out.push({ ic: '🏆', t: next.name, s: [next.date, next.time, next.prize ? 'Prize ' + next.prize : '', next.entry].filter(Boolean).join(' · '), href: '/events/' });
+      if (next) out.push({ ic: '🏆', t: next.name, s: [next.date, next.time, next.auto && +next.prize_max ? 'Prize up to Rs ' + next.prize_max : next.prize ? 'Prize ' + next.prize : '', next.entry].filter(Boolean).join(' · '), href: '/events/' });
     } catch (e) {}
     try {
       var oc = await SB.rpc('get_open_challenges');
