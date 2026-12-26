@@ -1578,9 +1578,9 @@
       "platform": "Mobile only",
       "prize_max": "228",
       "registered": 0,
-      "platform_mode": "mobile",
       "merged_into": "JD Free Fire Open #73",
-      "cancel_reason": "Joined with Open #73 on Sun, Dec 27"
+      "cancel_reason": "Joined with Open #73 on Sun, Dec 27",
+      "platform_mode": "mobile"
     },
     {
       "map": "kalahari",
@@ -1613,7 +1613,7 @@
       "name": "JD Free Fire Open #73",
       "time": "9:00 PM NPT",
       "entry": "20 points",
-      "prize": "0",
+      "prize": "19",
       "slots": 12,
       "start": "2026-12-27T21:00:00+05:45",
       "teams": [],
@@ -1707,7 +1707,49 @@
       "prize_max": "228",
       "registered": 0,
       "platform_mode": "mobile"
+    },
+    {
+      "map": "nexterra",
+      "map2": "bermuda",
+      "map3": "kalahari",
+      "date": "Wed, Dec 30",
+      "game": "Free Fire BR · Squad",
+      "name": "JD Free Fire Open #78",
+      "time": "7:30 PM NPT",
+      "entry": "50 points",
+      "prize": "0",
+      "prize_max": "570",
+      "auto": "d50",
+      "slots": 12,
+      "start": "2026-12-30T19:30:00+05:45",
+      "format": "BR · Best of 3",
+      "status": "upcoming",
+      "platform": "Mobile only",
+      "platform_mode": "mobile",
+      "teams": [],
+      "registered": 0
+    },
+    {
+      "map": "solara",
+      "map2": "purgatory",
+      "map3": "nexterra",
+      "date": "Wed, Dec 30",
+      "game": "Free Fire BR · Squad",
+      "name": "JD Free Fire Open #79",
+      "time": "9:00 PM NPT",
+      "entry": "20 points",
+      "prize": "0",
+      "prize_max": "228",
+      "auto": "d20",
+      "slots": 12,
+      "start": "2026-12-30T21:00:00+05:45",
+      "format": "BR · Best of 3",
+      "status": "upcoming",
+      "platform": "Mobile only",
+      "platform_mode": "mobile",
+      "teams": [],
+      "registered": 0
     }
   ],
-  "_published_at": "2026-12-26T13:15:05.524Z"
+  "_published_at": "2026-12-26T18:15:04.962Z"
 }
