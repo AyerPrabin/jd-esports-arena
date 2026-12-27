@@ -109,7 +109,7 @@ Deno.serve(async (req: Request) => {
   // fee?" make sense. Capped hard: 8 turns x 500 chars. Player-typed text, so it only ever
   // goes in as conversation turns, never into the system prompt.
   const history: AIMessage[] = (Array.isArray(payload.history) ? payload.history : [])
-    .slice(-8)
+    .slice(-12)
     .filter((h: any) => h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string' && h.content.trim())
     .map((h: any) => ({ role: h.role, content: String(h.content).slice(0, 500) }));
   if (!message) return new Response('message is required', { status: 400, headers: CORS_HEADERS });
@@ -184,7 +184,9 @@ Deno.serve(async (req: Request) => {
   const systemPrompt = (await promptP) + (await focusP) + learned + kbPrompt(message) + (role ? ROLE_GUIDE[role] : '') + kbReplyLang(mine, lang);
 
   const messages: AIMessage[] = [
-    { role: 'system', content: systemPrompt + (account ? `
+    { role: 'system', content: systemPrompt + `
+Answer each part of a multi-part request. Use the player’s language, including Roman Nepali. Resolve follow-ups from history. Give exact dates and Nepal time when known. Ask one focused question if the event is ambiguous. Never infer a booking, room release or payout from chat. For JD Solo BR 28 events only: solo, Rs 30 entry (30 points), Rs 28 per verified kill, at least 20 eligible players before room release. Separate gross reward from net after entry. Only quote scheduled matches from current data.
+` + (account ? `
 
 This player is signed in, and the conversation starts with a MY ACCOUNT note their own app sent. You may use it to answer questions about their own account (points, tickets, check-in, their challenges, and the notifications they were sent, e.g. warnings, removals, results) and to suggest a useful next step. It overrides the "no per-player data" rule for that player only. Never invent anything that isn't in it; if it doesn't say, tell them where to look.` : '') },
     ...(account ? [

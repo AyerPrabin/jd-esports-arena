@@ -1,3 +1,4 @@
+import { soloReady } from '../_shared/solo.ts';
 // Admin-only: releases a Room ID/password to a set of players — either the
 // list the admin explicitly picked/edited in jd-admin-970f8094.html's Room Codes panel
 // (payload.player_tags), or everyone self-registered for a tournament if no
@@ -62,6 +63,7 @@ Deno.serve(async (req: Request) => {
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
+  if (!(await soloReady(supabase, tournament_slug))) return new Response('Room locked. Verify at least 20 eligible players.', { status: 409, headers: CORS_HEADERS });
   // targets: [{ id, email, player_tag, username, discord_user_id }]
   let targets: any[] = [];
   let unresolved: string[] = [];
