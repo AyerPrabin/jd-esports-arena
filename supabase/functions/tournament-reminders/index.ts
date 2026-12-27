@@ -1,4 +1,4 @@
-import { soloReady } from '../_shared/solo.ts';
+import { releaseReady } from '../_shared/solo.ts';
 // Invoked every 5 minutes by a pg_cron job (see the migration that sets up
 // cron.schedule + net.http_post — 5 minutes, not 15, specifically so the
 // room-code release below can land close to its 5-minutes-before-start
@@ -271,7 +271,7 @@ Deno.serve(async (req: Request) => {
     if (isNaN(startMs)) continue;
     if (startMs - now > ROOM_CODE_RELEASE_MS) continue; // not due yet
 
-    if (!(await soloReady(supabase, t.name))) continue;
+    if (!(await releaseReady(supabase, t.name).catch(()=>false))) continue;
   // Claims the release for this tournament: only the tick whose update actually
     // flips a row from sent_at IS NULL proceeds past this point.
     const { data: staged, error: stageErr } = await supabase

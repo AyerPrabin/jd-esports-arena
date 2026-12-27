@@ -1,7 +1,8 @@
 // Runs every 5 minutes (events_auto.sql). Creates, grows, joins and locks the daily events: rules in _shared/auto_events.ts.
 // Guarded by CRON_SECRET. {"dry":true} only returns what it would do.
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { type Choices, dayNotice, ownerNotes, plan, type Regs } from '../_shared/auto_events.ts';
+import { type Choices, dayNotice, ownerNotes, plan, postponeSolo, type Regs } from '../_shared/auto_events.ts';
+import { soloReady } from '../_shared/solo.ts';
 import { sendPush } from '../_shared/push.ts';
 import { adminEmails } from '../_shared/admin.ts';
 
@@ -35,6 +36,15 @@ Deno.serve(async (req: Request) => {
     const choices: Choices = new Map((must(await db.from('event_choices').select('event, start, choice').gt('start', new Date(Date.now() - 864e5).toISOString())) as any[])
       .map((x) => [`${x.event}|${Date.parse(x.start)}`, x.choice]));
     const p = plan(before, regs, Date.now(), choices);
+    for(const t of p.doc.tournaments){
+      if(!t.name.startsWith('JD Solo BR 28 · ') || t.status!=='upcoming'||t.winner||Date.parse(t.start)-Date.now()>900000) continue;
+      const room=must(await db.from('tournament_room_codes').select('sent_at').eq('tournament_slug',t.name).maybeSingle()) as any;
+      if(room?.sent_at || await soloReady(db,t.name)) continue;
+      if(postponeSolo(t,p.doc.tournaments,Date.now())){
+        p.publish=true;
+        p.log.push(t.name+' postponed to '+t.start);
+      }
+    }
     if (dry) return Response.json({ dry: true, admins: (await admins()).length, notes: ownerNotes(p.doc, regs, Date.now(), choices), notice: dayNotice(p.doc, Date.now()), log: p.log, created: p.doc.tournaments.filter((t: any) => p.created.includes(t.name)) });
     const stamp = before._published_at ?? null;
     if (p.publish) {

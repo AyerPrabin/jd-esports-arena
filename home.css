@@ -1485,3 +1485,16 @@ html[lang=en] #main-content .hero-inner h1 { font-size:clamp(3rem,6.7vw,7.6rem);
 .solo-progress{padding:9px 12px;border-radius:10px;font-size:.82rem;margin:8px 0}
 .fb-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .fb-in input{min-width:0;font-size:16px}
+
+.fb-panel.open{box-shadow:0 22px 70px #0007}
+.fb-head .z-star{display:inline-block;color:#7bf4d5;font-size:1.2em}
+.fb-panel .fb-msg.bot{border-left:3px solid #459988}
+.fb-chip.solo:hover{background:#205748;color:white}
+@media(prefers-reduced-motion:no-preference){
+ .fb-panel.open,.fb-msg{animation:zu-enter .2s ease-out both}
+ .fb-chip{transition:transform .16s,background .16s}
+ .fb-chip:hover{transform:translateY(-2px)}
+ .z-star{animation:zu-star 2s ease-in-out 2}
+ @keyframes zu-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ @keyframes zu-star{50%{transform:rotate(30deg) scale(1.15)}}
+}

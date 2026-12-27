@@ -1344,7 +1344,7 @@ async function loadResults(keepMsg){
 }
 function rsMeta(){
   const d=rs, done=(d.status||'').toLowerCase()==='completed'||!!d.winner;
-  $('rs-meta').innerHTML=`<span>${esc(d.event)}</span><span>Prize pool: ${d.pool?'Rs '+d.pool.toLocaleString('en-IN')+(isHostMod()?', you pay it':' = '+d.pool.toLocaleString('en-IN')+' points'):'not set'}</span>${selected?`<span>Entry fee: ${esc(entryTxt(selected))}</span>`:''}<span>${d.matches} match${d.matches>1?'es':''}</span>`+
+  $('rs-meta').innerHTML=`<span>${esc(d.event)}</span><span>${d.perKill?"Maximum at current roster":"Prize pool"}: ${d.pool?'Rs '+d.pool.toLocaleString('en-IN')+(isHostMod()?', you pay it':' = '+d.pool.toLocaleString('en-IN')+' points'):'not set'}</span>${selected?`<span>Entry fee: ${esc(entryTxt(selected))}</span>`:''}<span>${d.matches} match${d.matches>1?'es':''}</span>`+
     (done?`<span class="done">Finished · winner ${esc(d.winner||'')}</span>`:'<span>Not finished</span>')+(d.board&&d.board.published?'<span>Standings live</span>':'');
 }
 function renderResults(){
@@ -1366,6 +1366,7 @@ function renderResults(){
 }
 function renderPrizes(){
   const d=rs, rank=rsRanked(), box=$('rs-prz'); if(!d||!box) return;
+  if(d.perKill){box.textContent='Rs 28 per verified kill · '+rsPrizeRank().reduce((n,x)=>n+Number(x.r.kills?.[0]||0)*28,0)+' points total. Verify kills before finishing.';return;}
   const paid=new Map((d.paid||[]).map(p=>[p.squad.toLowerCase(),p.amount]));
   const top=rsPrizeRank().slice(0,3);
   const prz=top.map((x,k)=>{ const pd=paid.get(x.r.team.toLowerCase());
@@ -1405,7 +1406,9 @@ $('rs-body').addEventListener('click',async e=>{
   const rank=rsRanked(), msg=$('rs-msg');
   if(!rank.length){ msg.textContent='Add squads and points first.'; msg.className='msg err'; return; }
   const teams=rsRows.filter(r=>r.team.trim()).map(r=>({team:r.team.trim(),pts:r.pts,kills:r.kills||[]}));
-  const prizes={}; if(fin) rsPrizeRank().slice(0,3).forEach((x,k)=>{ if(+rsPrize[k]>0&&!(rs.paid||[]).some(p=>p.squad.toLowerCase()===x.r.team.toLowerCase())) prizes[x.r.team.trim()]=+rsPrize[k]; });
+  const prizes=Object.create(null);
+  if(fin&&rs.perKill){for(const x of rsPrizeRank())if(+x.r.kills?.[0])prizes[x.r.team.trim()]=28*Number(x.r.kills[0]);}
+  else if(fin) rsPrizeRank().slice(0,3).forEach((x,k)=>{ if(+rsPrize[k]>0&&!(rs.paid||[]).some(p=>p.squad.toLowerCase()===x.r.team.toLowerCase())) prizes[x.r.team.trim()]=+rsPrize[k]; });
   const sum=Object.values(prizes).reduce((a,b)=>a+b,0);
   const ok=await sheet(fin?{title:`Finish ${rs.event}?`,text:`Winner: ${rank[0].r.team} (${rank[0].t} points). `+(isHostMod()?(sum?`Tells ${Object.entries(prizes).map(([k,v])=>k+' Rs '+v).join(', ')} that you will pay them. `:'')+'Everyone in the event gets the result. You can\'t change it afterwards.':(sum?`Pays ${Object.entries(prizes).map(([k,v])=>k+' '+v).join(', ')} points into their wallets. `:'No prizes will be paid. ')+`The event is marked finished and the leaderboard is saved. Payments can't be undone here.`),ok:isHostMod()?'Finish event':'Finish & pay',danger:sum>0}
                           :{title:'Publish standings?',text:`#1 ${rank[0].r.team} (${rank[0].t}). The leaderboard on the site updates for everyone now.`,ok:'Publish'});

@@ -82,3 +82,16 @@ export function dayNotice(doc: any, now: number) {
   if (d.getUTCHours() < 10 || !ev.length) return null;
   return { key, body: ev.map((t: any) => `${t.time.replace(' NPT', '')}: ${t.entry}, prize up to Rs ${t.prize_max}`).join('. ') + '. The prize grows with every squad.' };
 }
+
+export function postponeSolo(t:any, list:any[], now:number) {
+  const old=Date.parse(t.start);
+  if(!t.name.startsWith('JD Solo BR 28 · ') || !open(t) || !Number.isFinite(old) || old-now>900000) return false;
+  let slot = old + DAY;
+  while(slot<=now+900000) slot+=DAY;
+  const day=when(slot).date;
+  // Keep each paid ticket on its original event. Avoid other start times.
+  while(list.some(x=>open(x)&&Math.abs(Date.parse(x.start)-slot)<1800000)) slot-=1800000;
+  if(slot<=now+900000 || when(slot).date!==day) return false;
+  Object.assign(t,when(slot),{postponed_from:t.start});
+  return true;
+}

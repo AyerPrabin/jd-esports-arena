@@ -19,3 +19,19 @@ const env={data:{tournaments:[]},renderAll(){},msg(){},Date:class extends Date{s
 vm.runInNewContext(admin.slice(admin.indexOf('function soloWeek'),admin.indexOf('function addT()'))+'soloWeek();soloWeek()',env);
 assert.equal(env.data.tournaments.length,7);
 console.log('checks passed')
+import {postponeSolo} from './supabase/functions/_shared/auto_events.ts';
+const first=structuredClone(week[0]),start=Date.parse(first.start);
+assert.equal(postponeSolo(first,week,start-900001),false);
+assert.equal(postponeSolo(first,week,start-900000),true);
+assert.equal(first.start,'2026-12-29T18:30:00+05:45');
+assert.equal(first.name,week[0].name);
+assert.equal(postponeSolo(first,week,start),false);
+assert.equal(postponeSolo(first,week,Date.parse(first.start)-60000),true);
+assert.equal(first.start,'2026-12-30T18:30:00+05:45');
+assert.equal(postponeSolo({...week[1],status:'cancelled'},week,start+86400000),false);
+for(const f of ['index.html','mod/index.html','admin/index.html']){
+ for(const m of fs.readFileSync(f,'utf8').matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)){
+  if(!/type=|src=/.test(m[1]))new vm.Script(m[2]);
+ }
+}
+console.log('Postponement and inline scripts checked');

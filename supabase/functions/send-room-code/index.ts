@@ -1,4 +1,4 @@
-import { soloReady } from '../_shared/solo.ts';
+import { releaseReady } from '../_shared/solo.ts';
 // Admin-only: releases a Room ID/password to a set of players — either the
 // list the admin explicitly picked/edited in jd-admin-970f8094.html's Room Codes panel
 // (payload.player_tags), or everyone self-registered for a tournament if no
@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-  if (!(await soloReady(supabase, tournament_slug))) return new Response('Room locked. Verify at least 20 eligible players.', { status: 409, headers: CORS_HEADERS });
+  if (!(await releaseReady(supabase, tournament_slug))) return new Response('Room locked. Verify at least 20 eligible players.', { status: 409, headers: CORS_HEADERS });
   // targets: [{ id, email, player_tag, username, discord_user_id }]
   let targets: any[] = [];
   let unresolved: string[] = [];
@@ -101,6 +101,12 @@ Deno.serve(async (req: Request) => {
       .map((r: any) => ({ id: r.player_id, email: r.players.email, player_tag: r.players.player_tag, username: r.players.username, discord_user_id: r.players.discord_user_id }));
   }
 
+  if(tournament_slug.startsWith('JD Solo BR 28 · ')){
+    const held=await supabase.from('tournament_code_withheld').select('player_id').eq('tournament_slug',tournament_slug);
+    if(held.error) return new Response('Cannot verify eligibility',{status:503,headers:CORS_HEADERS});
+    const excluded=new Set(held.data.map(x=>x.player_id));
+    targets=targets.filter(x=>!excluded.has(x.id));
+  }
   if (!targets.length) {
     return new Response(
       JSON.stringify({ sent: 0, emailed: 0, pushed: 0, unresolved, note: 'No matching players to notify.' }),

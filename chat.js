@@ -1758,7 +1758,7 @@
     else try {
       var account = await (acctPending || zuluAccount()), live = null;
       reply = await zuluFetch({ message: q, lang: NE ? 'ne' : 'en', account: account,
-        history: hist.slice(-9, -1).map(function (h) { return { role: h.role, content: h.content }; }) }, function (text) {
+        history: hist.slice(-13, -1).map(function (h) { return { role: h.role, content: h.content }; }) }, function (text) {
         if (!cur || cur.kind !== 'zulu') return;
         if (!live) {                                     // first words: swap the typing dots for the reply
           zuluBusy = false;

@@ -780,6 +780,7 @@ Deno.serve(async (req: Request) => {
     const doc: any = sc?.content;
     const t = doc?.tournaments?.find((x: any) => x.name === slug);
     if (!t) return fail('That event is not on the site.', 404);
+    const perKill = !isHost && slug.startsWith('JD Solo BR 28 · ') && t.mode==='solo' && t.per_kill===28 ? 28 : 0;
     const pool = Number(String(t.prize || '').replace(/,/g, '').match(/\d+/)?.[0] || 0);
     const matches = Math.min(6, Math.max(1, Number(String(t.format || '').match(/(\d+)\s*match/i)?.[1] || 3)));
     const { data: regs } = await admin.from('registrations').select('id, squad_name, status, created_at, player_id')
@@ -794,7 +795,7 @@ Deno.serve(async (req: Request) => {
     const board = doc?.bo3?.tournament === slug ? doc.bo3 : null;
     const { data: paid } = await admin.from('wallet_ledger').select('ref, delta').eq('reason', 'prize').like('ref', `prize:${slug}:%`);
     if (action === 'results_get') {
-      return json({ event: slug, pool, prize: t.prize || null, matches, winner: t.winner || null, status: t.status || 'upcoming',
+      return json({ event: slug, perKill, pool:perKill?Math.max(0,squads.length-1)*perKill:pool, prize: t.prize || null, matches, winner: t.winner || null, status: t.status || 'upcoming',
         squads, owner_squads: ownerSquads, board: board ? { published: !!board.published, teams: board.teams || [] } : null,
         paid: (paid || []).map((x: any) => ({ squad: String(x.ref).split(':').slice(2).join(':'), amount: x.delta })) });
     }
@@ -824,7 +825,7 @@ Deno.serve(async (req: Request) => {
     const lastPl = (x: any) => x.pts[x.pts.length - 1] || 0;
     const ranked = [...teams].sort((a, b) => total(b) - total(a) || plSum(b) - plSum(a) || boo(b) - boo(a) || killSum(b) - killSum(a) ||
       lastPl(b) - lastPl(a) || a.team.localeCompare(b.team));
-    const prizes: Record<string, number> = {};
+    const prizes: Record<string, number> = Object.create(null);
     const earlier = unfinishedBefore(doc, t);
     if (final && earlier.length) return fail(`Finish ${earlier[0].name} first: its top squads play in this stage.`, 409);
     if (final && !isOwner && (t.winner || String(t.status || '').toLowerCase() === 'completed'))
@@ -832,6 +833,14 @@ Deno.serve(async (req: Request) => {
     if (final) {
       const mine = isOwner ? null : await myPlayerId();
       const split = [pool - Math.floor(pool * .3) - Math.round(pool * .2), Math.floor(pool * .3), Math.round(pool * .2)];
+      if(perKill){
+        if(t.winner||t.status==='completed'||paid?.length) return fail('Already settled. Review the ledger before any correction.',409);
+        if(regSet.size<20||Date.now()<Date.parse(t.start)) return fail('Check start time and minimum roster.');
+        const kills=teams.reduce((n,x)=>n+killSum(x),0);
+        if(kills>=regSet.size || teams.some(x=>!regSet.has(norm(x.team)))) return fail('Check registered players and kill totals.');
+        p.prizes=Object.fromEntries(teams.filter(x=>!ownerSquads.includes(norm(x.team))).map(x=>[x.team,killSum(x)*perKill]));
+        if(!Object.values(p.prizes).some(Boolean)) return fail('Verify kills before paying. Zero-kill games require admin review.');
+      }
       for (const [k, v] of Object.entries(p.prizes || {})) {
         const amt = Math.round(Number(v) || 0);
         if (amt <= 0) continue;
@@ -844,7 +853,7 @@ Deno.serve(async (req: Request) => {
           const place = ranked.filter((x) => !ownerSquads.includes(norm(x.team))).indexOf(tm as any);   // rule 10: places move up past the owner
           const ownSquad = (regs || []).some((r: any) => r.player_id === mine && norm(String(r.squad_name || '')) === norm(tm.team));
           if (ownSquad) return fail(`${tm.team} is your own squad, so the JD admin has to pay this prize.`, 403);
-          if (place < 0 || place > 2 || amt > split[place]) return fail(`${tm.team} can get at most ${place >= 0 && place <= 2 ? split[place] : 0} points: prizes follow the 50/30/20 split for 1st, 2nd and 3rd.`, 403);
+          if (!perKill && (place < 0 || place > 2 || amt > split[place])) return fail(`${tm.team} can get at most ${place >= 0 && place <= 2 ? split[place] : 0} points: prizes follow the 50/30/20 split for 1st, 2nd and 3rd.`, 403);
         }
         prizes[tm.team] = amt;
       }
@@ -855,7 +864,7 @@ Deno.serve(async (req: Request) => {
       const sum = Object.entries(prizes).filter(([k]) => !paidSet.has(norm(k))).reduce((a, [, v]) => a + v, 0);
       const already = (paid || []).reduce((a: number, x: any) => a + (x.delta || 0), 0);
       if (!pool && sum > 0) return fail(`${slug} has no prize amount on the site, so moderators can't pay prizes. Ask the admin.`);
-      if (sum + already > pool) return fail(`Prizes add up to ${sum + already} points (${already} already paid), more than the ${pool}-point prize pool.`);
+      if (sum + already > (perKill?(regSet.size-1)*perKill:pool)) return fail(`Prizes add up to ${sum + already} points (${already} already paid), more than the ${pool}-point prize pool.`);
     }
 
     // the site has ONE live standings board: a host can't replace JD's while a JD event is still running

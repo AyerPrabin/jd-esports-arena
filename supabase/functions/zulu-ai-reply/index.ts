@@ -106,7 +106,7 @@ Deno.serve(async (req: Request) => {
   const message = String(payload.message || '').trim().slice(0, 500); // cap input length -- keeps prompts (and quota use) small
   const lang = payload.lang === 'ne' ? 'ne' : 'en';
   // Last few turns of THIS chat (sent by the browser) so follow-ups like "and the entry
-  // fee?" make sense. Capped hard: 8 turns x 500 chars. Player-typed text, so it only ever
+  // fee?" make sense. Capped hard: 12 turns x 500 chars. Player-typed text, so it only ever
   // goes in as conversation turns, never into the system prompt.
   const history: AIMessage[] = (Array.isArray(payload.history) ? payload.history : [])
     .slice(-12)
@@ -126,6 +126,13 @@ Deno.serve(async (req: Request) => {
   // keeps getting the JSON {reply} as before. Limits and caps answer JSON in both modes.
   const stream = payload.stream === true;
   // "hlo", "thanks", "ok": answered at once from the answer book (no AI, no quota, never a wrong old topic)
+  const solo = message.match(/^(?:solo br (?:entry|prize|rules|minimum players|per kill)|solo br (\d{1,2}) kills?|([0-9]{1,2}) kills? solo br)[?!. ]*$/i);
+  if(solo){
+    const n=Number(solo[1]||solo[2]);
+    const terms=lang==='ne'?'प्रवेश रु ३०। प्रति किल रु २८। २० जना नपुगे खेल अर्को दिन सर्छ र फेरि शुल्क लाग्दैन।':'Solo BR costs Rs 30. Each verified kill earns Rs 28. Below 20 eligible players, your ticket moves to the next day with no new fee.';
+    const reward=n<=47?(lang==='ne'?' पुरस्कार रु '+28*n+'। शुल्कपछि रु '+(28*n-30):' '+n+' kills = Rs '+28*n+' gross, Rs '+(28*n-30)+' after entry.'):'';
+    return stream?text(terms+reward):json({reply:terms+reward,provider:'kb'});
+  }
   const prev = history[history.length - 1];
   const small = prev?.role === 'assistant' && /\?\s*$/.test(prev.content) ? null : kbSmallTalk(message);
   if (small) return stream ? text(small) : json({ reply: small, provider: 'kb' });
@@ -185,7 +192,7 @@ Deno.serve(async (req: Request) => {
 
   const messages: AIMessage[] = [
     { role: 'system', content: systemPrompt + `
-Answer each part of a multi-part request. Use the player’s language, including Roman Nepali. Resolve follow-ups from history. Give exact dates and Nepal time when known. Ask one focused question if the event is ambiguous. Never infer a booking, room release or payout from chat. For JD Solo BR 28 events only: solo, Rs 30 entry (30 points), Rs 28 per verified kill, at least 20 eligible players before room release. Separate gross reward from net after entry. Only quote scheduled matches from current data.
+Answer each part of a multi-part request. Use the player’s language, including Roman Nepali. Resolve follow-ups from history. Give exact dates and Nepal time when known. Ask one focused question if the event is ambiguous. Never infer a booking, room release or payout from chat. For JD Solo BR 28 events only: solo, Rs 30 entry (30 points), Rs 28 per verified kill, at least 20 eligible players before room release. Below 20 at the 15-minute check or before release, the same ticket moves to the next day without a second fee. Use the actual schedule for the new time, never infer it from the event name. Separate gross reward from net after entry. Only quote scheduled matches from current data.
 ` + (account ? `
 
 This player is signed in, and the conversation starts with a MY ACCOUNT note their own app sent. You may use it to answer questions about their own account (points, tickets, check-in, their challenges, and the notifications they were sent, e.g. warnings, removals, results) and to suggest a useful next step. It overrides the "no per-player data" rule for that player only. Never invent anything that isn't in it; if it doesn't say, tell them where to look.` : '') },
