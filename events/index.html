@@ -399,7 +399,9 @@ document.getElementById('ev-lb').insertAdjacentHTML('afterbegin',ic('trophy'));d
 const NPT='Asia/Kathmandu';
 const hostOf=t=>String(t.host||'').replace(/^@+/,'').trim();
 const startMs=t=>{const m=Date.parse(t.start);return isNaN(m)?null:m;};
-function evStatus(t){const s=status(t);if(s==='upcoming'){const m=startMs(t);if(m!=null&&Date.now()>=m)return 'live';}return s;}
+const rewardLabel=t=>t.per_kill===28?(TXT.ne?'????? ???':'Per kill'):TXT.pool;
+const soloNote=()=>TXT.ne?'???????? ????? ?? ??? ?? ??? ????? ??? ????? ??? ????, ???? ????? ????????':'Rs 28 per verified kill. Below 20 eligible players, your ticket moves to the next day at no extra charge.';
+function evStatus(t){const s=status(t);if(t.min_players===20&&['upcoming','live'].includes(s)&&(evCounts.get(t.name)||0)<20)return 'upcoming';if(s==='upcoming'){const m=startMs(t);if(m!=null&&Date.now()>=m)return 'live';}return s;}
 const isPaid=t=>{const e=String(t.entry||'').trim().toLowerCase();return !!e&&e!=='free';};
 /* daily events (events-auto): the prize grows with every paid squad, prize_max is a full room */
 const grows=t=>!!(t.auto&&+t.prize_max&&!t.winner&&(t.status||'upcoming')==='upcoming'&&Date.now()<Date.parse(t.start));
@@ -441,12 +443,12 @@ function row(t,by){
     <button type="button" class="ev-top" aria-expanded="${open}">
       <span class="ev-thumb">${isBo3(t)?mapsHtml(t):`<span class="pe-img" style="display:block;background-image:url('${esc(t.image||('/maps/thumb/ff-'+mapOf(t)+'.webp'))}')"></span>`}<i class="ev-badge" aria-hidden="true">${host?esc(host.charAt(0).toUpperCase()):'<img src="/logo.webp" alt="">'}</i></span>
       <span style="min-width:0"><span class="ev-name">${esc(t.name)}${TXT.modes[t.mode]?` <small style="font:600 .72rem var(--font-body);color:#CFE0FF">· ${TXT.modes[t.mode]}</small>`:''}</span><span class="ev-meta">${st==='live'?`<span class="ev-live">${TXT.live}</span>`:`<span>${esc(when)}</span>`}${by==='host'?'':org}</span></span>
-      <span class="ev-prize${num>=1000?' big':''}"><small>${TXT.pool}</small>${prize}<small>${TXT.feeshort} ${isPaid(t)?entry.replace(/ points$/,' pts'):TXT.cardshort}</small></span>
+      <span class="ev-prize${num>=1000?' big':''}"><small>${rewardLabel(t)}</small>${prize}<small>${TXT.feeshort} ${isPaid(t)?entry.replace(/ points$/,' pts'):TXT.cardshort}</small></span>
     </button>
     <div class="ev-low"><div class="ev-seats">${slots?`<span class="ev-track" aria-hidden="true"><i style="width:${pct}%"></i></span>`:''}${TXT.of(n,slots||'?').replace(/squads?$/,TXT.units[t.mode]||'$&')}${t.parent?'':(seat?' · '+seat:'')}</div>${action(t,st,n)}</div>
     <div class="ev-more"${open?'':' hidden'}>
-      <dl class="ev-facts">${fact(TXT.date,esc(when2))}${fact(TXT.fee,entry)}${fact(TXT.map,esc(isBo3(t)?mapsLine(t):(MAP_NAME[mapOf(t)]||'')))}${fact(TXT.device,esc(t.platform||''))}${fact(TXT.format,esc(t.format||''))}${fact(TXT.pool,grows(t)?esc(upTo(t)+' ('+growNote(t)+')'):esc(t.prize&&num?(/^\s*(rs\.?\s*)?[\d,]+\s*$/i.test(t.prize)?'Rs '+num.toLocaleString('en-IN'):t.prize):t.prize||''))}</dl>
-      ${t.mega?'':`<p class="ev-note">${(t.stage==='group'||t.stage==='semi')?TXT.stagenote(+t.advance||1,String((t.advance_to||[])[0]||'').includes('Semi')?TXT.semisw:TXT.finalw):host?TXT.hostpay(esc(host)):(num&&!grows(t)?TXT.jdpay(num-b-c,b,c):'')}</p>`}
+      <dl class="ev-facts">${fact(TXT.date,esc(when2))}${fact(TXT.fee,entry)}${fact(TXT.map,esc(isBo3(t)?mapsLine(t):(MAP_NAME[mapOf(t)]||'')))}${fact(TXT.device,esc(t.platform||''))}${fact(TXT.format,esc(t.format||''))}${fact(rewardLabel(t),grows(t)?esc(upTo(t)+' ('+growNote(t)+')'):esc(t.prize&&num?(/^\s*(rs\.?\s*)?[\d,]+\s*$/i.test(t.prize)?'Rs '+num.toLocaleString('en-IN'):t.prize):t.prize||''))}</dl>
+      ${t.mega?'':`<p class="ev-note">${t.per_kill===28?soloNote():(t.stage==='group'||t.stage==='semi')?TXT.stagenote(+t.advance||1,String((t.advance_to||[])[0]||'').includes('Semi')?TXT.semisw:TXT.finalw):host?TXT.hostpay(esc(host)):(num&&!grows(t)?TXT.jdpay(num-b-c,b,c):'')}</p>`}
     </div>
   </article>`;
 }
@@ -461,7 +463,8 @@ function hero(t){
     <span class="k">${ic('clock')}${esc(cd?TXT.startsin(cd):TXT.soon)}</span>
     <h2>${esc(t.name)}</h2>
     <div class="when"><span>${ic('cal')}${esc([dayTitle(t).filter(Boolean).pop(),timeOf(t)].filter(Boolean).join(', '))}</span><span>${ic('map')}${esc(isBo3(t)?mapsLine(t):(MAP_NAME[mapOf(t)]||''))}</span>${hostOf(t)?`<span>@${esc(hostOf(t))}</span>`:''}</div>
-    <dl class="money"><div><dt>${TXT.pool}</dt><dd>${grows(t)?`${upTo(t)} <small style="font:600 .75rem var(--font-body);display:block">${growNote(t)}</small>`:num?'Rs '+num.toLocaleString('en-IN'):esc(t.prize||'')}</dd></div><div><dt>${TXT.fee}</dt><dd>${entry}</dd></div></dl>
+    ${t.per_kill===28?`<p class="ev-note">${soloNote()}</p>`:""}
+    <dl class="money"><div><dt>${rewardLabel(t)}</dt><dd>${grows(t)?`${upTo(t)} <small style="font:600 .75rem var(--font-body);display:block">${growNote(t)}</small>`:num?'Rs '+num.toLocaleString('en-IN'):esc(t.prize||'')}</dd></div><div><dt>${TXT.fee}</dt><dd>${entry}</dd></div></dl>
     <div class="ev-low"><div class="ev-seats">${slots?`<span class="ev-track" aria-hidden="true"><i style="width:${pct}%"></i></span>`:''}${TXT.of(n,slots||'?').replace(/squads?$/,TXT.units[t.mode]||'$&')}${seat?' · '+seat:''}</div>${action(t,st,n)}</div>
   </section>`;
 }
