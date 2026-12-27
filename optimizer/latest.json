@@ -1,9 +1,9 @@
 {
-  "version": "8.1",
-  "url": "https://jdesport.co.uk/optimizer/JD-Optimiers-8.1.exe",
-  "sha256": "0b7b7e18abceb989e62df64382cce5aca0831448e549de932332fa0567a810b6",
-  "size": 2385651,
-  "zip": "https://jdesport.co.uk/optimizer/JD-Optimiers-8.1.zip",
-  "notes": "New Performance Center, steadier Wi-Fi while you play, and an optional switch that ends background helper tasks during the game and opens them again after.",
-  "date": "2026-12-26"
+  "version": "8.1.0.1",
+  "url": "https://jdesport.co.uk/optimizer/JD-Optimiers-8.1.0.1.exe",
+  "sha256": "e7fd1cd6a909f75134ae80ae702a1a3944692883955c742ef29bdd5ec9c8de44",
+  "size": 2389291,
+  "zip": "https://jdesport.co.uk/optimizer/JD-Optimiers-8.1.0.1.zip",
+  "notes": "Finds the slow Hyper-V mode of the emulator reliably and tells you what keeps it on. FPS cap advice now only uses matches in the same mode.",
+  "date": "2026-12-27"
 }
