@@ -24,15 +24,10 @@ button:active{transform:scale(.98)}
 <h1>No internet connection</h1>
 <p>JD Arena needs the internet for live slots, rooms and results. Check your Wi-Fi or mobile data.</p>
 <div id="tickets"></div>
-<p id="practice" hidden><a href="/games/" style="color:#ffcf62;font-weight:700">Open offline practice →</a></p>
 <button onclick="location.reload()">Try again</button>
 </main>
 <script>
 addEventListener('online',()=>location.reload());
-if ('caches' in window && !location.pathname.startsWith('/games')) {
-  Promise.all(['/games/', '/games/practice.js?v=4'].map(path=>caches.match(path)))
-    .then(hits=>{ if(hits.every(Boolean))document.getElementById('practice').hidden=false; }).catch(()=>{});
-}
 // the player's next tickets, saved on this device by the homepage (home.js saveOfflineTickets)
 try{
   const d=JSON.parse(localStorage.getItem('jd_offline_tickets')||'null'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

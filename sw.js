@@ -17,6 +17,15 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys())
     if ((k.startsWith("jd-static-") && k !== STATIC_CACHE) || (k.startsWith("jd-pages-") && k !== PAGE_CACHE)) await caches.delete(k);
+  // Remove retired game files without clearing tickets or unrelated pages.
+  for (const name of [PAGE_CACHE, STATIC_CACHE]) {
+    const cache = await caches.open(name);
+    const games = (await cache.keys()).filter(request => {
+      const url = new URL(request.url);
+      return url.origin === self.location.origin && /^\/games(?:\/|$)/.test(url.pathname);
+    });
+    await Promise.all(games.map(request => cache.delete(request)));
+  }
   await self.clients.claim();
 })()));
 // Pages (navigations) are always revalidated with GitHub Pages: it serves HTML with
@@ -26,6 +35,10 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
 // /about/ redirects valid (a followed redirect can't answer a navigation request).
 self.addEventListener("fetch", e => {
   const r = e.request;
+  if (r.mode === "navigate" && /^\/games(?:\/|$)/.test(new URL(r.url).pathname)) {
+    e.respondWith(Response.redirect(self.location.origin + "/", 302));
+    return;
+  }
   if (r.mode === "navigate" && r.method === "GET" && TABS.includes(new URL(r.url).pathname)) {
     e.respondWith(tabPage(e, r));
     return;
@@ -104,34 +117,6 @@ async function swr(e, r) {
   if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
   return net;
 }
-
-// Save the free Games page only when a player opens it. The first visit can
-// precede clients.claim(), so explicitly warm every module needed by practice.
-self.addEventListener("message", e => {
-  if (e.data?.type !== "save-games-v5" || !e.ports[0]) return;
-  e.waitUntil((async () => {
-    const port = e.ports[0];
-    try {
-      const pages = await caches.open(PAGE_CACHE);
-      const assets = await caches.open(STATIC_CACHE);
-      const files = ["games.css?v=5", "config.js", "play.js?v=5", "art.js?v=3", "ludo.js?v=5",
-        "practice.js?v=4", "chess.js", "duel.js?v=3", "opponents.js?v=2"];
-      const missing = [];
-      for (const file of files) {
-        const path = "/games/" + file;
-        if (!await assets.match(path)) missing.push(path);
-      }
-      if (missing.length) await assets.addAll(missing);
-      const shell = await pages.match("/games/");
-      if (!shell || !(await shell.text()).includes("play.js?v=5")) {
-        const fresh = await fetch("/games/", {cache:"reload"});
-        if (!fresh.ok || !(await fresh.clone().text()).includes("play.js?v=5")) throw Error();
-        await pages.put("/games/", fresh);
-      }
-      port.postMessage(true);
-    } catch { port.postMessage(false); }
-  })());
-});
 
 // A push always shows a notification — even if the payload can't be read — because a
 // silent push makes Chrome show its own "site updated in the background" message and can
