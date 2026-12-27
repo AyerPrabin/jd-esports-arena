@@ -182,7 +182,6 @@ export function showLudo(el, state, mine, who, act, mode, seat) {
     result,
     last,
     face,
-    motion,
     hands,
     legal,
     available,
@@ -197,7 +196,7 @@ export function showLudo(el, state, mine, who, act, mode, seat) {
           ? "Roll dice"
           : "Choose a move"
       : who + "’s turn");
-  const rolling = classic && face && !motion;
+
   const status =
     last ||
     (classic
@@ -219,7 +218,7 @@ export function showLudo(el, state, mine, who, act, mode, seat) {
     .join("")}</div>
  <section class="ludo" aria-label="Ludo board">${boardArt}</section>
  <div id="controls">
- ${classic ? `<button id="roll" class="${rolling ? "toss" : ""}" ${!mine || roll || result ? "disabled" : ""}>${diceArt(face)}<span>${caption}</span></button>` : `<div class="steps">${distances.map((d) => `<button data-step="${d}" class="${hands[turn].has(d) ? "primary" : "spent"}" ${!mine || roll || !available(d) ? "disabled" : ""}>${d}</button>`).join("")}</div>`}
+ ${classic ? `<button id="roll" ${!mine || roll || result ? "disabled" : ""}>${diceArt(face)}<span>${caption}</span></button>` : `<div class="steps">${distances.map((d) => `<button data-step="${d}" class="${hands[turn].has(d) ? "primary" : "spent"}" ${!mine || roll || !available(d) ? "disabled" : ""}>${d}</button>`).join("")}</div>`}
  </div>
  <p id="last" role="status">${classic || result ? status : caption}</p>
  <details><summary>How to play</summary>${classic ? "Roll a six to enter. A six, a capture or reaching home earns another roll. A third consecutive six ends your turn." : "Choose a number, then a pawn. Use 6 to enter. Numbers refresh when none of the remaining moves are possible."} Stars are safe. Land on an opponent elsewhere to send them back. Reach the centre with an exact move for all four pawns to win.</details>`;
@@ -254,24 +253,97 @@ export function showLudo(el, state, mine, who, act, mode, seat) {
       b.setAttribute("aria-label", names[c] + " pawn " + (k + 1));
       b.innerHTML = pawn;
       if (playable) b.onclick = () => act(k);
+      b.dataset.pawn = i + "-" + k;
       board.append(b);
-      if (
-        motion &&
-        motion.turn === i &&
-        motion.k === k &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        const frames = [];
-        for (let pos = motion.from; pos < d; pos++) {
-          const [fx, fy] = point(c, pos, k);
-          frames.push({ left: fx + "%", top: fy + "%" });
-        }
-        frames.push({ left: left + "%", top: top + "%" });
-        b.animate(frames, {
-          duration: Math.max(240, (frames.length - 1) * 82),
-          easing: "ease-in-out",
-        });
-      }
     });
   }
+}
+
+// Animate over the previous position, before the active player changes.
+function rollDie(el, state, player, reduced) {
+  const { face, last } = state;
+  const color = state.seats[player],
+    name = names[color];
+  const tumble = reduced ? 0 : 1450,
+    hold = 1250;
+  const board = el.querySelector(".ludo");
+  const layer = document.createElement("div");
+  layer.className = "roll-stage";
+  layer.style.setProperty("--tumble", tumble + "ms");
+  // Opposite faces add up to seven. The host's actual result faces forward.
+  const [side, top] = [1, 2, 3].filter((n) => n !== face && n !== 7 - face);
+  layer.innerHTML = `<div class="die-flight"><div class="die-body">${[face, 7 - face, side, 7 - side, top, 7 - top].map(diceArt).join("")}</div></div>
+  <strong class="die-label"><i></i><span></span></strong>`;
+  board.append(layer);
+  const button = el.querySelector("#roll");
+  const text = layer.querySelector(".die-label span");
+  const hint = el.querySelector("#last");
+  button.disabled = true;
+  text.textContent = name + " rolling…";
+  button.innerHTML =
+    '<span class="roll-dots" aria-hidden="true">' +
+    distances
+      .map((n) => '<i style="animation-delay:' + n * 95 + 'ms"></i>')
+      .join("") +
+    "</span>";
+  hint.textContent = "";
+  const reveal = () => {
+    if (!layer.isConnected) return;
+    text.textContent = name + " rolled " + face;
+    button.textContent = state.roll
+      ? face === 6
+        ? "Six! Extra roll after moving"
+        : "Move " + face + (face === 1 ? " space" : " spaces")
+      : last.includes("Three sixes")
+        ? "Three sixes · Turn lost"
+        : state.pieces[player].every((d) => d === -1 || d === 56)
+          ? "Need a 6 to enter"
+          : "No legal move";
+    hint.textContent = state.roll
+      ? ""
+      : names[state.seats[state.turn]] + " goes next";
+  };
+  if (reduced) reveal();
+  else setTimeout(reveal, tumble);
+  return tumble + hold;
+}
+
+export function animateLudo(el, state, player) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!state.motion)
+    return state.classic ? rollDie(el, state, player, reduced) : 0;
+  const { turn, k, from, d } = state.motion;
+  const b = el.querySelector('[data-pawn="' + turn + "-" + k + '"]');
+  if (!b || reduced) return 0;
+  el.querySelectorAll(".legal").forEach((p) => {
+    p.classList.remove("legal");
+    p.disabled = true;
+  });
+  const c = state.seats[turn];
+  const button = el.querySelector("#roll");
+  const action =
+    names[c] + (from < 0 ? " entering the board" : " moving " + state.face);
+  if (button) button.lastElementChild.textContent = action;
+  el.querySelector("#last").textContent = button ? "" : action;
+  b.style.zIndex = 8;
+  const frames = [
+    { left: b.style.left, top: b.style.top, transform: "translate(-50%,-50%)" },
+  ];
+  for (let step = from + 1; step <= d; step++) {
+    const [x, y] = point(c, step, k);
+    const prev = frames.at(-1);
+    frames.push({
+      left: (parseFloat(prev.left) + x) / 2 + "%",
+      top: (parseFloat(prev.top) + y) / 2 + "%",
+      transform: "translate(-50%,-80%) scale(1.13)",
+    });
+    frames.push({
+      left: x + "%",
+      top: y + "%",
+      transform: "translate(-50%,-50%)",
+    });
+  }
+  const duration = from < 0 ? 550 : Math.max(350, (d - from) * 205);
+  b.animate(frames, { duration, fill: "forwards" });
+  return duration + 260;
 }

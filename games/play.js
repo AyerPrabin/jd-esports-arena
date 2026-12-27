@@ -1,11 +1,12 @@
 import {
   createLudo,
   showLudo,
+  animateLudo,
   names,
   die,
   boardArt,
   diceArt,
-} from "./ludo.js?v=4";
+} from "./ludo.js?v=5";
 let classic = true,
   playerCount = 2;
 import { illustration } from "./art.js?v=3";
@@ -90,7 +91,7 @@ function lobby() {
   history.replaceState(null, "", location.pathname);
 
   app.innerHTML = `<section class="lobby">
-  <div class="preview" aria-hidden="true"><div class="mini">${boardArt}</div>${classic?diceArt(5)+diceArt(3):""}</div>
+  <div class="preview" aria-hidden="true"><div class="mini">${boardArt}</div>${classic ? diceArt(5) + diceArt(3) : ""}</div>
   <div class="setup">
   <h1>Ludo</h1>
   <div class="choices" aria-label="Ludo rules">
@@ -199,6 +200,11 @@ function match(game, count, mode, invite, pair) {
     online = mode === "online",
     host = online && !invite;
   const ludo = game === 0 ? createLudo(count, classic) : null;
+  // Room messages still go out immediately. Replay each action locally so
+  // an incoming move never cuts off a roll or a pawn in flight.
+  const playback = ludo && createLudo(count, classic);
+  let shown = 0,
+    animating = false;
   const label = (i) => (ludo ? names[ludo.seats[i]] : ["White", "Black"][i]);
   const log = [],
     chess = new Chess();
@@ -266,7 +272,7 @@ function match(game, count, mode, invite, pair) {
 
   let promotion = "q";
   function act(a) {
-    if (!mine()) return;
+    if (!mine() || animating) return;
     if (online && !host) return send({ kind: "move", id, at: log.length, a });
     if (apply(a === "roll" ? die() : a)) {
       draw();
@@ -274,7 +280,37 @@ function match(game, count, mode, invite, pair) {
     }
   }
   function draw() {
-    if (!ready) return;
+    if (!ready || animating || epoch !== generation) return;
+    if (playback) {
+      const el = $("play");
+      // On reconnect, skip a long backlog instead of replaying old turns.
+      const skip = !el.querySelector(".ludo") || log.length - shown > 3;
+      while (shown < log.length) {
+        const actor = playback.turn;
+        playback.apply(log[shown++]);
+        if (skip) continue;
+        const delay = animateLudo(el, playback, actor);
+        if (delay) {
+          animating = true;
+          timeout = setTimeout(() => {
+            if (epoch !== generation) return;
+            animating = false;
+            if (shown < log.length)
+              showLudo(
+                el,
+                playback,
+                false,
+                label(playback.turn),
+                act,
+                mode,
+                seat,
+              );
+            draw();
+          }, delay);
+          return;
+        }
+      }
+    }
     $("status").textContent =
       result ||
       label(turn) +
@@ -321,7 +357,7 @@ function match(game, count, mode, invite, pair) {
             }
             draw();
           },
-          ludo.roll ? 700 : 850,
+          ludo.roll ? 900 : 1000,
         );
       }
       return;
@@ -648,7 +684,7 @@ async function savePractice() {
         resolve(e.data);
       };
     });
-    reg.active.postMessage({ type: "save-games-v4" }, [port.port2]);
+    reg.active.postMessage({ type: "save-games-v5" }, [port.port2]);
     if (!(await saved)) throw Error();
     cacheStatus = "✓ Offline practice is saved on this device";
   } catch {

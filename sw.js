@@ -108,13 +108,13 @@ async function swr(e, r) {
 // Save the free Games page only when a player opens it. The first visit can
 // precede clients.claim(), so explicitly warm every module needed by practice.
 self.addEventListener("message", e => {
-  if (e.data?.type !== "save-games-v4" || !e.ports[0]) return;
+  if (e.data?.type !== "save-games-v5" || !e.ports[0]) return;
   e.waitUntil((async () => {
     const port = e.ports[0];
     try {
       const pages = await caches.open(PAGE_CACHE);
       const assets = await caches.open(STATIC_CACHE);
-      const files = ["games.css?v=4", "config.js", "play.js?v=4", "art.js?v=3", "ludo.js?v=4",
+      const files = ["games.css?v=5", "config.js", "play.js?v=5", "art.js?v=3", "ludo.js?v=5",
         "practice.js?v=4", "chess.js", "duel.js?v=3", "opponents.js?v=2"];
       const missing = [];
       for (const file of files) {
@@ -123,9 +123,9 @@ self.addEventListener("message", e => {
       }
       if (missing.length) await assets.addAll(missing);
       const shell = await pages.match("/games/");
-      if (!shell || !(await shell.text()).includes("play.js?v=4")) {
+      if (!shell || !(await shell.text()).includes("play.js?v=5")) {
         const fresh = await fetch("/games/", {cache:"reload"});
-        if (!fresh.ok || !(await fresh.clone().text()).includes("play.js?v=4")) throw Error();
+        if (!fresh.ok || !(await fresh.clone().text()).includes("play.js?v=5")) throw Error();
         await pages.put("/games/", fresh);
       }
       port.postMessage(true);
