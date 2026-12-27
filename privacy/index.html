@@ -72,12 +72,12 @@ footer{padding:30px 28px 50px;text-align:center;color:var(--body);font-size:.8re
 
 <main class="wrap">
   <h1>Privacy Policy</h1>
-  <p class="sub">Last updated 2 November 2026 · Covers jdesport.co.uk, the installable app, the Discord bot and the ZULU assistant.</p>
+  <p class="sub">Last updated 27 December 2026 · Covers jdesport.co.uk, the installable app, the Discord bot and the ZULU assistant.</p>
 
   <div class="plain">
     <b>The short version</b>
     <ul>
-      <li>We only collect what we need to run tournaments, the points wallet and challenges.</li>
+      <li>We only collect what we need to run tournaments, the points wallet, challenges and free games.</li>
       <li><strong>No analytics and no tracking cookies on the website.</strong> We never sell your data. The Android app shows short Google ads only when you choose to watch them for a free entry (see <a href="#ads">Ads in the app</a>).</li>
       <li>Payment screenshots are deleted 30 days after we check them.</li>
       <li>You can delete your account and its data at any time from your account settings.</li>
@@ -90,6 +90,7 @@ footer{padding:30px 28px 50px;text-align:center;color:var(--body);font-size:.8re
   <h2 id="what">2. What we collect and why</h2>
   <div class="tbl-scroll" tabindex="0" role="region" aria-label="What we collect"><table>
     <tr><th>Data</th><th>Why</th><th>How long we keep it</th></tr>
+    <tr><td>Free games at /games/</td><td>Players waiting for a match share random seat identifiers and queue times. Room participants exchange game moves, round scores and response times through Supabase Realtime. Games do not require your profile, wallet or contact details.</td><td>The games page keeps match state in browser memory during play and does not save a match history to the database.</td></tr>
     <tr><td>Email, username, player tag, password (hashed — we can't see it)</td><td>Your account and sign-in; service emails</td><td>Until you delete your account</td></tr>
     <tr><td>Approximate area: city, district, province, country (only if you allow location in the Android app; position rounded to about 10 km, never your exact location)</td><td>Seeing where players come from, to plan local tournaments</td><td>Until you delete your account. Turn location off for JD Arena in phone settings and it is deleted the next time you open the app. Only JD admins can see it</td></tr>
     <tr><td>Free Fire UID and in-game name</td><td>Checking who actually played a match (results, prizes, fair play)</td><td>Until you delete your account. Only you and JD admins can see them, unless you post on Find Teammates: then your in-game name is shown on your post, and your UID to signed-in players, until you delete the post or it ends (7 days)</td></tr>
@@ -117,7 +118,7 @@ footer{padding:30px 28px 50px;text-align:center;color:var(--body);font-size:.8re
   <h2 id="share">3. Who we share it with</h2>
   <p>Only the services needed to run JD Arena. Each processes data for us under its own privacy terms:</p>
   <ul>
-    <li><strong>Supabase</strong> — accounts, database and server functions</li>
+    <li><strong>Supabase</strong> — accounts, database, server functions and live multiplayer messages</li>
     <li><strong>GitHub Pages</strong> — hosts the website</li>
     <li><strong>Google</strong> — optional "Continue with Google" sign-in, and the website fonts (Google Fonts)</li>
     <li><strong>jsDelivr</strong> — delivers one code library the site uses</li>

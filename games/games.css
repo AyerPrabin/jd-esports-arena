@@ -242,3 +242,68 @@ input {
     width: min(100%, 58vh);
   }
 }
+
+.scores {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+  text-align: center;
+}
+.scores div {
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  padding: 10px;
+  background: #20232e;
+  font-weight: 700;
+  font-size: 14px;
+}
+.scores b {
+  display: block;
+  font-size: 32px;
+  color: #ffcf62;
+}
+.scores div:last-child b {
+  color: #66dfca;
+}
+#field {
+  min-height: 86px;
+}
+#field .grid button {
+  padding: 0;
+}
+#previous {
+  font-size: 14px;
+}
+footer details {
+  max-width: 540px;
+  margin: auto;
+}
+footer summary {
+  cursor: pointer;
+  color: #ffda85;
+  padding: 10px;
+}
+footer p {
+  margin: 10px 0;
+}
+#room input {
+  margin-bottom: 10px;
+}
+#again,
+#modes {
+  margin: 6px 0;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.steps button {
+  padding: 8px 0;
+}
+.steps .spent {
+  text-decoration: line-through;
+  opacity: 0.3;
+}
