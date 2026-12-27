@@ -30,7 +30,7 @@ button:active{transform:scale(.98)}
 <script>
 addEventListener('online',()=>location.reload());
 if ('caches' in window && !location.pathname.startsWith('/games')) {
-  Promise.all(['/games/', '/games/practice.js?v=3'].map(path=>caches.match(path)))
+  Promise.all(['/games/', '/games/practice.js?v=4'].map(path=>caches.match(path)))
     .then(hits=>{ if(hits.every(Boolean))document.getElementById('practice').hidden=false; }).catch(()=>{});
 }
 // the player's next tickets, saved on this device by the homepage (home.js saveOfflineTickets)

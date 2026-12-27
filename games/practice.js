@@ -48,7 +48,9 @@ export function ludoReply({
       const from = pieces[turn][k],
         to = from < 0 ? 0 : from + distance;
       let score = distance + to / 25;
-      if (from < 0) score += 12;
+      // Alternate sprinters and builders so four seats don't mirror each
+      // other into an endless capture cycle in Strategy.
+      if (from < 0 && turn % 2 === 0) score += 12;
       if (to === 56) score += 38;
       if (to <= 50) {
         if (safe(to)) score += 4;
