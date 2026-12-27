@@ -1498,3 +1498,17 @@ html[lang=en] #main-content .hero-inner h1 { font-size:clamp(3rem,6.7vw,7.6rem);
  @keyframes zu-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
  @keyframes zu-star{50%{transform:rotate(30deg) scale(1.15)}}
 }
+
+.solo-progress{line-height:1.55;background:linear-gradient(120deg,#112f2c,#142338);color:#cfeae5}
+.solo-progress strong{color:#84f8cb;font-size:.94rem}
+.solo-progress progress{display:block;appearance:none;width:100%;height:6px;margin:8px 0;background:#ffffff24;border:none;border-radius:8px;overflow:hidden;accent-color:#66eaba}
+.solo-progress progress::-webkit-progress-bar{background:#ffffff12}
+.solo-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#36bcd5,#71f4ba)}
+.solo-progress button{display:block;border:0;background:none;color:#9ffada;font:600 .84rem var(--font-body);padding:12px 0 4px;cursor:pointer}
+.zu-calc{background:linear-gradient(130deg,#153836,#16223a);padding:16px;border:1px solid #38877b;border-radius:16px;color:#effffc;display:grid;gap:12px;font-size:.92rem}
+.zu-calc input{display:block;accent-color:#73e5bc;width:100%;margin:0;height:36px;cursor:pointer}
+.zu-calc strong{float:right;font-variant-numeric:tabular-nums;color:#92ffd8}
+.zu-calc output{font-weight:700;color:#91ffd8}
+.zu-calc small{color:#c6d9e6}
+.fb-panel.open{max-height:calc(100dvh - 36px)}
+@media(max-width:480px){.fb-panel.open{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100vw - 20px);max-height:calc(100dvh - 30px - env(safe-area-inset-bottom))}}
