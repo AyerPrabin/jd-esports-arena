@@ -5,6 +5,7 @@
 self.addEventListener("install", e => {
   self.skipWaiting();
   // v2: the offline page also shows the saved tickets; cache:"reload" skips the 10-minute HTTP cache
+  // Refresh tab shells for ZULU chat v55, keeping existing offline pages on failed fetches.
   // v3: the main app pages are kept too, so Events / Messages / Profile open offline with what the phone saved
   e.waitUntil((async () => {
     try { await (await caches.open("jd-offline")).add(new Request("/offline.html", { cache: "reload" })); } catch (x) {}

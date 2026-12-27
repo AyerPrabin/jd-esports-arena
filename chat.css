@@ -425,3 +425,29 @@ html.app-gated .dm-fab,html.app-gated .dm-panel,html.app-gated .dm-banner{displa
 .dm-tapt{font-size:.66rem;color:var(--dm-muted,#8b96ad);margin:1px 0 4px 34px}
 .dm-tapt.me{text-align:right;margin:1px 4px 4px 0}
 @media(prefers-reduced-motion:reduce){.dm-down{animation:none}}
+
+/* ZULU shortcuts and Solo BR payout estimate */
+.dm-zu-actions{padding:9px 12px 2px;gap:8px}
+.dm-zu-actions button,.dm-zu-actions a{display:inline-flex;align-items:center;flex:none;height:38px;font:600 .8rem var(--font-body,system-ui);white-space:nowrap}
+.dm-zu-actions a{padding:0 13px;border-radius:999px;background:#1a263c;color:#d2e4ff;border:1px solid #354965;text-decoration:none}
+.dm-zu-actions a:focus-visible,.dm-zu-calc :focus-visible{outline:2px solid var(--dm-gold);outline-offset:2px}
+.dm-zu-actions [data-zu-calc]{border-color:#2b776c;color:#a4ffe3;background:linear-gradient(110deg,#11352e,#122c38)}
+.dm-zu-actions [data-zu-calc]:hover{background:#1d483c}
+.dm-zu-calc{max-width:460px;margin:0 auto;padding:10px;border-radius:16px;background:linear-gradient(145deg,#102d32 0%,#152135 58%,#121a2b)}
+.dm-zu-calc .dm-ib{float:right}
+.dm-zu-calc h3{color:#e3fff7;padding-top:6px}
+.dm-zu-calc p{color:#b7c6d6}
+.dm-zu-calc label{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 0;font-weight:600}
+.dm-zu-calc strong,.dm-zu-calc output b{font-size:1.17rem;font-variant-numeric:tabular-nums;color:#93ffdb}
+.dm-zu-calc input{display:block;accent-color:#6be7bd;width:calc(100% - 12px);margin:0 6px;height:44px;cursor:pointer}
+.dm-zu-calc output{display:grid;grid-template-columns:1fr 1fr;background:#0c1627;border:1px solid #2a4159;border-radius:14px;margin:0 4px 12px;overflow:hidden}
+.dm-zu-calc output span{display:grid;gap:3px;padding:11px;color:#c6d4e6;font-size:.78rem}
+.dm-zu-calc output span+span{background:#133736}
+.dm-zu-calc output span:first-child b{color:#eff6ff}
+.dm-sheet-in .dm-zu-calc a.dm-opt{justify-content:center;background:#204447;color:#b7ffea}
+.dm-b.dm-typing{align-items:center;color:#c9d6eb;font-size:.8rem}
+.dm-typing span{margin-left:5px}
+@media(prefers-reduced-motion:no-preference){
+  .dm-zu-actions button,.dm-zu-actions a{transition:transform .13s ease}
+  .dm-zu-actions button:active,.dm-zu-actions a:active{transform:scale(.96)}
+}

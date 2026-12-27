@@ -737,6 +737,7 @@ function render(d){
   linkBo3(d);
   (d.tournaments||[]).forEach(t=>growPrize(t,(_liveRoster.get(t.name)||[]).length));
   _lastData=d;
+  if(document.getElementById("fb-panel")?.classList.contains("open"))zuRenderMatch();
   saveSnap();
   try{bcRender(d);}catch(e){}
   const grid=document.getElementById('arena-grid');if(!grid)return;
@@ -1066,6 +1067,8 @@ function dropOthersTickets(id,uname){
    answer if it moved, so one player's late answer never lands on the next player's screen or storage. */
 let _sess=0,_authSeq=0;
 function newPlayerSession(){
+  if(document.getElementById("fb-panel")?.classList.contains("open"))fbClose();
+  if(document.getElementById("fb-msgs")?.childElementCount||document.getElementById("fb-input")?.value)zuReset();
   _sess++;_regsMin=_regsSeq;_regsAt=0;_regsOkAt=0;_regsErr=false;_myRegsLoaded=false;_myRegs=new Map();_myPass=null;_myPassEnd=null;
   _roomCodes=new Map();_notifUnread=0;_notifRows=[];_notifStamp=null;_notifHasLoadedOnce=false;
   _wallet=0;_walletLoaded=false;_walletUnlimited=false;_vouchers=0;_cards=[];_freeOk=undefined;_myPrizes=null;_myPrizesAt=0;
@@ -3354,9 +3357,9 @@ var Z={
   greetn:"Welcome back, {x}! \uD83D\uDC4B I'm ZULU. Ask me about tournaments, joining, rules, or contact.",
   nameset:"Nice to meet you, {x}! I'll remember that. Now \u2014 ask me anything about JD Arena.",
   secret:"That part's private to Prabin \u2014 I only handle JD Arena: tournaments, how to join, the rules, and contact. Ask me any of those! \uD83C\uDFAE",
-  prizesplit:"🏆 Every JD tournament splits its prize pool the same way: 50% to 1st, 30% to 2nd, 20% to 3rd. Example: Rs 180 pays Rs 90, Rs 54 and Rs 36. Prizes are paid into the winners' JD wallets when results are published. Free tournaments have a Rs 180 prize; the big prizes are in paid tournaments. A partner host's event is paid by that host.",
+  prizesplit:"Solo BR 28 pays Rs 28 for each verified kill, regardless of placement. Standard JD prize pools pay 50% for first, 30% for second and 20% for third. Check the event for host rules.",
   wpass:"🎟 The Weekly Pass is switched off for now - nothing to buy, nothing taken from your points or prizes. Free JD tournaments join with a free card or 15 points, there are no ads, prizes are paid in full, and JD Frag Engine only needs an Optimizer plan. Invite as many friends as you like: when one plays 3 tournaments and 2 challenges within 30 days, you get 10 points.",
-  howjoin:"Easy \u2014 5 steps:\n1. Sign up (your squad name is saved for next time).\n2. Load points: in your wallet, pay the eSewa QR and upload the payment screenshot.\n3. Tap Join on a tournament. Free ones confirm instantly; paid ones are paid from your points.\n4. Tap \"Confirm you're playing\" on the event. The confirm window opens 48 hours before start and closes 24 hours before \u2014 squads not confirmed by then lose their seat (entry points refunded).\n5. The Room ID + password appear on your ticket about 5 minutes before the match.",
+  howjoin:"1. Sign in and choose a match in /events/\n2. Check the mode, entry and time. Solo BR 28 costs 30 points. Load points in /wallet/ if needed.\n3. Tap Join and follow the prompts. Check your ticket for attendance and room details.",
   wallet:"Your JD points wallet: 1 point = Rs 1. Points are the only way to pay for paid entries and squad effects.\nTo load: open the wallet (the coin at the top) \u2192 Load \u2192 pay the eSewa QR with your username in the remarks, then upload the payment screenshot. No screenshot, no points. Points arrive once it's verified. You need your 6-number wallet PIN to load or withdraw.",
   withdrawpts:"To cash out: open your wallet (the coin at the top) \u2192 Withdraw \u2192 enter the points, your eSewa ID and account name. The points leave your wallet now and the money is sent to your eSewa by hand, usually within a day.",
   refund:"Withdrawing from a paid tournament: 24h+ before the start = full refund, last 24 hours = 10% back, nothing once room details are out. Points refunds go straight back to your wallet. Tap Withdraw squad on your ticket.",
@@ -3376,10 +3379,10 @@ var Z={
   hin:"Hey {x}! \uD83D\uDC4B What do you want to know \u2014 tournaments, joining, or rules?",
   thanks:"Anytime! \uD83D\uDE4C Good luck in the lobby.",
   squadsize:"Most JD events are Squad, 4 players per team. Some are Solo or Duo, and the event card shows which. The line-up form asks for the right number of players.",
-  platform:"Mobile only, Free Fire BR \u2014 squad mode. No PC/emulator unless a tournament specifically says otherwise.",
+  platform:"Check the device label on each event. Solo BR 28 is mobile only.",
   ack:"\uD83D\uDC4D",
   fbprompt:"Go ahead \u2014 tell me the issue or your suggestion, and I'll pass it straight to Prabin.",
-  unknown:"I don't have that one yet \u2014 logged as ticket {x} for Prabin, quote that if you follow up. Meanwhile, ask me about tournaments, how to join, the rules, or contact. \uD83C\uDFAE",
+  unknown:"I couldn’t match that question. Try a different wording or open Support.",
   askc:"Got it. How can Prabin reach you if needed \u2014 Discord tag or email? (or type 'skip')",
   sent:"\u2705 Sent to Prabin \u2014 your ticket is {x}, quote it if you check back in. Thank you \u2014 this genuinely helps make JD Arena better. \uD83D\uDE4F",
   mail:"I'll open your email so you can send it to Prabin directly \uD83D\uDC47",
@@ -3392,9 +3395,9 @@ var Z={
   greetn:"\u092B\u0947\u0930\u093F \u0938\u094D\u0935\u093E\u0917\u0924 \u091B, {x}! \uD83D\uDC4B \u092E ZULU \u0939\u0941\u0901\u0964 \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E, \u0938\u0939\u092D\u093E\u0917\u093F\u0924\u093E, \u0928\u093F\u092F\u092E \u0935\u093E \u0938\u092E\u094D\u092A\u0930\u094D\u0915 \u092C\u093E\u0930\u0947 \u0938\u094B\u0927\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964",
   nameset:"\u092D\u0947\u091F\u0947\u0930 \u0916\u0941\u0938\u0940 \u0932\u093E\u0917\u094D\u092F\u094B, {x}! \u092E \u092F\u094B \u0938\u092E\u094D\u091D\u0928\u094D\u091B\u0941\u0964 \u0905\u092C JD Arena \u092C\u093E\u0930\u0947 \u091C\u0947 \u092A\u0928\u093F \u0938\u094B\u0927\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964",
   secret:"\u0924\u094D\u092F\u094B \u092A\u094D\u0930\u092C\u093F\u0928\u0915\u094B \u0928\u093F\u091C\u0940 \u0915\u0941\u0930\u093E \u0939\u094B \u2014 \u092E \u0924 JD Arena \u092E\u093E\u0924\u094D\u0930\u0948 \u0939\u0947\u0930\u094D\u091B\u0941: \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E, \u0915\u0938\u0930\u0940 \u0938\u0939\u092D\u093E\u0917\u0940 \u0939\u0941\u0928\u0947, \u0928\u093F\u092F\u092E \u0930 \u0938\u092E\u094D\u092A\u0930\u094D\u0915\u0964 \u0924\u0940 \u0938\u094B\u0927\u094D\u0928\u0941\u0939\u094B\u0938\u094D! \uD83C\uDFAE",
-  prizesplit:"🏆 JD का सबै प्रतियोगितामा पुरस्कार यसरी बाँडिन्छ: पहिलोलाई 50%, दोस्रोलाई 30%, तेस्रोलाई 20%। उदाहरण: Rs 180 मा Rs 90, Rs 54 र Rs 36। नतिजा प्रकाशित भएपछि पुरस्कार विजेताको JD wallet मा आउँछ। फ्री प्रतियोगिताको पुरस्कार Rs 180 हो; ठूला पुरस्कार paid प्रतियोगितामा हुन्छन्। Partner host को event को पुरस्कार त्यही host ले दिन्छ।",
+  prizesplit:"Solo BR 28 मा हरेक प्रमाणित किलको रु २८ पाइन्छ। साधारण JD खेलमा पहिलोले ५०%, दोस्रोले ३०% र तेस्रोले २०% पाउँछन्। होस्टको नियम खेलमै हेर्नुहोस्।",
   wpass:"🎟 साप्ताहिक पास अहिलेलाई बन्द छ - किन्नु पर्दैन, पॉइन्ट वा पुरस्कारबाट केही कटिँदैन। फ्री टुर्नामेन्टमा free card वा 15 points चाहिन्छ, विज्ञापन छैन, पुरस्कार पूरै पाइन्छ। JD Frag Engine लाई Optimizer plan मात्र चाहिन्छ। साथीलाई invite गर्नुहोस्: साथीले ३ tournament र २ challenge खेलेपछि तपाईंलाई १० points।",
-  howjoin:"\u0938\u091c\u093f\u0932\u094b \u2014 \u096b \u091a\u0930\u0923:\n\u0967. \u0938\u093e\u0907\u0928 \u0905\u092a \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d (\u091f\u093f\u092e\u0915\u094b \u0928\u093e\u092e \u0905\u0930\u094d\u0915\u094b \u092a\u091f\u0915\u0915\u093e \u0932\u093e\u0917\u093f \u0938\u0947\u092d \u0939\u0941\u0928\u094d\u091b)\u0964\n\u0968. \u092a\u094b\u0907\u0928\u094d\u091f \u0932\u094b\u0921 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d: \u0935\u093e\u0932\u0947\u091f\u092e\u093e eSewa QR \u092c\u093e\u091f \u0924\u093f\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d \u0930 \u092d\u0941\u0915\u094d\u0924\u093e\u0928\u0940\u0915\u094b \u0938\u094d\u0915\u094d\u0930\u093f\u0928\u0938\u091f \u0905\u092a\u0932\u094b\u0921 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964\n\u0969. \u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e\u092e\u093e Join \u0925\u093f\u091a\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964 \u092b\u094d\u0930\u0940 \u0924\u0941\u0930\u0941\u0928\u094d\u0924\u0948 \u092a\u0915\u094d\u0915\u093e \u0939\u0941\u0928\u094d\u091b; \u092a\u0947\u0921 \u092a\u094b\u0907\u0928\u094d\u091f\u092c\u093e\u091f \u0924\u093f\u0930\u093f\u0928\u094d\u091b\u0964\n\u096a. \u092c\u0938 \u2014 \u091a\u0947\u0915-\u0907\u0928 \u091a\u093e\u0939\u093f\u0901\u0926\u0948\u0928\u0964 \u092a\u0915\u094d\u0915\u093e \u092d\u090f\u092a\u091b\u093f \u0924\u092a\u093e\u0908\u0902\u0915\u094b \u0938\u094d\u0932\u091f \u0930\u0939\u0928\u094d\u091b\u0964\n\u096b. \u0916\u0947\u0932 \u0938\u0941\u0930\u0941 \u0939\u0941\u0928\u0941\u092d\u0928\u094d\u0926\u093e \u0915\u0930\u093f\u092c \u096b \u092e\u093f\u0928\u0947\u091f\u0905\u0918\u093f Room ID \u0930 \u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u091f\u093f\u0915\u091f\u092e\u093e \u0926\u0947\u0916\u093f\u0928\u094d\u091b\u0964",
+  howjoin:"१. लगइन गरेर /events/ मा खेल छान्नुहोस्।\n२. समय र शुल्क जाँच्नुहोस्। Solo BR 28 खेल्न ३० अंक चाहिन्छ। आवश्यक भए /wallet/ मा अंक थप्नुहोस्।\n३. Join थिच्नुहोस् र टिकटमा उपस्थिति र रुमको जानकारी हेर्नुहोस्।",
   wallet:"\u0924\u092a\u093e\u0908\u0902\u0915\u094b JD \u092a\u094b\u0907\u0928\u094d\u091f \u0935\u093e\u0932\u0947\u091f: \u0967 \u092a\u094b\u0907\u0928\u094d\u091f = \u0930\u0941 \u0967\u0964 \u092a\u0947\u0921 \u092a\u094d\u0930\u0924\u093f\u092f\u094b\u0917\u093f\u0924\u093e \u0930 squad effect \u092a\u094b\u0907\u0928\u094d\u091f\u092c\u093e\u091f \u092e\u093e\u0924\u094d\u0930 \u0924\u093f\u0930\u094d\u0928 \u0938\u0915\u093f\u0928\u094d\u091b\u0964\n\u0932\u094b\u0921 \u0917\u0930\u094d\u0928: \u0935\u093e\u0932\u0947\u091f \u0916\u094b\u0932\u094d\u0928\u0941\u0939\u094b\u0938\u094d (\u092e\u093e\u0925\u093f\u0915\u094b \u0915\u094b\u0907\u0928) \u2192 Load \u2192 remarks \u092e\u093e \u0906\u092b\u094d\u0928\u094b username \u0932\u0947\u0916\u0947\u0930 eSewa QR \u092c\u093e\u091f \u0924\u093f\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d, \u0905\u0928\u093f \u092d\u0941\u0915\u094d\u0924\u093e\u0928\u0940\u0915\u094b \u0938\u094d\u0915\u094d\u0930\u093f\u0928\u0938\u091f \u0905\u092a\u0932\u094b\u0921 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d\u0964 \u0938\u094d\u0915\u094d\u0930\u093f\u0928\u0938\u091f \u092c\u093f\u0928\u093e \u092a\u094b\u0907\u0928\u094d\u091f \u0925\u092a\u093f\u0901\u0926\u0948\u0928\u0964 \u091c\u093e\u0901\u091a\u092a\u091b\u093f \u092a\u094b\u0907\u0928\u094d\u091f \u0906\u0909\u0901\u091b\u0964 Load वा withdraw गर्न 6 अंकको wallet PIN चाहिन्छ।",
   withdrawpts:"\u092A\u0948\u0938\u093E \u0928\u093F\u0915\u093E\u0932\u094D\u0928: \u0935\u093E\u0932\u0947\u091F \u0916\u094B\u0932\u094D\u0928\u0941\u0939\u094B\u0938\u094D (\u092E\u093E\u0925\u093F\u0915\u094B \u0915\u094B\u0907\u0928) \u2192 Withdraw \u2192 \u092A\u094B\u0907\u0928\u094D\u091F, eSewa ID \u0930 \u0916\u093E\u0924\u093E\u0915\u094B \u0928\u093E\u092E \u0932\u0947\u0916\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964 \u092A\u094B\u0907\u0928\u094D\u091F \u0924\u0941\u0930\u0941\u0928\u094D\u0924\u0948 \u0935\u093E\u0932\u0947\u091F\u092C\u093E\u091F \u0918\u091F\u094D\u091B \u0930 \u092A\u0948\u0938\u093E \u092A\u094D\u0930\u093E\u092F\u0903 \u090F\u0915 \u0926\u093F\u0928\u092D\u093F\u0924\u094D\u0930 eSewa \u092E\u093E \u092A\u0920\u093E\u0907\u0928\u094D\u091B\u0964",
   refund:"\u092A\u0947\u0921 \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E\u092C\u093E\u091F \u0939\u091F\u094D\u0926\u093E: \u0938\u0941\u0930\u0941 \u0939\u0941\u0928\u0941 \u0968\u096A \u0918\u0923\u094D\u091F\u093E\u0905\u0918\u093F = \u092A\u0942\u0930\u093E \u0930\u093F\u092B\u0928\u094D\u0921, \u0905\u0928\u094D\u0924\u093F\u092E \u0968\u096A \u0918\u0923\u094D\u091F\u093E = \u0967\u0966%, Room ID \u092A\u0920\u093E\u090F\u092A\u091B\u093F \u0915\u0947\u0939\u0940 \u092A\u0928\u093F \u091B\u0948\u0928\u0964 \u092A\u094B\u0907\u0928\u094D\u091F\u0915\u094B \u0930\u093F\u092B\u0928\u094D\u0921 \u0938\u093F\u0927\u0948 \u0935\u093E\u0932\u0947\u091F\u092E\u093E \u0906\u0909\u0901\u091B\u0964 \u091F\u093F\u0915\u091F\u092E\u093E Withdraw squad \u0925\u093F\u091A\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964",
@@ -3414,10 +3417,10 @@ var Z={
   hin:"\u0928\u092E\u0938\u094D\u0924\u0947 {x}! \uD83D\uDC4B \u0915\u0947 \u0925\u093E\u0939\u093E \u092A\u093E\u0909\u0928 \u091A\u093E\u0939\u0928\u0941\u0939\u0941\u0928\u094D\u091B \u2014 \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E, \u0938\u0939\u092D\u093E\u0917\u093F\u0924\u093E \u0935\u093E \u0928\u093F\u092F\u092E?",
   thanks:"\u091C\u0939\u093F\u0932\u0947 \u092A\u0928\u093F! \uD83D\uDE4C \u0932\u092C\u0940\u092E\u093E \u0936\u0941\u092D\u0915\u093E\u092E\u0928\u093E\u0964",
   squadsize:"धेरै JD event Squad हुन्, टिममा ४ जना। कुनै Solo वा Duo हुन्छन्, event card मा लेखिएको हुन्छ।",
-  platform:"\u092E\u094B\u092C\u093E\u0907\u0932 \u092E\u093E\u0924\u094D\u0930, Free Fire BR \u2014 squad mode\u0964 \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E\u0932\u0947 \u0928\u092D\u0928\u0947\u0938\u0940 PC/emulator \u091A\u0932\u094D\u0926\u0948\u0928\u0964",
+  platform:"हरेक खेलमा अनुमति दिइएको डिभाइस हेर्नुहोस्। Solo BR 28 मोबाइलका लागि मात्र हो।",
   ack:"\uD83D\uDC4D",
   fbprompt:"\u092D\u0928\u094D\u0928\u0941\u0939\u094B\u0938\u094D \u2014 \u0938\u092E\u0938\u094D\u092F\u093E \u0935\u093E \u0938\u0941\u091D\u093E\u0935 \u0932\u0947\u0916\u094D\u0928\u0941\u0939\u094B\u0938\u094D, \u092E \u092A\u094D\u0930\u092C\u093F\u0928\u0932\u093E\u0908 \u0938\u093F\u0927\u0948 \u092A\u0920\u093E\u0909\u0901\u091B\u0941\u0964",
-  unknown:"\u0924\u094D\u092F\u094B \u0905\u091D\u0948 \u092E\u0932\u093E\u0908 \u0925\u093E\u0939\u093E \u091B\u0948\u0928 \u2014 \u091F\u093F\u0915\u091F {x} \u092D\u0928\u0947\u0930 \u092A\u094D\u0930\u092C\u093F\u0928\u0932\u093E\u0908 \u0932\u0917 \u0917\u0930\u093F\u092F\u094B, \u092A\u091B\u093F \u0938\u094B\u0927\u094D\u0926\u093E \u092F\u094B \u0928\u092E\u094D\u092C\u0930 \u092D\u0928\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964 \u0905\u0939\u093F\u0932\u0947 \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E, \u0938\u0939\u092D\u093E\u0917\u093F\u0924\u093E, \u0928\u093F\u092F\u092E \u0935\u093E \u0938\u092E\u094D\u092A\u0930\u094D\u0915 \u0938\u094B\u0927\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964 \uD83C\uDFAE",
+  unknown:"यो प्रश्नको जवाफ भेटिएन। फेरि सोध्नुहोस् वा सहयोग खोल्नुहोस्।",
   askc:"\u092C\u0941\u091D\u0947\u0901\u0964 \u0906\u0935\u0936\u094D\u092F\u0915 \u092A\u0930\u0947 \u092A\u094D\u0930\u092C\u093F\u0928\u0932\u0947 \u0915\u0938\u0930\u0940 \u0938\u092E\u094D\u092A\u0930\u094D\u0915 \u0917\u0930\u094D\u0928\u0947 \u2014 Discord \u091F\u094D\u092F\u093E\u0917 \u0935\u093E \u0907\u092E\u0947\u0932? ('skip' \u0932\u0947\u0916\u094D\u0928 \u0938\u0915\u094D\u0928\u0941\u0939\u0941\u0928\u094D\u091B)",
   sent:"\u2705 \u092A\u094D\u0930\u092C\u093F\u0928\u0932\u093E\u0908 \u092A\u0920\u093E\u0907\u092F\u094B \u2014 \u0924\u092A\u093E\u0908\u0902\u0915\u094B \u091F\u093F\u0915\u091F {x} \u0939\u094B, \u092A\u091B\u093F \u0938\u094B\u0927\u094D\u0926\u093E \u092F\u0939\u0940 \u0928\u092E\u094D\u092C\u0930 \u092D\u0928\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964 \u0927\u0928\u094D\u092F\u0935\u093E\u0926 \u2014 \u092F\u0938\u0932\u0947 JD Arena \u0930\u093E\u092E\u094D\u0930\u094B \u092C\u0928\u093E\u0909\u0928 \u0938\u093E\u091A\u094D\u091A\u0948 \u092E\u0926\u094D\u0926\u0924 \u0917\u0930\u094D\u091B\u0964 \uD83D\uDE4F",
   mail:"\u0924\u092A\u093E\u0908\u0902\u0915\u094B \u0907\u092E\u0947\u0932 \u0916\u094B\u0932\u094D\u091B\u0941 \u0924\u093E\u0915\u093F \u0938\u093F\u0927\u0948 \u092A\u094D\u0930\u092C\u093F\u0928\u0932\u093E\u0908 \u092A\u0920\u093E\u0909\u0928 \u0938\u0915\u094D\u0928\u0941\u0939\u094B\u0938\u094D \uD83D\uDC47",
@@ -3427,8 +3430,138 @@ var Z={
   nudge2:"\uD83C\uDFAE \u0926\u0930\u094D\u0924\u093E \u0915\u0938\u0930\u0940 \u0917\u0930\u094D\u0928\u0947 \u0925\u093E\u0939\u093E \u091B\u0948\u0928? \u092E \u0924\u092A\u093E\u0908\u0902\u0932\u093E\u0908 \u091A\u0930\u0923\u092C\u0926\u094D\u0927 \u0930\u0942\u092A\u092E\u093E \u0926\u0947\u0916\u093E\u0909\u0901\u091B\u0941\u0964"}
 };
 function zL(k,a){var s=(Z[lang]&&Z[lang][k]!=null)?Z[lang][k]:Z.en[k];if(s==null)s='';return a?s.replace('{x}',a):s;}
-function zChrome(){if(typeof Z==='undefined'||!Z)return;var f=document.getElementById('fab');if(f)f.textContent=zL('fab');var s=document.getElementById('z-sub');if(s)s.textContent=zL('zsub');var i=document.getElementById('fb-input');if(i)i.setAttribute('placeholder',zL('zph'));var b=document.getElementById('z-send');if(b)b.textContent=zL('send');}
-function fbOpen(){dismissNudge();document.getElementById('fb-panel').classList.add('open');document.getElementById('fab').style.display='none';if(!document.getElementById('fb-msgs').children.length){var nm=pget();fbBot(nm?zL('greetn',nm):zL('greet'));fbChips();}setTimeout(function(){document.getElementById('fb-input').focus();},120);}
+// Guest assistant. The signed-in JD chat owns its own message history.
+const zuEl=id=>document.getElementById(id);
+let zuMode='all',zuIndex=0,zuReturn=null,zuRequest=null;
+function zChrome(){
+  if(typeof Z==='undefined'||!Z)return;
+  const ne=lang==='ne';
+  zuEl('fab').textContent=zL('fab');
+  zuEl('z-sub').textContent=zL('zsub');
+  zuEl('zu-find').textContent=ne?'खेल छान्नुहोस्':'Find a match';
+  zuEl('zu-help').textContent=ne?'छिटो सहयोग':'Quick help';
+  zuEl('zu-all').textContent=ne?'सबै खेल ↗':'All events ↗';
+  zuEl('zu-language').textContent=ne?'EN':'नेपाली';
+  zuEl('zu-language').title=ne?'English':'नेपाली';
+  zuEl('zu-reset').textContent=ne?'नयाँ च्याट':'New chat';
+  zuEl('fb-panel').querySelector('.fb-x').setAttribute('aria-label',ne?'बन्द गर्नुहोस्':'Close ZULU');
+  const inp=zuEl('fb-input');
+  inp.placeholder=ne?'ZULU लाई सोध्नुहोस्…':'Ask ZULU anything…';
+  inp.setAttribute('aria-label',inp.placeholder);
+  zuEl('z-send').textContent=zL('send');
+  zuView(zuEl('fb-msgs').hidden);
+  fbChips();
+}
+function zuView(tools){
+  const msgs=zuEl('fb-msgs'),btn=zuEl('zu-tools'),ne=lang==='ne';
+  zuEl('zu-start').hidden=!tools;
+  msgs.hidden=tools;
+  btn.hidden=zuEl('zu-reset').hidden=!msgs.childElementCount&&!zuRequest&&tools;
+  btn.textContent=tools?(ne?'च्याट':'Chat'):(ne?'मेनु':'Tools');
+  if(tools)zuRenderMatch();
+  else fbScroll();
+}
+function fbOpen(){
+  dismissNudge();
+  const p=zuEl('fb-panel');
+  if(p.classList.contains('open'))return;
+  zuReturn=document.activeElement;
+  if(matchMedia('(max-width:760px)').matches&&!history.state?.jdZu){
+    try{history.pushState({jdZu:true},'');}catch(e){}
+  }
+  p.classList.add('open');
+  zuEl('fab').style.display='none';
+  zuEl('fab').setAttribute('aria-expanded','true');
+  zuView(zuEl('fb-msgs').hidden);
+  // Opening the keyboard over the match picker obscures the controls on a phone.
+  (window.matchMedia('(pointer:fine)').matches?zuEl('fb-input'):p).focus({preventScroll:true});
+}
+function fbClose(fromBack=false){
+  if(!fromBack&&history.state?.jdZu){try{history.back();}catch(e){}}
+  zuEl('fb-panel').classList.remove('open');
+  zuEl('fab').style.display='';
+  zuEl('fab').setAttribute('aria-expanded','false');
+  if(zuReturn?.isConnected)zuReturn.focus({preventScroll:true});
+  zuReturn=null;
+}
+window.addEventListener('popstate',()=>{
+  if(zuEl('fb-panel').classList.contains('open'))fbClose(true);
+});
+function zuReset(){
+  zuRequest?.abort();
+  zuRequest=null;
+  zuEl('z-send').disabled=false;
+  zuEl('fb-msgs').replaceChildren();
+  zuEl('fb-input').value='';
+  ZMODE='chat';fbData={msg:'',contact:''};zuluHist=[];
+  zuMode='all';zuIndex=0;
+  zuView(true);
+}
+zuEl('zu-tools').onclick=()=>zuView(zuEl('zu-start').hidden);
+zuEl('zu-reset').onclick=zuReset;
+zuEl('fb-panel').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fbClose();}
+});
+
+function zuRenderMatch(){
+  const root=zuEl('zu-match');
+  if(!root||zuEl('zu-start').hidden||!zuEl('fb-panel').classList.contains('open'))return;
+  const ne=lang==='ne',all=tourList(),filters=zuEl('zu-filters');
+  const labels={all:ne?'सबै':'All',solo:'Solo',duo:'Duo',squad:'Squad'};
+  const modes=Object.keys(labels).filter(m=>m==='all'||all.some(t=>evMode(t)===m));
+  if(!modes.includes(zuMode)){zuMode='all';zuIndex=0;}
+  const filtered=zuMode==='all'?all:all.filter(t=>evMode(t)===zuMode);
+  const chips=modes.length>1?modes.map(m=>`<button type="button" data-mode="${m}" aria-pressed="${m===zuMode}">${labels[m]}</button>`).join(''):'';
+  if(filters.dataset.keys!==chips){
+    const focused=filters.contains(document.activeElement);
+    filters.innerHTML=chips;filters.dataset.keys=chips;
+    if(focused)filters.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+  }
+  if(zuIndex>=filtered.length)zuIndex=0;
+  const t=filtered[zuIndex];
+  if(!t){
+    root.textContent=_lastData?._live?(ne?'अहिले अर्को खेल छैन।':'No upcoming games on this schedule.'):(ne?'खेल तालिका उपलब्ध छैन।':'No schedule available yet.');
+    root.removeAttribute('data-card');return;
+  }
+  const count=_rosterLoaded?(_liveRoster.get(t.name)||[]).length:null;
+  const slots=+t.slots,remaining=count===null||!slots?'':Math.max(0,slots-count);
+  const seats=remaining===''?'':remaining===0?(ne?'भरियो':'Full'):(ne?remaining+' खाली':remaining+' left');
+  const prize=t.per_kill===28?(ne?'रु २८ प्रति किल':'Rs 28 per kill'):prizeShown(t);
+  const fee=isPaidTournament(t)?(ne?'प्रवेश ':'Entry ')+t.entry:(ne?'कार्ड वा १५ अंक':'Card or 15 points');
+  const title=t.per_kill===28?'JD Solo BR 28':t.name;
+  const map=mapOf(t),mode=evMode(t);
+  const html=`<div class="zu-art" style="--art:url('/maps/ff-${map}.webp')">
+    <span class="zu-type">${esc(labels[mode]||mode)} · ${esc(t.map||'BR')}${seats?' · '+seats:''}</span>
+    <b>${esc(title)}</b>
+    <span class="zu-time">${esc([t.date,t.time].filter(Boolean).join(' · '))}</span>
+    <div class="zu-fee">${esc(fee)}${prize&&prize!=='—'?' <span>·</span> '+esc(prize):''}</div>
+    <div class="zu-browse">
+      <button type="button" data-view>${ne?'खेल हेर्नुहोस्':'View match'} →</button>
+      ${filtered.length>1?`<button type="button" data-move="-1" aria-label="${ne?'अघिल्लो':'Previous match'}">‹</button>
+      <span>${zuIndex+1} / ${filtered.length}</span>
+      <button type="button" data-move="1" aria-label="${ne?'अर्को':'Next match'}">›</button>`:''}
+    </div>
+  </div>`;
+  if(root.dataset.card===html)return;
+  const focusMove=root.contains(document.activeElement)&&document.activeElement.dataset.move;
+  root.innerHTML=html;root.dataset.card=html;
+  if(focusMove)root.querySelector('[data-move="'+focusMove+'"]')?.focus({preventScroll:true});
+  root.onclick=e=>{
+    const btn=e.target.closest('button');if(!btn)return;
+    if(btn.dataset.move){
+      zuIndex=(zuIndex+Number(btn.dataset.move)+filtered.length)%filtered.length;zuRenderMatch();return;
+    }
+    const card=Array.from(document.querySelectorAll('.tcard')).find(c=>c.dataset.tname===t.name);
+    fbClose();
+    if(!card){location.assign('/events/');return;}
+    card.tabIndex=-1;card.focus({preventScroll:true});nmJump(t.name);
+  };
+}
+zuEl('zu-filters').onclick=e=>{
+  if(!e.target.dataset.mode)return;
+  zuMode=e.target.dataset.mode;zuIndex=0;zuRenderMatch();
+};
+
 /* Proactive nudge bubble -- shows once per tab session (sessionStorage, not
    localStorage: a returning visitor next session gets one fresh chance, this
    isn't meant to become a permanently-dismissed thing) if the chat hasn't
@@ -3455,17 +3588,19 @@ function dismissNudge(){
    zuluPublic() would give, not through its keyword matching. */
 function isSoloQuestion(q){return /^(?:solo br|solo br (?:entry|schedule|rules|prize|time)|(?:solo br )?\d{1,2} kills? solo br|solo br \d{1,2} kills?|solo br minimum players)[?!. ]*$/i.test(q.trim());}
 function soloAnswer(q){
- const match=q.match(/\b(\d{1,2})\s*kills?\b/i);
- const games=tourList().filter(t=>t.name.startsWith('JD Solo BR 28 · ')&&Date.parse(t.start)>Date.now()).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
- const ne=lang==='ne';
- const lines=[ne?'Solo BR • प्रवेश रु ३० • प्रति किल रु २८ • कम्तीमा २० योग्य खेलाडी चाहिन्छ।':'Solo BR • Rs 30 entry (30 points) • Rs 28 per verified kill. Room codes require 20 eligible players.'];
- lines.push(ne?'२० जना पुगेनन् भने खेल भोलि सर्छ। फेरि शुल्क लाग्दैन।':'Under 20? Your ticket moves to the next day at no extra cost. Check your ticket for the new time.');
- if(match&&+match[1]<=47){
-   const gross=28*Number(match[1]);
-   lines.push(ne?'पुरस्कार रु '+gross+' · प्रवेश शुल्कपछि रु '+(gross-30):match[1]+' kills = Rs '+gross+' gross · Rs '+(gross-30)+' after entry.');
- }
- lines.push(games.length?games.slice(0,7).map(t=>t.date+' · '+t.time+' · '+t.slots+' slots').join('\n'):(ne?'अहिले अर्को खेल देखिएको छैन।':'No upcoming Solo BR 28 game in the loaded schedule.'));
- return lines.join('\n');
+  const ne=lang==='ne',match=q.match(/\b(\d{1,2})\s*kills?\b/i);
+  if(match){
+    const n=Number(match[1]),gross=28*n;
+    if(n>47)return ne?'Solo BR 28 मा ४८ सिट छन्। ० देखि ४७ किल राख्नुहोस्।':'Solo BR 28 has 48 slots. Enter 0–47 kills.';
+    return ne?'Solo BR 28 · '+n+' प्रमाणित किलको रु '+gross+' · प्रवेश शुल्कपछि रु '+(gross-30):
+      'Solo BR 28 · '+n+' × Rs 28 = Rs '+gross+' gross · Rs '+(gross-30)+' after entry.';
+  }
+  const terms=ne?'Solo BR 28 · प्रवेश रु ३० · प्रति प्रमाणित किल रु २८। २० योग्य खेलाडी नपुगे उही टिकट अर्को दिन सर्छ। फेरि शुल्क लाग्दैन।':
+    'Solo BR 28 · Rs 30 entry. Each verified kill pays Rs 28. Below 20 eligible players, your ticket moves to the next day at no extra charge.';
+  if(!/schedule|time|^solo br[?!. ]*$/i.test(q))return terms;
+  const games=tourList().filter(t=>t.per_kill===28&&t.mode==='solo'&&!t.host);
+  const when=games.slice(0,/schedule/i.test(q)?7:1).map(t=>t.date+' · '+t.time).join('\n');
+  return terms+'\n\n'+(when||(ne?'अर्को खेलको समय जाँच्न सकिनँ।':'I can’t verify the next start time.'))+'\n/events/';
 }
 function soloProgress(t,reg){
  const ne=lang==='ne',n=_rosterLoaded?reg:0;
@@ -3475,9 +3610,11 @@ function soloProgress(t,reg){
  return `<div class="solo-progress"><strong>${t.postponed_from?(ne?'समय फेरियो · ':'Rescheduled · '):''}${count}</strong>
  <progress max="20" value="${Math.min(20,n)}" aria-label="${label}"></progress>
  <b>${label}</b><br>${rule}
- <button type="button" onclick="fbOpen();showSoloCalculator()">✦ ${ne?'पुरस्कार गणना':'Calculate kill rewards'}</button></div>`;
+ <button type="button" onclick="showSoloCalculator()">✦ ${ne?'पुरस्कार गणना':'Calculate kill rewards'}</button></div>`;
 }
 function showSoloCalculator(){
+ if(window.jdChat?.soloCalculator?.())return;
+ fbOpen();zuView(false);
  const box=document.getElementById('fb-msgs'),ne=lang==='ne';
  box.querySelector('.zu-calc')?.remove();
  const panel=document.createElement('section');panel.className='zu-calc';
@@ -3490,33 +3627,42 @@ function showSoloCalculator(){
    panel.querySelector('strong').textContent=n;
    panel.querySelector('output').textContent=ne?'पुरस्कार रु '+gross+' · शुल्कपछि रु '+(gross-30):'Rs '+gross+' gross · Rs '+(gross-30)+' after entry';
  };
- slider.oninput();box.appendChild(panel);fbScroll();
+ slider.oninput();box.appendChild(panel);fbScroll();slider.focus({preventScroll:true});
 }
 function fbChips(){
-  var defs=[['chipjoin','howjoin'],['chipwallet','wallet'],['chippay','payout'],['chiprules','rules'],['chippoints','scoring'],['chiphelp','contact']];
-  var wrap=document.createElement('div');wrap.className='fb-chips';
-  for(const label of ['Solo BR',lang==='ne'?'पुरस्कार गणना':'Kill calculator']){
-    const chip=document.createElement('button');chip.type='button';chip.className='fb-chip solo';chip.textContent=label;
-    chip.onclick=()=>{if(label!=='Solo BR'){showSoloCalculator();return;}fbMe(label);const reply=soloAnswer(label);fbBot(reply);zuluRemember(label,reply);};
-    wrap.appendChild(chip);
-  }
-  defs.forEach(function(d){
-    var b=document.createElement('button');b.type='button';b.className='fb-chip';b.textContent=zL(d[0]);
-    b.onclick=function(){
-      fbMe(zL(d[0]));
-      {
-        var txt=d[1]==='howjoin'?(zL('howjoin')+((typeof WHATSAPP_NUMBER==='string'&&WHATSAPP_NUMBER)?('\n'+zL('howjoinwa')):'')):zL(d[1]);
-        fbBot(txt);zuluRemember(zL(d[0]),txt);
-      }
+  const ne=lang==='ne';
+  const defs=[
+    ['calc',ne?'पुरस्कार गणना':'Kill calculator','M4 3h16v18H4z M8 7h8 M8 12h1m3 0h1m3 0h.2 M8 16h1m3 0h1m3 0h.2'],
+    ['howjoin',ne?'कसरी खेल्ने':'How to join','M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M14 6v2m0 3v2m0 3v2'],
+    ['prizesplit',ne?'पुरस्कार':'Prize rules','M7 4h10v5a5 5 0 0 1-10 0z M7 6H3q0 6 5 6m9-6h4q0 6-5 6 M12 14v5m-4 1h8'],
+    ['wallet',ne?'अंक लोड':'Load points','M4 6l13-3v4M4 7h16v13H4z M20 11h-6v5h6'],
+    ['scoring',ne?'अंक प्रणाली':'Scoring','M4 20v-6h5v6 M9 20V5h6v15 M15 20v-9h5v9M2 20h20'],
+    ['contact',ne?'सहयोग':'Support','M3 14v-3a9 9 0 0 1 18 0v5q0 5-8 5M3 12h4v6H3z M21 12h-4v6h4z']
+  ];
+  const wrap=zuEl('zu-answers');
+  wrap.replaceChildren();
+  for(const [key,label,path] of defs){
+    const b=document.createElement('button');
+    b.type='button';b.className='fb-chip';b.dataset.topic=key;
+    b.innerHTML=`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>${esc(label)}`;
+    b.onclick=()=>{
+      if(key==='calc'){showSoloCalculator();return;}
+      if(zuRequest||ZMODE!=='chat'){zuView(false);return;}
+      fbMe(label);
+      const text=zL(key);
+      fbBot(text);zuluRemember(label,text);
     };
     wrap.appendChild(b);
-  });
-  document.getElementById('fb-msgs').appendChild(wrap);
-  fbScroll();
+  }
 }
-function fbClose(){document.getElementById('fb-panel').classList.remove('open');document.getElementById('fab').style.display='';}
-function fbScroll(){var b=document.getElementById('fb-msgs');b.scrollTop=b.scrollHeight;}
-function fbBot(t){var m=document.createElement('div');m.className='fb-msg bot';m.textContent=t;document.getElementById('fb-msgs').appendChild(m);fbScroll();}
+function fbScroll(){const b=zuEl('fb-msgs');b.scrollTop=b.scrollHeight;}
+function fbBot(text){
+  const m=document.createElement('div');m.className='fb-msg bot';
+  zuEl('fb-msgs').appendChild(m);
+  zuluShow(m,text,false);
+  return m;
+}
+
 // An AI reply: site paths become tap buttons, plus 🔊 read-aloud once it has finished (chat.js helpers).
 function zuluShow(el,text,streaming){
   el.innerHTML='<span class="dm-zt">'+(typeof window.zuluRender==='function'?window.zuluRender(text):esc(text))+'</span>'+
@@ -3525,41 +3671,78 @@ function zuluShow(el,text,streaming){
   if(b)b.onclick=function(){var err=window.zuluSpeak(el.querySelector('.dm-zt').textContent,b);if(err&&!b.nextElementSibling){b.insertAdjacentHTML('afterend','<span class="dm-sayerr">'+esc(err)+'</span>');setTimeout(function(){var n=b.nextElementSibling;if(n)n.remove();},4000);}};
   fbScroll();
 }
-function fbMe(t){var m=document.createElement('div');m.className='fb-msg me';m.textContent=t;document.getElementById('fb-msgs').appendChild(m);fbScroll();}
-function fbSend(){var inp=document.getElementById('fb-input');var t=inp.value.trim();if(!t)return;inp.value='';fbMe(t);
-  if(ZMODE==='fb'){fbData.msg=t;ZMODE='fbc';setTimeout(function(){fbBot(zL('askc'));},300);return;}
+function fbMe(t){
+  zuView(false);
+  const m=document.createElement('div');m.className='fb-msg me';m.textContent=t;
+  zuEl('fb-msgs').appendChild(m);fbScroll();
+}
+function fbSend(){
+  const inp=zuEl('fb-input'),t=inp.value.trim();
+  if(!t||zuRequest)return;
+  inp.value='';fbMe(t);
+  if(ZMODE==='fb'){fbData.msg=t;ZMODE='fbc';fbBot(zL('askc'));return;}
   if(ZMODE==='fbc'){fbData.contact=/^(skip|no|nah)$/i.test(t)?'(not given)':t;ZMODE='chat';fbSubmit('feedback');return;}
-  setTimeout(function(){zuluRespond(t);},220);}
-function zuluRespond(q){
+  zuluRespond(t);
+}
+async function zuluRespond(q){
   if(typeof ZULU_PUBLIC_URL==='string'&&ZULU_PUBLIC_URL){zuluAsk(q);return;}
-  if(isSoloQuestion(q)){
+  const soloFollow=/^\s*(?:and |what about )?\d{1,2}\s*kills?[?.! ]*$/i.test(q)&&
+    /solo br|per verified kill|प्रति किल/i.test(zuluHist.at(-1)?.content||'');
+  if((isSoloQuestion(q)||soloFollow)&&(_lastData?._live||!/schedule|time|^solo br[?!. ]*$/i.test(q))){
     const answer=soloAnswer(q);fbBot(answer);zuluRemember(q,answer);return;
   }
-  var m=zuluPersonalMatch(q);
-  if(m){
-    if(m.async){
-      var th=document.createElement('div');th.className='fb-msg bot';th.textContent='…';document.getElementById('fb-msgs').appendChild(th);fbScroll();
-      m.fn().then(function(text){th.textContent=text;fbScroll();}).catch(function(){var a=zuluPublic(q);th.textContent=a.text;fbScroll();});
+  // Personal answers never enter the history sent to the AI.
+  const m=zuluPersonalMatch(q);
+  if(m&&!m.async){fbBot(m.fn());return;}
+  const a=m?null:zuluPublic(q);
+  const fixed=a&&(a.feedback||a.text===zL('secret')||/^(my (name|squad|team) is|call me)\s/i.test(q));
+  const quick=/^(?:hi+|hlo|hey|namaste|hello|thanks?|ty|ok|rules|how to join|wallet|prizes?|prize rules|payment|support|help|contact|scoring|points system|entry fee|schedule|upcoming matches|next match|slots)[?!. ]*$/i.test(q);
+  if(a&&!a.learn&&(fixed||(quick&&(_lastData?._live||!/entry|schedule|match|slots/i.test(q))&&(!zuluHist.length||/^(?:thanks?|ok|ty|hi+|hey|hello)\b/i.test(q))))){
+    fbBot(a.text);zuluRemember(q,a.text);if(a.feedback)ZMODE='fb';return;
+  }
+  const req=zuRequest=new AbortController();
+  const timer=setTimeout(()=>req.abort(),30000);
+  const th=document.createElement('div');
+  th.className='fb-msg bot zu-wait';
+  th.textContent=lang==='ne'?'जवाफ तयार हुँदैछ…':'ZULU is typing…';
+  zuEl('z-send').disabled=true;
+  zuEl('fb-msgs').appendChild(th);fbScroll();
+  const active=()=>zuRequest===req&&th.isConnected;
+  try{
+    const reply=await Promise.race([
+      m?m.fn():zuluAiReply(q,t=>{
+        if(!active()||req.signal.aborted)return;
+        th.classList.remove('zu-wait');zuluShow(th,t,true);
+      },req.signal),
+      new Promise(resolve=>req.signal.addEventListener('abort',()=>resolve(null),{once:true}))
+    ]);
+    if(!active())return;
+    if(reply){
+      zuluShow(th,reply,false);
+      if(!m)zuluRemember(q,reply);
       return;
     }
-    fbBot(m.fn());return;
+  }catch(e){
+    // An interrupted stream can be retried. Never persist a partial answer.
+  }finally{
+    clearTimeout(timer);
+    if(active()){
+      th.classList.remove('zu-wait');zuRequest=null;zuEl('z-send').disabled=false;
+    }
   }
-  var a=zuluPublic(q);
-  // Short questions and the fixed flows (private-topic refusal, feedback, "my name is")
-  // keep the instant built-in answer. Anything else goes to the online AI, which knows
-  // the same facts plus the live schedule and this chat's history; the built-in answer
-  // is the fallback if the AI is unavailable.
-  var fixed=a.feedback||a.text===zL('secret')||/(my (name|squad|team) is|call me)/i.test(q);
-  var shortQ=q.trim().split(/\s+/).length<=3&&!/(next|slot|seat|space|full|when|kahile|kati|tournament|match|winner|won|result)/i.test(q);
-  if(!a.learn&&(fixed||shortQ)){fbBot(a.text);zuluRemember(q,a.text);if(a.feedback)ZMODE='fb';return;}
-  // If the AI call fails (no key, quota, outage) the built-in answer is shown instead, and
-  // an unanswerable question still gets logged as a ticket, so nothing just vanishes.
-  var th=document.createElement('div');th.className='fb-msg bot';th.textContent='…';document.getElementById('fb-msgs').appendChild(th);fbScroll();
-  zuluAiReply(q,function(t){zuluShow(th,t,true);}).then(function(reply){
-    if(reply){zuluShow(th,reply,false);zuluRemember(q,reply);}
-    else{th.textContent=a.text;if(a.learn)logLearn('question',q,a.ticket);zuluRemember(q,a.text);}
-    fbScroll();
-  });
+  if(!th.isConnected)return;
+  const fallback=a&&!a.learn&&a.text;
+  th.textContent=fallback||(lang==='ne'?'जवाफ आउन सकेन। फेरि प्रयास गर्नुहोस्।':'I couldn’t get a reply. Try again when you’re connected.');
+  const retry=document.createElement('button');
+  retry.className='zu-retry';retry.type='button';
+  retry.textContent=lang==='ne'?'फेरि सोध्नुहोस्':'Try again';
+  retry.onclick=()=>{
+    if(zuRequest||ZMODE!=='chat')return;
+    if(th===zuEl('fb-msgs').lastElementChild)th.remove();
+    else {retry.remove();fbMe(q);}
+    zuluRespond(q);
+  };
+  th.appendChild(retry);fbScroll();
 }
 // For the ZULU chat in 💬 Messages (chat.js), which replaces this panel for logged-in
 // players: the same built-in answers as zuluRespond() — personal ones (your room ID, your
@@ -3586,18 +3769,32 @@ function zuluRemember(q,reply){zuluHist.push({role:'user',content:String(q).slic
 // and zuluPublic()'s keyword table both come up empty, so this never competes with the
 // free, instant, deterministic answers for anything already known. Returns null (not a
 // thrown error) on any failure so the caller can fall back to the ticket-log behavior.
-async function zuluAiReply(q,onText){
+async function zuluAiReply(q,onText,signal){
   try{
-    if(typeof window.zuluFetch==='function')return await window.zuluFetch({message:q,lang:lang,history:zuluHist},onText);   // word by word (chat.js)
-    const res=await fetch(EDGE_FN_BASE+'/zulu-ai-reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lang,history:zuluHist})});
+    if(typeof window.zuluFetch==='function')return await window.zuluFetch({message:q,lang:lang,history:zuluHist},onText,undefined,signal);   // word by word (chat.js)
+    const res=await fetch(EDGE_FN_BASE+'/zulu-ai-reply',{signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:q,lang:lang,history:zuluHist})});
     if(!res.ok)return null;
     const d=await res.json();
     return d.reply||null;
   }catch(e){return null;}
 }
-function tourList(){var d=_lastData||{};return (d.tournaments||[]).filter(function(t){var s=t.status||'upcoming';return s!=='completed'&&s!=='cancelled';});}
-function scheduleInfo(){var ts=tourList();var ne=(lang==='ne');if(!ts.length)return ne?'\u0905\u0939\u093F\u0932\u0947 \u0915\u0941\u0928\u0948 \u0924\u094B\u0915\u093F\u090F\u0915\u094B \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E \u091B\u0948\u0928 \u2014 Discord \u0939\u0947\u0930\u094D\u0926\u0948 \u0917\u0930\u094D\u0928\u0941\u0939\u094B\u0938\u094D!':"No tournaments scheduled right now \u2014 keep an eye on the Discord!";var head=ne?'\u0906\u0917\u093E\u092E\u0940 \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E:':"Here's what's coming up:";var lines=ts.slice(0,4).map(function(t){var meta=[];if(t.date)meta.push(t.date);if(t.time)meta.push(t.time);if(t.prize)meta.push((ne?'\u0907\u0928\u093E\u092E ':'Prize ')+t.prize);if((t.status||'')==='live')meta.push(ne?'\u2022 \u0905\u0939\u093F\u0932\u0947 \u0932\u093E\u0907\u092D':'\u2022 LIVE now');return '\u2022 '+(t.name||'Tournament')+(meta.length?(' \u2014 '+meta.join(' \u00b7 ')):'');});return head+'\n'+lines.join('\n');}
-function slotsInfo(){var ts=tourList();var ne=(lang==='ne');var t=ts[0];if(!t)return ne?'\u0905\u0939\u093F\u0932\u0947 \u0926\u0930\u094D\u0924\u093E \u0916\u0941\u0932\u093E \u091B\u0948\u0928\u0964':"No open registrations right now.";var reg=(t.registered!=null?t.registered:0),sl=(t.slots!=null?t.slots:'?');return (t.name||'The next tournament')+': '+reg+'/'+sl+(ne?' \u091F\u093F\u092E \u0926\u0930\u094D\u0924\u093E \u092D\u0907\u0938\u0915\u0947\u0964':' teams registered.');}
+function tourList(){
+  const now=Date.now();
+  if(!_lastData?._live)return [];
+  return (_lastData.tournaments||[]).filter(t=>(t.status||'upcoming')==='upcoming'&&!t.winner&&Date.parse(t.start)>now)
+    .sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+}
+function scheduleInfo(){
+  const ts=tourList(),ne=lang==='ne';
+  if(!ts.length)return ne?'अर्को खेल हेर्नुहोस् /events/':'No upcoming games in the loaded schedule. Check /events/';
+  return ts.slice(0,4).map(t=>[t.name,t.date,t.time,t.entry,prizeShown(t)].filter(Boolean).join(' · ')).join('\n')+'\n/events/';
+}
+function slotsInfo(){
+  const t=tourList()[0],ne=lang==='ne';
+  if(!t||!_rosterLoaded||!t.slots)return ne?'खाली स्थान जाँच्न /events/ हेर्नुहोस्।':'Check available spots in /events/';
+  const n=(_liveRoster.get(t.name)||[]).length;
+  return t.name+' · '+n+'/'+t.slots+(ne?' दर्ता।':' registered.');
+}
 function leaderInfo(){var d=_lastData||{};var ne=(lang==='ne');var B=d.bo3;var rows=(B&&B.published&&B.teams&&B.teams.length)?bo3Standings(B):[];if(!rows.length)return ne?'\u0905\u0939\u093F\u0932\u0947\u0938\u092E\u094D\u092E \u0928\u0924\u093F\u091C\u093E \u092A\u094D\u0930\u0915\u093E\u0936\u093F\u0924 \u091B\u0948\u0928\u0964':"No results published yet.";var hint=ne?'\n\n(\u0915\u093F\u0932 \u0967 \u0905\u0919\u094D\u0915 + \u0938\u094D\u0925\u093E\u0928: \u0967\u0932\u094B 12 \u00B7 \u0968\u0932\u094B 9 \u00B7 \u0969\u0932\u094B 6 \u00B7 \u096A\u0925\u094D\u0925\u094B 5 \u00B7 \u096B\u0925\u094D\u0925\u094B 4 \u00B7 \u096C\u0925\u094D\u0925\u094B 3 \u00B7 \u096D\u0925\u094D\u0925\u094B 2 \u00B7 \u096E\u0925\u094D\u0925\u094B 1)':'\n\n(1 pt/kill + placement: 1st 12 \u00B7 2nd 9 \u00B7 3rd 6 \u00B7 4th 5 \u00B7 5th 4 \u00B7 6th 3 \u00B7 7th 2 \u00B7 8th 1)';return (ne?'\u092C\u0947\u0938\u094D\u091F-\u0905\u092B-\u0969 \u0928\u0924\u093F\u091C\u093E:':'Best-of-3 standings:')+'\n'+rows.map(function(x){return x.rank+'. '+(x.team||'')+' \u2014 '+(x.totalPts||0)+(ne?' \u0905\u0919\u094D\u0915':' pts');}).join('\n')+hint;}
 function tourField(f,none){var t=tourList()[0];if(!t||!t[f])return none;return (t.name||'The next tournament')+': '+t[f];}
 
@@ -3705,7 +3902,7 @@ async function seasonKillLeaderInfo(){
   }catch(e){return ne?'अहिले जाँच्न सकिएन।':"Couldn't check that right now.";}
 }
 function zuluPublic(q){var s=q.toLowerCase();
-  var nm=q.match(/(?:my (?:name|squad|team) is|i am|i'?m|call me)\s+([\w][\w\- ]{1,22})/i);
+  var nm=q.match(/^(?:my (?:name|squad|team) is|call me)\s+([\w][\w\- ]{1,22})/i);
   if(nm){var name=nm[1].trim();pset(name);return {text:zL('nameset',name)};}
   if(/(phase|factory|chemical|business plan|business model|strateg|future plan|road ?map|expansion|manufactur|\binvest|profit|revenue|estate|jhalari|empire|product line|\bcrore\b|\blakh\b|jd silk|jd fresh)/.test(s))return {text:zL('secret')};
   if(/(feedback|complain|complaint|\bbug\b|issue|problem|suggest|report|broke|not working|doesn'?t work)/.test(s))return {text:zL('fbprompt'),feedback:true};
@@ -3759,7 +3956,7 @@ function fbDone(ticket){fbBot(zL('sent',ticket));}
 function fbSubmit(kind){var stamp=new Date().toLocaleString();var ticket=genTicket();var msg='Message: '+fbData.msg+'\nWhen: '+stamp;
   deliverFeedback({ticket:ticket,kind:kind||'feedback',who:pget()||'visitor',contact:fbData.contact,message:msg}).then(function(){fbDone(ticket);}).catch(function(){fbFallback(ticket);});}
 function fbFallback(ticket){fbBot(zL('mail'));var body=encodeURIComponent("Ticket: "+ticket+"\nFeedback: "+fbData.msg+"\nContact: "+fbData.contact);setTimeout(function(){window.location.href="mailto:"+FEEDBACK_EMAIL+"?subject="+encodeURIComponent("JD Arena feedback ["+ticket+"]")+"&body="+body;},700);}
-document.getElementById('fb-input').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();fbSend();}});
+document.getElementById('fb-input').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();fbSend();}});
 zChrome();
 setTimeout(showNudge,13000);
 // "Rs paid to players": prize money credited to players' wallets so far (payout_stats.sql, totals only)

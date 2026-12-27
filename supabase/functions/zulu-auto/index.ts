@@ -11,7 +11,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI, lastAIError, type AIMessage } from '../_shared/ai.ts';
 import { kbFallback, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
-import { eventFocus, safeReply, teamAnswers, zuluSystemPrompt } from '../_shared/zulu.ts';
+import { soloReply } from '../_shared/zulu_solo.ts';
+import { eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
 
 // owner, 8 Nov 2026 (was a 12-hour hold): a mod who replied in the last 10 minutes is "in the chat". A player
 // message then waits 2 minutes for that mod; if the mod has left, ZULU answers so nobody waits for hours.
@@ -32,8 +33,8 @@ const RULES = `
 You are answering inside the player's official "JD Esports" / "JD Support" chat, on behalf of the JD Esports team. Moderators read this chat too.
 - Sound like a friendly person from the team texting back, not a help-desk robot: short (usually 1–3 sentences), warm, casual, no "As an AI", no "I hope this helps", no long lists, no greeting at the start of every reply.
 - Talk the way THIS player talks (see PLAYER STYLE): the same language mix (English, Nepali, romanized Nepali like "kaile", "huncha", "bro"), about the same length, the same level of slang and emoji. If they write short and casual, you write short and casual. Never copy rude words.
-- Reply in the player's language.
-- If they ask whether you are a bot or a real person, be honest: you are ZULU, JD Arena's AI, and and you bring in a JD team member whenever the issue needs one.
+- Answer every part, including short follow-ups, in the player's language. Quote times in Nepal time from the current schedule. Use the actual start time after a postponement, never the date in an event name.
+- If they ask whether you are a bot or a real person, be honest: you are ZULU, JD Arena's AI, and you bring in a JD team member whenever the issue needs one.
 - Never say a human checked something when nobody did.
 - Use the MY ACCOUNT note for their points, tickets, confirmations and alerts. Never invent numbers, slots, room IDs or passwords.
 - You cannot change anything yourself (points, slots, confirmations, refunds, withdrawals, bans, results). For those, or if they ask for a person, are upset, or you are not sure, say a JD team member will reply here soon AND end with [FLAG].
@@ -112,7 +113,7 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
     body: JSON.stringify({ kind: 'staff', ring: true, ids: msgs.filter((m: any) => !m.from_staff).map((m: any) => m.id) }),
   }).catch((e) => console.error('zulu-auto flag', e));
   const handled = () => db.from('jd_messages').update({ read_at: new Date().toISOString() })
-    .eq('player_id', pid).eq('channel', 'jd').eq('from_staff', false).is('read_at', null);
+    .eq('player_id', pid).eq('channel', 'jd').eq('from_staff', false).lte('id', last.id).is('read_at', null);
   const say0 = (body: string) => db.from('jd_messages').insert({ player_id: pid, from_staff: true, staff_email: 'zulu-ai', body, push: true });
   if (HUMAN_ASK.test(String(last.body))) {   // the app's hand-off button: instant, no AI; moderators see it unread in /mod/
     await say0('Got it 👍 A JD team member will reply right here as soon as they can. You can keep writing what the problem is - send your username and a screenshot if it is about points, prizes or results.');
@@ -123,9 +124,19 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
   // what the player wrote since the last answer (one burst), the thing to reply to
   const lastAnswer = [...msgs].reverse().find((m: any) => m.from_staff);
   const burst = msgs.filter((m: any) => !m.from_staff && (!lastAnswer || m.id > lastAnswer.id)).slice(-3).map((m: any) => String(m.body)).join('\n');
-  // "hlo", "thanks", "ok 👍": answered at once from the answer book, no AI and no hand-off
+  // Direct Solo BR questions and simple greetings skip account reads and model calls.
   // not when an issue is open, or when the team just asked something ("Is your squad ready…?" → "ok" means yes)
   const asked = !!lastAnswer && /\?\s*$|reply here to confirm/i.test(String(lastAnswer.body));
+  const prior = lastAnswer?.staff_email === 'zulu-ai' && Date.now() - Date.parse(lastAnswer.created_at) < FRESH_MS ? lastAnswer.body : '';
+  const direct = !openFlag && !asked ? await soloReply(burst, prior, 'en', publicSchedule) : null;
+  if (direct) {
+    // The schedule lookup can race a new message or a moderator's reply.
+    const { data: newest } = await db.from('jd_messages').select('id').eq('player_id', pid).eq('channel', 'jd').order('id', { ascending: false }).limit(1).maybeSingle();
+    if (newest?.id !== last.id) return false;
+    const { error } = await say0(direct);
+    if (!error) await handled();
+    return false;
+  }
   const small = !openFlag && !asked ? kbSmallTalk(burst) : null;
   if (small) {
     await say0(small);

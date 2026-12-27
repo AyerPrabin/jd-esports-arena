@@ -17,7 +17,8 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI, lastAIError, streamGemini, streamOpenAICompat, type AIMessage } from '../_shared/ai.ts';
 import { kbFallback, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
-import { contextVersion, eventFocus, safeReply, teamAnswers, zuluSystemPrompt } from '../_shared/zulu.ts';
+import { soloReply } from '../_shared/zulu_solo.ts';
+import { contextVersion, eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -68,7 +69,7 @@ const MOD_PANEL = `MOD PANEL (jdesport.co.uk/mod/ — sign in with the same acco
 - Squads: set Playing to Yes for squads that confirmed; WhatsApp button sends a ready reminder; Remove a squad that never confirms (waitlist moves up by itself); "Give slot" / "+ Add squad"; "Replace unconfirmed" swaps no-shows for waitlisted squads.
 - Room code: type Room ID and password, tap "Send room code" about 5 minutes before start. Only squads in a slot get it. If you remove a squad after sending, change the password and send again.
 - Notification: pick a template or write one, "Send notification" — goes only to squads in that event, never everyone.
-- Results: type each squad's points per match, tap "Publish standings" after each match so the live leaderboard updates. After the last match tap "Finish & pay prizes": sets the winner, marks the event finished, saves the all-time leaderboard and pays prizes into winners' wallets (prizes go in the "Prizes" boxes; only registered squads, never more than the prize pool, each squad once, all logged for the admin).
+- Results: for JD Solo BR 28, enter and check each player's verified kills in the Mod panel before Finish & pay. Rewards are calculated from kills, never a top-three split. For normal placement events, type each squad's points per match, tap "Publish standings" after each match so the live leaderboard updates. After the last match tap "Finish & pay prizes": sets the winner, marks the event finished, saves the all-time leaderboard and pays prizes into winners' wallets (prizes go in the "Prizes" boxes; only registered squads, never more than the prize pool, each squad once, all logged for the admin).
 - Chats (JD team only): Message a squad or type @username; players see "JD Esports" with a tick, never the mod's name or email.
 - Mods can't change points balances, bans, withdrawals or other events' settings — those stay with the admin.`;
 
@@ -103,12 +104,12 @@ Deno.serve(async (req: Request) => {
   } catch {
     return new Response('Bad JSON', { status: 400, headers: CORS_HEADERS });
   }
-  const message = String(payload.message || '').trim().slice(0, 500); // cap input length -- keeps prompts (and quota use) small
-  const lang = payload.lang === 'ne' ? 'ne' : 'en';
+  const message = String(payload?.message || '').trim().slice(0, 500); // cap input length -- keeps prompts (and quota use) small
+  const lang = payload?.lang === 'ne' ? 'ne' : 'en';
   // Last few turns of THIS chat (sent by the browser) so follow-ups like "and the entry
   // fee?" make sense. Capped hard: 12 turns x 500 chars. Player-typed text, so it only ever
   // goes in as conversation turns, never into the system prompt.
-  const history: AIMessage[] = (Array.isArray(payload.history) ? payload.history : [])
+  const history: AIMessage[] = (Array.isArray(payload?.history) ? payload.history : [])
     .slice(-12)
     .filter((h: any) => h && (h.role === 'user' || h.role === 'assistant') && typeof h.content === 'string' && h.content.trim())
     .map((h: any) => ({ role: h.role, content: String(h.content).slice(0, 500) }));
@@ -125,15 +126,9 @@ Deno.serve(async (req: Request) => {
   // so it appears word by word. Everyone else (Discord bot, @zulu in chats, old cached pages)
   // keeps getting the JSON {reply} as before. Limits and caps answer JSON in both modes.
   const stream = payload.stream === true;
-  // "hlo", "thanks", "ok": answered at once from the answer book (no AI, no quota, never a wrong old topic)
-  const solo = message.match(/^(?:solo br (?:entry|prize|rules|minimum players|per kill)|solo br (\d{1,2}) kills?|([0-9]{1,2}) kills? solo br)[?!. ]*$/i);
-  if(solo){
-    const n=Number(solo[1]||solo[2]);
-    const terms=lang==='ne'?'प्रवेश रु ३०। प्रति किल रु २८। २० जना नपुगे खेल अर्को दिन सर्छ र फेरि शुल्क लाग्दैन।':'Solo BR costs Rs 30. Each verified kill earns Rs 28. Below 20 eligible players, your ticket moves to the next day with no new fee.';
-    const reward=n<=47?(lang==='ne'?' पुरस्कार रु '+28*n+'। शुल्कपछि रु '+(28*n-30):' '+n+' kills = Rs '+28*n+' gross, Rs '+(28*n-30)+' after entry.'):'';
-    return stream?text(terms+reward):json({reply:terms+reward,provider:'kb'});
-  }
   const prev = history[history.length - 1];
+  const solo = await soloReply(message, prev?.role === 'assistant' ? prev.content : '', lang, publicSchedule);
+  if (solo) return stream ? text(solo) : json({ reply: solo, provider: 'kb' });
   const small = prev?.role === 'assistant' && /\?\s*$/.test(prev.content) ? null : kbSmallTalk(message);
   if (small) return stream ? text(small) : json({ reply: small, provider: 'kb' });
   // when every AI model fails, the answer book's checked answer is sent instead of nothing

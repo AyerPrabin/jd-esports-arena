@@ -38,7 +38,7 @@
   var PAGE = document.getElementById('chat-page');
 
   var css = document.createElement('link');
-  css.rel = 'stylesheet'; css.href = '/chat.css?v=18';
+  css.rel = 'stylesheet'; css.href = '/chat.css?v=19';
   document.head.appendChild(css);
 
   var NE = false;
@@ -358,6 +358,15 @@
   function setUser(u) {
     var id = u ? u.id : null;
     if (id === me) return;
+    resetZulu();
+    if (me) {
+      if (isOpen && id && !PAGE) close(true);
+      try { localStorage.removeItem(lk('jd_zulu_dm')); } catch (e) {}
+      $('dm-msgs').textContent = ''; $('dm-chips').textContent = ''; $('dm-foot').textContent = '';
+      $('dm-list').textContent = ''; $('dm-th-av').textContent = ''; $('dm-th-name').textContent = ''; $('dm-th-st').textContent = ''; $('dm-pin').textContent = '';
+      $('dm-thread').classList.remove('on'); $('dm-home').classList.add('on');
+      closeSheet(); stopThread();
+    }
     if (me && !id) {   // signed out: nothing personal stays on this device (incl. offline chat photos/videos)
       LS.clear();
       try { caches.delete('jd-chat-media'); } catch (e) {}
@@ -630,7 +639,9 @@
   }
 
   async function loadOverview() {
+    var uid = me;
     var r = await Promise.all([SB.rpc('chat_overview'), SB.rpc('chat_threads'), SB.rpc('host_chat_list')]);
+    if (uid !== me) return;
     hostChats = (r[2] && r[2].data) || [];
     if (r[0].error) { if (!ov) $('dm-list').innerHTML = '<div class="dm-empty">Couldn\'t load your chats. Check your connection.</div>'; return; }
     ov = r[0].data || { friends: [], incoming: [], outgoing: [], blocked: [] };
@@ -643,6 +654,7 @@
   // ── "ZULU suggests": next steps picked from your own data (no AI quota used) ──
   async function loadRecs() {
     if (!ov || !th) return;
+    var uid = me;
     if (recs && Date.now() - recAt < 60000) return;
     recAt = Date.now();
     var out = [], online = ov.friends.filter(function (f) { return f.online; });
@@ -667,6 +679,7 @@
       if (forMe.length) out.unshift({ ic: '🎯', t: forMe[0].creator_name + ' challenged you', s: forMe[0].mode + ' · ' + forMe[0].stake + ' pts each', href: '/challenges/' });
       else if (open.length) out.push({ ic: '🔥', t: open.length + ' open challenge' + (open.length > 1 ? 's' : '') + ' in the lobby', s: 'Accept one and win JD points', href: '/challenges/' });
     } catch (e) {}
+    if (uid !== me || !th || !ov) return;
     if (online.length) { var f = online[0]; out.push({ ic: '🟢', t: nameOf(f) + ' is online', s: 'Challenge them to a 1v1', href: '/challenges/?invite=' + encodeURIComponent(f.username || '') }); }
     if (!ov.friends.length) out.push({ ic: '🤝', t: 'Add your teammates', s: 'Search their username above', go: function () { $('dm-add-in').focus(); } });
     else if (!th.groups.length) out.push({ ic: '👥', t: 'Make a squad chat', s: 'Plan matches with your Clash Squad team', go: function () { newSquadSheet(); } });
@@ -773,7 +786,7 @@
       '<span class="dm-prev"><span>' + esc(prev) + '</span>' + (n ? '<span>· ' + short(n.created_at) + '</span>' : '') + '</span></span>' + dot + '</button>';
   }
   function zuluRow() {
-    var z = store.get('jd_zulu_dm') || [], last = z[z.length - 1], n = null;
+    var z = store.get(lk('jd_zulu_dm')) || [], last = z[z.length - 1], n = null;
     if (zf[0]) n = { title: String(zf[0].body).split('\n')[0], created_at: zf[0].created_at };
     var active = cur && cur.kind === 'zulu' ? ' active' : '';
     var useN = n && (!last || new Date(n.created_at) > new Date(last.at || 0));
@@ -1068,6 +1081,7 @@
     else foot = composer(T('typePh'), 500);
     $('dm-foot').innerHTML = foot;
     chipFor = null;
+    if (p.kind === 'jd' && MERGED) jdChips();
     if (p.kind === 'zulu') chips(['👋 Hey ZULU!', '🪙 How many points do I have?', '🎮 When is my next match?', '🏆 Next tournament?', '🎯 Free Fire tips', '😂 Tell me a gaming joke']);
     var inp = $('dm-in');
     if (inp) {
@@ -1119,6 +1133,49 @@
   function chips(list, extra) {
     setChips('<div class="dm-chips">' + (extra || '') + list.map(function (t) { return '<button type="button">' + esc(t) + '</button>'; }).join('') + '</div>');
   }
+  // Signed-in ZULU shares the JD support thread. Only Send posts a question to staff.
+  function jdChips() {
+    var last = msgs[msgs.length - 1], ai = last && last.kind === 'ai';
+    var key = 'jd|' + (ai ? last.id : 'start');
+    if (chipFor === key) return;
+    chipFor = key;
+    var suggested = NE ? ['मेरो अर्को खेल कहिले हो?', 'मेरो अंक कति छ?', 'रुम आइडी कहिले पाउँछु?']
+      : ai ? zuluFollowups('', last.body).map(function (q) { return q.replace(/^\S+\s/, ''); })
+      : ['When is my next match?', 'How many points do I have?', 'When do I get the room ID?'];
+    setChips('<div class="dm-chips dm-zu-actions" role="group" aria-label="' + (NE ? 'ZULU विकल्प' : 'ZULU shortcuts') + '">' +
+      '<button type="button" data-zu-calc="1">✦ ' + (NE ? 'किल गणना' : 'Kill calculator') + '</button>' +
+      '<a href="/events/">' + (NE ? 'खेल र टिकट' : 'Events &amp; tickets') + '</a>' +
+      suggested.map(function (q) {
+        return '<button type="button" data-zu-draft="1">' + esc(q) + '</button>';
+      }).join('') + '</div>');
+  }
+
+  // Same terms as the homepage calculator. This sheet runs on-device even when offline.
+  function soloCalculator() {
+    if (!me) return false;
+    if (!isOpen || !cur || cur.kind !== 'jd') openJd();
+    sheet('<section class="dm-zu-calc" role="dialog" aria-labelledby="dm-zu-title">' +
+      '<button type="button" class="dm-ib" data-a="close" aria-label="' + (NE ? 'बन्द गर्नुहोस्' : 'Close') + '">' + ICON.x + '</button>' +
+      '<h3 id="dm-zu-title">Solo BR · ' + (NE ? 'किल गणना' : 'Kill calculator') + '</h3>' +
+      '<p>' + (NE ? 'प्रति प्रमाणित किल रु २८ · प्रवेश रु ३०' : 'Rs 28 per verified kill · Rs 30 entry') + '</p>' +
+      '<label for="dm-zu-kills">' + (NE ? 'किल' : 'Kills') + '<strong id="dm-zu-count"></strong></label>' +
+      '<input type="range" id="dm-zu-kills" min="0" max="47" step="1" value="3">' +
+      '<output for="dm-zu-kills" aria-live="polite" aria-atomic="true">' +
+      '<span>' + (NE ? 'पुरस्कार' : 'Reward') + '<b id="dm-zu-gross"></b></span>' +
+      '<span>' + (NE ? 'शुल्कपछि' : 'After entry') + '<b id="dm-zu-net"></b></span></output>' +
+      '<p>' + (NE ? 'यो अनुमान हो। २० योग्य खेलाडी नपुगे टिकट अर्को दिन सर्छ।' : 'Estimate only. Below 20 eligible players, the ticket moves to the next day at no extra charge.') + '</p>' +
+      '<a class="dm-opt" href="/events/">' + (NE ? 'खेल र टिकट हेर्नुहोस्' : 'View events &amp; tickets') + ' →</a></section>');
+    var input = $('dm-zu-kills');
+    input.oninput = function () {
+      var reward = Number(input.value) * 28;
+      $('dm-zu-count').textContent = input.value;
+      $('dm-zu-gross').textContent = 'Rs ' + reward;
+      $('dm-zu-net').textContent = (reward < 30 ? '−' : '') + 'Rs ' + Math.abs(reward - 30);
+    };
+    input.oninput();
+    input.focus({ preventScroll: true });
+    return true;
+  }
   // quick replies that fit the last message you got (instant, no AI), then ✨ for AI ideas
   function smartReplies(last, kind) {
     var b = String(last || '').toLowerCase(), out = [];
@@ -1142,7 +1199,7 @@
     if (p.kind === 'host') { setChips(''); return; }
     if (p.kind === 'jd') {
       if (MERGED) {   // ZULU answers; it brings in the JD team itself when the issue is big (zulu-auto [FLAG])
-        if (msgs.length) setChips(''); else chips(['🏆 Next tournament?', '🪙 How many points do I have?', 'Room ID problem 🎮', 'Our squad is ready ✅']);
+        jdChips();
         return;
       }
       if (msgs.length) $('dm-chips').innerHTML = ''; else chips(['Hi JD team 👋', 'Our squad is ready ✅', 'I need help with points 🪙', 'Room ID problem 🎮']);
@@ -1175,6 +1232,20 @@
   $('dm-chips').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     var inp = $('dm-in');
+    if (b.dataset.zuRetry && cur && cur.kind === 'zulu') {
+      var hist = store.get(lk('jd_zulu_dm')) || [], last = hist[hist.length - 1];
+      if (!last || !last.retry || hist.length < 2 || zuluAsking) return;
+      var question = hist[hist.length - 2];
+      if (question.role !== 'user') return;
+      store.set(lk('jd_zulu_dm'), hist.slice(0, -2));
+      b.disabled = true; askZulu(question.content); return;
+    }
+    if (b.dataset.zuCalc) { soloCalculator(); return; }
+    if (b.dataset.zuDraft && inp) {
+      // Preserve the player's own draft, including while a reply is arriving.
+      if (!inp.value.trim()) { inp.value = b.textContent; inp.dispatchEvent(new Event('input')); }
+      inp.focus(); return;
+    }
     if (b.dataset.ai) { aiIdeas(b); return; }
     if (b.dataset.back) { smartChips(true); return; }
     if (b.dataset.zulu || b.dataset.fill) {
@@ -1266,7 +1337,7 @@
     msgs.forEach(function (m) { if (typeof m.id === 'number' && !m.recheck) newest = Math.max(newest, m.id); });
     var delta = !first && newest > 0 && (++ticks % 12 !== 0);
     var r = await fetchPage(p, null, delta ? newest : null);
-    if (cur !== p || r.error || (sending && !first)) return;
+    if (cur !== p || r.error || (sending && (!first || p.kind === 'jd'))) return;
     var rows = (r.data || []).slice().reverse();
     if (delta && !rows.length) { smartChips(false); return; }   // nothing new: no render, no save
     if (first || (delta && rows.length >= 60)) {   // a gap bigger than one page: start from the newest page
@@ -1274,7 +1345,7 @@
       var kept = msgs.filter(function (m) { return typeof m.id === 'number'; }), lo = rows.length ? rows[0].id : 0;
       // opening: the phone's older messages stay in front of the fresh page when the two overlap (no gap)
       var older = first && lo && kept.length && kept[kept.length - 1].id >= lo ? kept.filter(function (m) { return m.id < lo; }) : [];
-      msgs = older.concat(rows, first ? [] : msgs.filter(function (m) { return typeof m.id !== 'number'; }));
+      msgs = older.concat(rows, msgs.filter(function (m) { return typeof m.id !== 'number' && (!first || m.failed); }));
     } else {
       var byId = {}, edited = false; rows.forEach(function (m) { byId[m.id] = m; });
       msgs.forEach(function (m) {
@@ -1284,10 +1355,13 @@
         if (m.recheck) { delete m.recheck; if (x.body !== m.body) { m.body = x.body; edited = true; } }   // rule 9: as stored
       });
       var fresh = rows.filter(function (m) { return m.id > newest && !msgs.some(function (x) { return x.id === m.id; }); });
-      fresh.forEach(function (m) { m.fresh = true; if (m.kind === 'ai') zuluWait = null; });
+      fresh.forEach(function (m) { m.fresh = true; });
       var local = msgs.filter(function (m) { return typeof m.id !== 'number'; });
       msgs = msgs.filter(function (m) { return typeof m.id === 'number'; }).concat(fresh, local);
     }
+    if (zuluWait && zuluWait.key === p.kind + p.id && rows.some(function (m) {
+      return !m.mine && m.id > zuluWait.id && (m.kind === 'ai' || p.kind === 'jd');
+    })) zuluWait = null;
     var s = msgs.map(function (m) { return m.id + (m.read_at ? 'r' : '') + (m.failed ? 'f' : ''); }).join(',') + (edited ? '*' + Date.now() : '') + (ginfo ? '|' + ginfo.members.map(function (x) { return x.read; }).join(',') : '');
     if (zuluWait && Date.now() > zuluWait.until) { zuluWait = null; s += '~'; }
     if (first || s !== sig) { sig = s; renderMsgs(first); saveThread(p); }
@@ -1418,7 +1492,7 @@
       else if (i === lastMine && i === list.length - 1 && p.kind !== 'zulu') h += '<div class="dm-seen">' + seenLine(m) + '</div>';
       m.fresh = false;
     }
-    if ((p.kind === 'zulu' && zuluBusy) || (zuluWait && zuluWait.key === p.kind + p.id && Date.now() < zuluWait.until)) h += '<div class="dm-line them head tail">' + zuluAv('xs') + '<div class="dm-b dm-typing"><i></i><i></i><i></i></div></div>';
+    if ((p.kind === 'zulu' && zuluBusy) || (zuluWait && zuluWait.key === p.kind + p.id && Date.now() < zuluWait.until)) h += '<div class="dm-line them head tail">' + zuluAv('xs') + '<div class="dm-b dm-typing" role="status"><i></i><i></i><i></i><span>' + (NE ? 'उत्तर पर्खिँदै…' : 'Waiting for a reply…') + '</span></div></div>';
     // keep loaded photos/videos (and a video that is playing) across the redraw
     var keep = {};
     box.querySelectorAll('[data-media][data-ok]').forEach(function (el) { if (el.firstElementChild && /^(IMG|VIDEO)$/.test(el.firstElementChild.tagName)) keep[el.getAttribute('data-media')] = el.firstElementChild; });
@@ -1538,13 +1612,14 @@
 
   // ZULU reply as it streams in (stream:true): calls onText(textSoFar) for each piece and resolves
   // with the full reply. JSON answers (limits, caps, errors) resolve with their reply or null.
-  async function zuluFetch(body, onText) {
+  async function zuluFetch(body, onText, epoch, signal) {
     var base = (SB.supabaseUrl || 'https://cnoxvqvpmgowdiyrrusv.supabase.co') + '/functions/v1/zulu-ai-reply';
     body.stream = true;
     var hd = { 'Content-Type': 'application/json' };
     // the login token lets ZULU check (server side) whether this is a JD mod or the admin
     try { var ss = (await SB.auth.getSession()).data.session; if (ss) hd.Authorization = 'Bearer ' + ss.access_token; } catch (e) {}
-    var res = await fetch(base, { method: 'POST', headers: hd, body: JSON.stringify(body) });
+    if (epoch != null && (epoch !== zuluEpoch || (me && (!ss || ss.user.id !== me)))) return null;
+    var res = await fetch(base, { method: 'POST', headers: hd, body: JSON.stringify(body), signal: signal });
     if (!res.ok) return null;
     if ((res.headers.get('content-type') || '').indexOf('application/json') >= 0) { var d = await res.json(); return d && d.reply; }
     if (!res.body || !window.TextDecoder) { var t = await res.text(); if (onText && t) onText(t); return t || null; }
@@ -1573,7 +1648,8 @@
   // follow-up questions after a ZULU answer (local, no AI quota)
   function zuluFollowups(q, a) {
     var t = (q + ' ' + a).toLowerCase(), out = [];
-    var add = function () { for (var i = 0; i < arguments.length; i++) if (out.indexOf(arguments[i]) < 0 && arguments[i].toLowerCase().indexOf(q.toLowerCase()) < 0) out.push(arguments[i]); };
+    var add = function () { for (var i = 0; i < arguments.length; i++) if (out.indexOf(arguments[i]) < 0 && (!q || arguments[i].toLowerCase().indexOf(q.toLowerCase()) < 0)) out.push(arguments[i]); };
+    if (/solo br|per kill|verified kill/.test(t)) add('🎯 When is the next Solo BR?', '🗓️ What if fewer than 20 join Solo BR?');
     if (/(point|wallet|esewa|balance|withdraw|load)/.test(t)) add('💰 How do I load points?', '🏧 How do I withdraw?');
     if (/(challenge|clash|1v1|2v2|pot|stake)/.test(t)) add('⚔️ How does the pot work?', '🏳️ What if both say they won?');
     if (/(tournament|register|join|room)/.test(t)) add('📝 How do I join?', '🎮 When do I get the room ID?');
@@ -1587,7 +1663,7 @@
   async function zuluAccount() {
     if (!me) return '';
     if (acctCache != null && Date.now() - acctAt < 30000) return acctCache;
-    var lines = [];
+    var epoch = zuluEpoch, lines = [];
     try {
       var r = await Promise.all([
         SB.from('wallets').select('balance, unlimited').eq('player_id', me).maybeSingle(),
@@ -1637,6 +1713,7 @@
       });
       if (ov) lines.push('Friends: ' + ov.friends.length + (ov.incoming.length ? ', ' + ov.incoming.length + ' friend request(s) waiting' : ''));
     } catch (e) {}
+    if (epoch !== zuluEpoch) return '';
     acctCache = lines.join('\n'); acctAt = Date.now();
     return acctCache;
   }
@@ -1671,7 +1748,7 @@
     }
     var b = e.target.closest('[data-retry]'); if (!b) return;
     var m = msgs.find(function (x) { return String(x.id) === b.dataset.retry; });
-    if (m) { msgs.splice(msgs.indexOf(m), 1); send(m.body); }
+    if (m && !sending) { msgs.splice(msgs.indexOf(m), 1); send(m.body); }
   });
 
   async function loadOlder() {
@@ -1691,7 +1768,7 @@
   async function send(text, kind) {
     var inp = $('dm-in'), p = cur;
     var body = (text != null ? text : (inp ? inp.value : '')).trim();
-    if (!body || !p || sending) return;
+    if (!body || !p || sending || (p.kind === 'zulu' && zuluAsking)) return;
     if (p.kind === 'match' && p.status === 'completed') return;
     if (text == null && inp) { inp.value = ''; inp.dispatchEvent(new Event('input')); }
     if (p.kind === 'zulu') return askZulu(body);
@@ -1705,7 +1782,10 @@
     }
     if (p.kind === 'dm') r = await SB.rpc('send_dm', { p_to: p.id, p_body: body });
     else if (p.kind === 'group') r = await SB.rpc('send_group_message', { p_group: p.id, p_body: body, p_kind: kind || 'text' });
-    else if (p.kind === 'jd') r = await SB.rpc('jd_send', { p_body: body });
+    else if (p.kind === 'jd') {
+      try { r = await SB.rpc('jd_send', { p_body: body }); }
+      catch (e) { r = { error: { message: NE ? 'सन्देश गएको पुष्टि भएन।' : 'Delivery unconfirmed. Check the thread before retrying.' } }; }
+    }
     else if (p.kind === 'host') r = await SB.rpc('host_send', { p_handle: p.id, p_body: body });
     else if (p.kind === 'staff') { try { r = { data: await staffCall({ action: 'chat_send', player_id: p.id, body: body }) }; } catch (e) { r = { error: e }; } staffAt = 0; }
     else r = await SB.rpc('send_challenge_message', { p_id: p.id, p_body: body });
@@ -1718,8 +1798,12 @@
       renderMsgs(true); return;
     }
     if ((p.kind !== 'dm' && p.kind !== 'jd' && p.kind !== 'host' && MENTION.test(body)) || (p.kind === 'jd' && MERGED)) {   // ZULU typing dots until its reply lands
-      zuluWait = { key: p.kind + p.id, until: Date.now() + 30000 };
-      setTimeout(function () { if (cur === p && zuluWait) { sig += '~'; refreshThread(); } }, 30500);
+      var waiting = zuluWait = { key: p.kind + p.id, id: Number(r.data), until: Date.now() + 30000 };
+      setTimeout(function () {
+        if (zuluWait !== waiting) return;
+        zuluWait = null;
+        if (cur && cur.kind + cur.id === waiting.key) renderMsgs(false);
+      }, 30000);
     }
     if (p.kind === 'match') { msgs.splice(msgs.indexOf(m), 1); await refreshThread(); SB.rpc('challenge_mark_read', { p_id: p.id }); return; }
     m.id = Number(r.data);
@@ -1731,9 +1815,15 @@
   }
 
   // ── ZULU (AI) — history kept on this device, last 40 lines ──
-  var zuluBusy = false;
+  var zuluBusy = false, zuluEpoch = 0;
+  function resetZulu() {
+    ++zuluEpoch;
+    zuluBusy = zuluAsking = false;
+    zuluWait = acctPending = acctCache = null;
+    warmAt = acctAt = 0;
+  }
   function zuluLoad() {
-    var chat = (store.get('jd_zulu_dm') || []).map(function (z, i) { return { id: 'z' + i, mine: z.role === 'user', kind: 'text', body: z.content, created_at: z.at || new Date().toISOString() }; });
+    var chat = (store.get(lk('jd_zulu_dm')) || []).map(function (z, i) { return { id: 'z' + i, mine: z.role === 'user', kind: 'text', body: z.content, created_at: z.at || new Date().toISOString() }; });
     var feed = zf.map(function (m) { return { id: 'f' + m.id, mine: false, kind: 'text', body: m.body, created_at: m.created_at }; });
     return feed.concat(chat).sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
   }
@@ -1745,21 +1835,24 @@
   async function askZulu(q) {
     if (zuluBusy || zuluAsking) return;
     zuluAsking = true;
-    try { await askZulu1(q); } finally { zuluAsking = false; }
+    var epoch = zuluEpoch;
+    try { await askZulu1(q, epoch); } finally { if (epoch === zuluEpoch) zuluAsking = zuluBusy = false; }
   }
-  async function askZulu1(q) {
-    var hist = store.get('jd_zulu_dm') || [];
+  async function askZulu1(q, epoch) {
+    var hist = store.get(lk('jd_zulu_dm')) || [];
     hist.push({ role: 'user', content: q.slice(0, 500), at: new Date().toISOString() });
-    store.set('jd_zulu_dm', hist.slice(-40));
+    store.set(lk('jd_zulu_dm'), hist.slice(-40));
     zuluBusy = true; msgs = zuluLoad(); msgs[msgs.length - 1].fresh = true; renderMsgs(true);
     var reply = null, local = null;
     if (typeof window.zuluLocalAnswer === 'function') { try { local = await window.zuluLocalAnswer(q); } catch (e) {} }
+    if (epoch !== zuluEpoch) return;
     if (local && local.text) reply = local.text;
     else try {
       var account = await (acctPending || zuluAccount()), live = null;
+      if (epoch !== zuluEpoch) return;
       reply = await zuluFetch({ message: q, lang: NE ? 'ne' : 'en', account: account,
         history: hist.slice(-13, -1).map(function (h) { return { role: h.role, content: h.content }; }) }, function (text) {
-        if (!cur || cur.kind !== 'zulu') return;
+        if (epoch !== zuluEpoch || !cur || cur.kind !== 'zulu') return;
         if (!live) {                                     // first words: swap the typing dots for the reply
           zuluBusy = false;
           live = { id: 'zs', mine: false, kind: 'text', body: text, created_at: new Date().toISOString(), fresh: true, streaming: true };
@@ -1768,17 +1861,19 @@
           var el = $('dm-zs'), box = $('dm-msgs');
           if (el) { el.firstChild.innerHTML = linkify(text); box.scrollTop = box.scrollHeight; }
         }
-      });
+      }, epoch);
     } catch (e) {}
+    if (epoch !== zuluEpoch) return;
+    var failed = !reply;
     if (!reply && local && local.fallback) reply = local.fallback;
     if (!reply) reply = NE
       ? 'माफ गर्नुहोस्, ZULU अहिले व्यस्त छ। केही बेरपछि फेरि सोध्नुहोस्, वा होमपेजमा Ask ZULU प्रयोग गर्नुहोस्।'
       : 'Sorry, I\'m a bit busy right now. Try again in a minute — or check /events/ for tournaments and /challenges/ for Clash Squad challenges.';
-    hist = store.get('jd_zulu_dm') || [];
-    hist.push({ role: 'assistant', content: String(reply).slice(0, 2000), at: new Date().toISOString() });
-    store.set('jd_zulu_dm', hist.slice(-40));
+    hist = store.get(lk('jd_zulu_dm')) || [];
+    hist.push({ role: 'assistant', retry: failed, content: String(reply).slice(0, 2000), at: new Date().toISOString() });
+    store.set(lk('jd_zulu_dm'), hist.slice(-40));
     zuluBusy = false;
-    if (cur && cur.kind === 'zulu') { msgs = zuluLoad(); msgs[msgs.length - 1].fresh = true; renderMsgs(true); chips(zuluFollowups(q, String(reply))); }
+    if (cur && cur.kind === 'zulu') { msgs = zuluLoad(); msgs[msgs.length - 1].fresh = true; renderMsgs(true); chips(zuluFollowups(q, String(reply)), failed ? '<button type="button" class="ai" data-zu-retry="1">' + (NE ? 'फेरि सोध्नुहोस्' : 'Retry answer') + '</button>' : ''); }
     else if (isOpen) renderOverview();
   }
 
@@ -1895,7 +1990,7 @@
     if (a === 'connect') { closeSheet(); connect(p.other.username); return; }
     if (a === 'share-room') { shareRoom({ id: p.room_id, pass: p.room_pass, label: p.mode + ' vs ' + nameOf(p.other) }); return; }
     if (a === 'new-from-share') { newSquadSheet(); return; }
-    if (a === 'zulu-clear') { store.set('jd_zulu_dm', []); closeSheet(); msgs = []; renderMsgs(true); return; }
+    if (a === 'zulu-clear') { resetZulu(); store.set(lk('jd_zulu_dm'), []); closeSheet(); msgs = []; renderMsgs(true); return; }
     if (a === 'members') {
       if (!ginfo) return;
       return sheet('<h3>Members · ' + ginfo.members.length + '/8</h3><div class="dm-pickl">' + ginfo.members.map(function (m) {
@@ -2013,7 +2108,12 @@
   }
 
   // ── login state (the homepage logs in/out in place) ──
-  SB.auth.getSession().then(function (r) { setUser(r && r.data && r.data.session ? r.data.session.user : null); });
+  SB.auth.getSession().then(function (r) {
+    setUser(r && r.data && r.data.session ? r.data.session.user : null);
+    if (!me && pendingDeepLink === openZulu && typeof window.fbOpen === 'function') {
+      pendingDeepLink = null; wantReply = false; window.fbOpen();
+    }
+  });
   SB.auth.onAuthStateChange(function (_ev, session) { setUser(session ? session.user : null); });
 
   // deep links: /?dm=<JD tag> (message push), /?g=<squad chat> (squad push), /?chat=1 (friend/squad notifications),
@@ -2032,7 +2132,7 @@
       history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
       if (jdq) pendingDeepLink = openJd;
       else if (aq) pendingDeepLink = openAlerts;
-      else if (zq) pendingDeepLink = function () { openZulu(); };
+      else if (zq) pendingDeepLink = openZulu;
       else if (dm) pendingDeepLink = function () { openWith(dm); };
       else if (g && /^[0-9a-f-]{36}$/i.test(g)) pendingDeepLink = function () { openGroup(g); };
       else setTimeout(function () { if (me) open(); }, 800);
@@ -2056,5 +2156,5 @@
   }
 
   window.jdChat = { settings: settingsSheet, open: open, close: close, openWith: openWith, openGroup: openGroup, openMatch: openMatch, openZulu: openZulu, openAlerts: openAlerts, connect: connect, shareRoom: shareRoom,
-                    support: openJd, openZuluOwn: openZuluOwn, merged: MERGED };
+                    support: openJd, soloCalculator: soloCalculator, openZuluOwn: openZuluOwn, merged: MERGED };
 })();

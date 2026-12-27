@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Geist:wght@300..800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/home.css?v=44">
+<link rel="stylesheet" href="/home.css?v=45">
 <link rel="stylesheet" href="/effects-pro.css?v=4">
 <link rel="stylesheet" href="/ui.css?v=32">
 <link rel="stylesheet" href="/broadcast.css?v=7">
@@ -225,13 +225,26 @@
 
 <div class="fab-nudge" id="fab-nudge" onclick="fbOpen()"><button class="fab-nudge-x" onclick="event.stopPropagation();dismissNudge()" aria-label="dismiss">×</button><span id="fab-nudge-text"></span></div>
 <div id="next-match" class="next-match" hidden></div>
-<button class="fab" id="fab" onclick="fbOpen()">💬 Ask ZULU</button>
-<div class="fb-panel" id="fb-panel">
-  <div class="fb-head"><div><b><span class="z-star" aria-hidden="true">✦</span> ZULU</b><span class="sub" id="z-sub">JD Arena assistant</span></div><button class="fb-x" onclick="fbClose()" aria-label="close">×</button></div>
-  <div class="fb-msgs" id="fb-msgs" role="log" aria-live="polite"></div>
-  <div class="fb-in"><input id="fb-input" placeholder="Ask about tournaments, joining, rules…" autocomplete="off"><button id="z-send" onclick="fbSend()">Send</button></div>
-</div>
-
+<button type="button" class="fab" id="fab" aria-controls="fb-panel" aria-expanded="false" onclick="fbOpen()">💬 Ask ZULU</button>
+<section class="fb-panel" id="fb-panel" role="dialog" aria-labelledby="zu-title" tabindex="-1">
+  <div class="fb-head">
+    <div class="zu-brand"><span class="zu-mark" aria-hidden="true">Z</span>
+      <div><b id="zu-title">ZULU</b><span class="sub" id="z-sub">JD Arena assistant</span></div>
+    </div>
+    <button type="button" id="zu-tools" hidden></button>
+    <button type="button" id="zu-language" onclick="toggleLang()">नेपाली</button>
+    <button type="button" class="fb-x" onclick="fbClose()" aria-label="Close ZULU">×</button>
+  </div>
+  <div id="zu-start">
+    <div class="zu-top"><b id="zu-find"></b><a id="zu-all" href="/events/"></a></div>
+    <div class="zu-filters" id="zu-filters"></div>
+    <div id="zu-match" aria-live="polite"></div>
+    <div class="zu-top"><b id="zu-help"></b><button type="button" id="zu-reset" hidden></button></div>
+    <div class="fb-chips" id="zu-answers"></div>
+  </div>
+  <div class="fb-msgs" id="fb-msgs" role="log" aria-live="polite" hidden></div>
+  <div class="fb-in"><input id="fb-input" placeholder="Ask ZULU…" maxlength="500" autocomplete="off" enterkeyhint="send"><button id="z-send" type="button" onclick="fbSend()">Send</button></div>
+</section>
 <div class="zoverlay" id="auth-overlay" onclick="if(event.target===this)authClose()">
   <div class="zmodal"><button class="fb-x" style="position:absolute;top:12px;right:14px" onclick="authClose()" aria-label="close">×</button><div style="margin-bottom:14px"><button id="lang-btn" class="lang-btn" onclick="toggleLang()">नेपाली</button></div><div id="auth-body"></div></div>
 </div>
@@ -377,10 +390,10 @@
 <script src="/ads.js?v=9" defer></script>
 <script src="/avcrop.js?v=1" defer></script>
 <script src="/captcha.js?v=1"></script>
-<script src="/home.js?v=102"></script>
+<script src="/home.js?v=103"></script>
 <script src="/teammates.js?v=9"></script>
 <script src="/ui.js?v=36" defer></script>
-<script src="/chat.js?v=54" defer></script>
+<script src="/chat.js?v=55" defer></script>
 <script src="/fx-engine.js?v=4" defer></script>
 </body>
 </html>
