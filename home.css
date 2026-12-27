@@ -1572,3 +1572,23 @@ html[lang=en] #main-content .hero-inner h1 { font-size:clamp(3rem,6.7vw,7.6rem);
  @keyframes zu-think{50%{opacity:.63}}
 }
 @media(prefers-reduced-motion:reduce){.fab,.fb-chip,.fab-nudge{animation:none!important;transition:none!important}}
+/* Skill games preview */
+#games-preview{margin:auto;width:min(540px,92vw);max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,4vw,32px);border:1px solid #66512b;border-radius:22px;background:radial-gradient(ellipse at top left,#342917,transparent 55%),#101219;color:#fff;box-shadow:0 24px 80px #0009;text-align:left}
+#games-preview::backdrop{background:#03050bd9}
+#games-preview form{float:right}
+#games-preview button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff38;background:#ffffff0d;color:white;font-size:26px;cursor:pointer}
+#games-preview button:hover,#games-preview button:focus-visible{border-color:var(--gold-l);color:var(--gold-l)}
+#games-preview strong{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--gold-l)}
+#games-preview h2{font:800 36px/1.15 'Barlow Condensed',sans-serif;margin:6px 0}
+#games-preview p,#games-preview small{color:#c5c9d4;font-size:14px;line-height:1.45;font-weight:400}
+#games-preview ul{display:grid;grid-template-columns:1fr 1fr;gap:10px;list-style:none;padding:0;margin:20px 0}
+#games-preview li{background:#ffffff06;border:1px solid #ffffff1c;border-radius:14px;padding:14px;font-size:17px;font-weight:700}
+#games-preview span{display:block;font:30px/38px serif;color:var(--gold-l);margin-bottom:6px}
+#games-preview small{display:block;margin-top:3px}
+#games-preview>div{text-align:center;color:var(--gold-l);font-size:13px;font-weight:600;padding:0;border:0}
+@media(max-width:480px){
+  #games-preview ul{grid-template-columns:1fr;gap:8px;margin:14px 0}
+  #games-preview li{padding:10px;font-size:16px}
+  #games-preview span{float:left;width:36px;text-align:center;margin:3px 10px 0 0}
+  #games-preview small{font-size:13px}
+}

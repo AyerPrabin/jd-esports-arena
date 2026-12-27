@@ -269,17 +269,6 @@
     banner.addEventListener('pointerup', end); banner.addEventListener('pointercancel', end);
   })();
 
-  // homepage drawer: a "💬 Messages" row next to Notifications
-  var navRow = null;
-  var notifRow = $('nav-notif');
-  if (notifRow) {
-    navRow = document.createElement('button');
-    navRow.type = 'button'; navRow.className = 'lang-btn nav-m'; navRow.id = 'nav-dm'; navRow.hidden = true;
-    navRow.innerHTML = '<span>💬 ' + T('messages') + '</span><b id="nav-dm-count" hidden>0</b>';
-    navRow.onclick = function () { open(); };
-    notifRow.insertAdjacentElement('afterend', navRow);
-  }
-
   // ── state ──
   // cur = the open conversation: { kind: 'dm'|'group'|'match'|'zulu', id, ... }
   var me = null, myCard = null, isOpen = false, tab = 'all', ov = null, th = null, cur = null, filter = '';
@@ -344,7 +333,6 @@
     c.textContent = n > 99 ? '99+' : n; c.hidden = !n;
     fab.classList.toggle('has-unread', n > 0);
     fab.setAttribute('aria-label', T('messages') + (n ? ', ' + n + ' new' : ''));
-    var nc = $('nav-dm-count'); if (nc) { nc.textContent = c.textContent; nc.hidden = !n; }
     var base = document.title.replace(/^\(\d+\+?\) /, '');
     document.title = (chats ? '(' + (chats > 99 ? '99+' : chats) + ') ' : '') + base;
     var set = function (k, v) { var b = $('dm-tb-' + k); b.textContent = v > 99 ? '99+' : v; b.hidden = !v; };
@@ -375,7 +363,7 @@
     STAFF = false; staffInbox = null; staffAt = 0; var ofb = panel.querySelector('.dm-tabs [data-t="official"]'); if (ofb) ofb.hidden = true; if (tab === 'official') tab = 'all';
     me = id; polled = false; lastAt = 0; ov = null; th = null; cur = null; msgs = []; myCard = null; cursor = null;
     badge = { dm: 0, g: 0, m: 0, requests: 0, z: 0, jd: 0, al: 0 }; jdLast = null; zn = []; znTop = null; zf = []; zfTop = null; setBadges();
-    fab.hidden = !me || !!PAGE; if (navRow) navRow.hidden = !me;
+    fab.hidden = !me || !!PAGE;
     if (PAGE) { var si = $('cp-signin'); if (si) si.hidden = !!me; panel.hidden = !me; }
     document.body.classList.toggle('has-dm', !!me);
     syncZuluFab(); recs = null; recAt = 0;
