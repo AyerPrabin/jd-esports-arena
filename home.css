@@ -1477,3 +1477,11 @@ html[lang=en] #main-content .hero-inner h1 { font-size:clamp(3rem,6.7vw,7.6rem);
 .regs-note{margin:0 0 14px;padding:11px 14px;border:1px solid var(--line,rgba(255,200,80,.14));border-radius:12px;color:var(--silver,#A6AFC2);font-size:.88rem}
 .regs-note .link{background:none;border:none;color:var(--gold-l,#FFDD85);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 8px}
 .regs-note .link:disabled{opacity:.6}
+
+.fb-panel{width:min(410px,calc(100vw - 32px));height:min(620px,calc(100dvh - 44px));border-radius:22px}
+.fb-head{background:linear-gradient(115deg,#151d30,#25344a);color:#fff}
+.fb-msg.bot{line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-chip.solo,.solo-progress{background:#13352e;color:#a0f5d8;border:1px solid #297761}
+.solo-progress{padding:9px 12px;border-radius:10px;font-size:.82rem;margin:8px 0}
+.fb-chip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.fb-in input{min-width:0;font-size:16px}

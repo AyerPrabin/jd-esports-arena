@@ -654,6 +654,7 @@ function effectiveStatus(t){
   // a declared winner means the event is over — the card flips to the champion even if
   // the admin typed the winner but didn't also switch the status to "completed"
   if(s!=='cancelled'&&String(t.winner||'').trim())return 'completed';
+  if(t.min_players===20 && (s==='upcoming'||s==='live') && (!_rosterLoaded||(_liveRoster.get(t.name)||[]).length<20))return 'upcoming';
   if(s==='upcoming'&&t.start){
     const startMs=Date.parse(t.start);
     if(!isNaN(startMs)&&Date.now()>=startMs)return 'live';
@@ -779,7 +780,7 @@ function render(d){
     const bo3=!t.image&&(t.map2||t.map3);
     const media=`<div class="tcard-media${bo3?' bo3':''}" style="background-image:linear-gradient(180deg,rgba(17,24,39,0) 40%,rgba(17,24,39,.92) 100%)${bo3?'':`,url('${esc(t.image||('maps/ff-'+mapOf(t)+'.webp'))}')`}">${bo3?mapsStrip(t):''}${org}<div class="tm-over">${prizeTxt!=='—'?`<span class="tm-prize">🏆 ${esc(prizeTxt)}${prizeGrows(t)?`<small style="display:block;font:600 .72rem var(--font-body);opacity:.9">${esc(prizeNow(t))}</small>`:''}</span>`:''}<span class="tm-entry${/^free$/i.test(entryTxt.trim())?' free':''}">${/^free$/i.test(entryTxt.trim())?'Card or 15 points':'Entry '+esc(entryTxt)}</span></div>${urgency}</div>`;
     const isPast=st==='completed'||st==='cancelled';
-    return `<div class="tcard${isPast?' past':''}" data-tname="${esc(t.name)}" onclick="cardTap(event,this)">${media}<div class="tcard-body"><span class="tbadge ${st}">${st==='live'?'● Live':(st==='cancelled'?'✕ Cancelled':(st.charAt(0).toUpperCase()+st.slice(1)))}</span>${modeTag(t)}<div class="tname">${esc(t.name)}</div><div class="tgame">${esc(t.game||'Free Fire')}</div>${(st==='upcoming'&&t.start)?`<div class="tcount" data-start="${esc(t.start)}"></div><div class="tcount-bar"><span></span></div>`:''}<div class="tmeta"><div class="row"><span>Date</span><b>${esc(t.date||'TBA')}${t.time&&t.time!=='—'?' · '+esc(t.time):''}</b></div><div class="row"><span>Format</span><b>${esc(t.format||'BR')}</b></div><div class="row${t.map2||t.map3?' r-maps':''}"><span>${t.map2||t.map3?'Maps':'Map'}</span><b>${esc(mapsText(t))}</b></div><div class="row r-plat"><span>Platform</span><b>${esc(platText(t))}</b></div>${host?`<div class="row"><span>Host</span><b>@${esc(host)}</b></div>`:''}${prizeSplit(t)?`<div class="row r-split"><span>Prize split</span><b>${esc(prizeSplitText(t))}</b></div>`:''}</div>${host?`<p class="thost-note">Run by partner host <b>@${esc(host)}</b>: they send the room ID and pay the prize. JD Arena handles sign-up, slots and alerts.</p>`:''}${slots?`<div class="tslots"><span style="width:${pct}%"></span></div><button class="tslots-label" data-roster="${esc(t.name)}">${reg}/${slots} ${lang==='ne'?tr('sqview'):({solo:'players',duo:'duos',squad:'squads'}[evMode(t)])+' · tap to view'}</button>`:''}${teams.length?`<div class="troster">${teams.slice(0,CHIP_MAX).map(tm=>{const fx=squadFx(tm);const cls=fx?' '+fx.cls:'';const badge=(fx&&fx.badge)?`<span class="fx-badge">${fx.badge}</span> `:'';const particles=fxParticlesHtml(fx);const nameHtml=fxNameHtml(fx,tm.name);return tm.logo?`<span class="${(fx?fx.cls:'')}"><img src="${esc(tm.logo)}" alt="">${badge}${nameHtml}${particles}</span>`:`<span class="nologo${cls}">${badge}${nameHtml}${particles}</span>`;}).join('')}${teams.length>CHIP_MAX?`<button type="button" class="chip-more" data-roster="${esc(t.name)}">+${teams.length-CHIP_MAX} more</button>`:''}</div>`:''}${btn}${inAppRegBtn(t,st,full)}${(sb&&open)?`<button type="button" class="tm-evbtn" data-lfg="${esc(t.name)}">👥 Find teammate</button>`:''}</div></div>`;
+    return `<div class="tcard${isPast?' past':''}" data-tname="${esc(t.name)}" onclick="cardTap(event,this)">${media}<div class="tcard-body"><span class="tbadge ${st}">${st==='live'?'● Live':(st==='cancelled'?'✕ Cancelled':(st.charAt(0).toUpperCase()+st.slice(1)))}</span>${modeTag(t)}<div class="tname">${esc(t.name)}</div><div class="tgame">${esc(t.game||'Free Fire')}</div>${(st==='upcoming'&&t.start)?`<div class="tcount" data-start="${esc(t.start)}"></div><div class="tcount-bar"><span></span></div>`:''}${t.min_players===20&&!isPast?`<div class="solo-progress">20 eligible players required · ${_rosterLoaded?reg+" registered":"Checking roster…"}</div>`:""}<div class="tmeta"><div class="row"><span>Date</span><b>${esc(t.date||'TBA')}${t.time&&t.time!=='—'?' · '+esc(t.time):''}</b></div><div class="row"><span>Format</span><b>${esc(t.format||'BR')}</b></div><div class="row${t.map2||t.map3?' r-maps':''}"><span>${t.map2||t.map3?'Maps':'Map'}</span><b>${esc(mapsText(t))}</b></div><div class="row r-plat"><span>Platform</span><b>${esc(platText(t))}</b></div>${host?`<div class="row"><span>Host</span><b>@${esc(host)}</b></div>`:''}${prizeSplit(t)?`<div class="row r-split"><span>Prize split</span><b>${esc(prizeSplitText(t))}</b></div>`:''}</div>${host?`<p class="thost-note">Run by partner host <b>@${esc(host)}</b>: they send the room ID and pay the prize. JD Arena handles sign-up, slots and alerts.</p>`:''}${slots?`<div class="tslots"><span style="width:${pct}%"></span></div><button class="tslots-label" data-roster="${esc(t.name)}">${reg}/${slots} ${lang==='ne'?tr('sqview'):({solo:'players',duo:'duos',squad:'squads'}[evMode(t)])+' · tap to view'}</button>`:''}${teams.length?`<div class="troster">${teams.slice(0,CHIP_MAX).map(tm=>{const fx=squadFx(tm);const cls=fx?' '+fx.cls:'';const badge=(fx&&fx.badge)?`<span class="fx-badge">${fx.badge}</span> `:'';const particles=fxParticlesHtml(fx);const nameHtml=fxNameHtml(fx,tm.name);return tm.logo?`<span class="${(fx?fx.cls:'')}"><img src="${esc(tm.logo)}" alt="">${badge}${nameHtml}${particles}</span>`:`<span class="nologo${cls}">${badge}${nameHtml}${particles}</span>`;}).join('')}${teams.length>CHIP_MAX?`<button type="button" class="chip-more" data-roster="${esc(t.name)}">+${teams.length-CHIP_MAX} more</button>`:''}</div>`:''}${btn}${inAppRegBtn(t,st,full)}${(sb&&open)?`<button type="button" class="tm-evbtn" data-lfg="${esc(t.name)}">👥 Find teammate</button>`:''}</div></div>`;
   }).join(''):(lang==='ne'?'<p class="ev-empty">अहिले कुनै आगामी प्रतियोगिता छैन — अर्को प्रतियोगिता पहिले Discord मा घोषणा हुन्छ। त्यतिन्जेल <a href="/events/">पुराना प्रतियोगिता</a> हेर्नुहोस्।</p>':'<p class="ev-empty">No upcoming tournaments right now — the next one is announced on Discord first. Meanwhile, see <a href="/events/">past events</a>.</p>');
   // Finished/cancelled events live on /events/ (linked under the grid).
   if(gridHTML!==_lastGridHTML){
@@ -3452,9 +3453,26 @@ function dismissNudge(){
 /* One-tap presets for the questions new players ask most — skips typing and any
    chance of a regex miss, since these go straight to the same canned answers
    zuluPublic() would give, not through its keyword matching. */
+function soloAnswer(q){
+ const match=q.match(/\b(\d{1,2})\s*kills?\b/i);
+ const games=tourList().filter(t=>t.name.startsWith('JD Solo BR 28 · ')&&Date.parse(t.start)>Date.now()).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+ const ne=lang==='ne';
+ const lines=[ne?'Solo BR • प्रवेश रु ३० • प्रति किल रु २८ • कम्तीमा २० योग्य खेलाडी चाहिन्छ।':'Solo BR • Rs 30 entry (30 points) • Rs 28 per verified kill. Room codes require 20 eligible players.'];
+ if(match&&+match[1]<=47){
+   const gross=28*Number(match[1]);
+   lines.push(ne?'पुरस्कार रु '+gross+' · प्रवेश शुल्कपछि रु '+(gross-30):match[1]+' kills = Rs '+gross+' gross · Rs '+(gross-30)+' after entry.');
+ }
+ lines.push(games.length?games.slice(0,7).map(t=>t.date+' · '+t.time+' · '+t.slots+' slots').join('\n'):(ne?'अहिले अर्को खेल देखिएको छैन।':'No upcoming Solo BR 28 game in the loaded schedule.'));
+ return lines.join('\n');
+}
 function fbChips(){
   var defs=[['chipjoin','howjoin'],['chipwallet','wallet'],['chippay','payout'],['chiprules','rules'],['chippoints','scoring'],['chiphelp','contact']];
   var wrap=document.createElement('div');wrap.className='fb-chips';
+  for(const label of ['Solo BR','3 kills · Solo BR']){
+    const chip=document.createElement('button');chip.type='button';chip.className='fb-chip solo';chip.textContent=label;
+    chip.onclick=()=>{fbMe(label);const reply=soloAnswer(label);fbBot(reply);zuluRemember(label,reply);};
+    wrap.appendChild(chip);
+  }
   defs.forEach(function(d){
     var b=document.createElement('button');b.type='button';b.className='fb-chip';b.textContent=zL(d[0]);
     b.onclick=function(){
@@ -3532,7 +3550,7 @@ window.zuluLocalAnswer=async function(q){
 };
 // Rolling memory of this chat (last 8 turns) so the AI can follow "and the entry fee?".
 var zuluHist=[];
-function zuluRemember(q,reply){zuluHist.push({role:'user',content:String(q).slice(0,500)},{role:'assistant',content:String(reply).slice(0,500)});if(zuluHist.length>8)zuluHist=zuluHist.slice(-8);}
+function zuluRemember(q,reply){zuluHist.push({role:'user',content:String(q).slice(0,500)},{role:'assistant',content:String(reply).slice(0,500)});if(zuluHist.length>12)zuluHist=zuluHist.slice(-12);}
 // Last-resort reply via zulu-ai-reply (Gemini) — only reached when zuluPersonalMatch()
 // and zuluPublic()'s keyword table both come up empty, so this never competes with the
 // free, instant, deterministic answers for anything already known. Returns null (not a

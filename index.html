@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Geist:wght@300..800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/home.css?v=41">
+<link rel="stylesheet" href="/home.css?v=42">
 <link rel="stylesheet" href="/effects-pro.css?v=4">
 <link rel="stylesheet" href="/ui.css?v=32">
 <link rel="stylesheet" href="/broadcast.css?v=7">
@@ -228,7 +228,7 @@
 <button class="fab" id="fab" onclick="fbOpen()">💬 Ask ZULU</button>
 <div class="fb-panel" id="fb-panel">
   <div class="fb-head"><div><b>ZULU</b><span class="sub" id="z-sub">JD Arena assistant</span></div><button class="fb-x" onclick="fbClose()" aria-label="close">×</button></div>
-  <div class="fb-msgs" id="fb-msgs"></div>
+  <div class="fb-msgs" id="fb-msgs" role="log" aria-live="polite"></div>
   <div class="fb-in"><input id="fb-input" placeholder="Ask about tournaments, joining, rules…" autocomplete="off"><button id="z-send" onclick="fbSend()">Send</button></div>
 </div>
 
@@ -377,7 +377,7 @@
 <script src="/ads.js?v=9" defer></script>
 <script src="/avcrop.js?v=1" defer></script>
 <script src="/captcha.js?v=1"></script>
-<script src="/home.js?v=99"></script>
+<script src="/home.js?v=100"></script>
 <script src="/teammates.js?v=9"></script>
 <script src="/ui.js?v=36" defer></script>
 <script src="/chat.js?v=53" defer></script>
