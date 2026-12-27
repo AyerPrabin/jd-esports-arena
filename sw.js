@@ -105,6 +105,34 @@ async function swr(e, r) {
   return net;
 }
 
+// Save the free Games page only when a player opens it. The first visit can
+// precede clients.claim(), so explicitly warm every module needed by practice.
+self.addEventListener("message", e => {
+  if (e.data?.type !== "save-games-v3" || !e.ports[0]) return;
+  e.waitUntil((async () => {
+    const port = e.ports[0];
+    try {
+      const pages = await caches.open(PAGE_CACHE);
+      const assets = await caches.open(STATIC_CACHE);
+      const files = ["games.css?v=3", "config.js", "play.js?v=3", "art.js?v=3",
+        "practice.js?v=3", "chess.js", "duel.js?v=3", "opponents.js?v=2"];
+      const missing = [];
+      for (const file of files) {
+        const path = "/games/" + file;
+        if (!await assets.match(path)) missing.push(path);
+      }
+      if (missing.length) await assets.addAll(missing);
+      const shell = await pages.match("/games/");
+      if (!shell || !(await shell.text()).includes("play.js?v=3")) {
+        const fresh = await fetch("/games/", {cache:"reload"});
+        if (!fresh.ok || !(await fresh.clone().text()).includes("play.js?v=3")) throw Error();
+        await pages.put("/games/", fresh);
+      }
+      port.postMessage(true);
+    } catch { port.postMessage(false); }
+  })());
+});
+
 // A push always shows a notification — even if the payload can't be read — because a
 // silent push makes Chrome show its own "site updated in the background" message and can
 // cancel the subscription.

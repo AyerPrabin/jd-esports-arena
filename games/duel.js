@@ -14,14 +14,14 @@ function challenge(game, n) {
   return game === 3 ? 1400 + random(2600) : [1 + random(30), 1 + random(19)];
 }
 const time = (t) => (t === miss ? "Miss" : t + " ms");
-export function duel(game, host, send, complete) {
+export function duel(game, host, send, complete, practice = false) {
   let state = { results: [], task: null },
     seen = -1,
     answer = null,
     other = null,
     playing = false,
     done = false;
-  let phase, deadline, advance, watchdog, retry;
+  let phase, deadline, advance, watchdog, retry, feedback;
   const me = host ? 0 : 1;
   function stop() {
     clearTimeout(phase);
@@ -32,7 +32,7 @@ export function duel(game, host, send, complete) {
     playing = false;
   }
   function publish() {
-    send({ kind: "duel", state });
+    if (!practice) send({ kind: "duel", state });
   }
   function start() {
     if (seen >= 0 || !host) return;
@@ -99,6 +99,12 @@ export function duel(game, host, send, complete) {
     clearTimeout(phase);
     clearTimeout(deadline);
     answer = value;
+    if (practice) {
+      feedback = message;
+      other = miss;
+      resolve();
+      return;
+    }
     $("field").textContent = message + " · Waiting for opponent…";
     if (host) resolve();
     else {
@@ -126,6 +132,30 @@ export function duel(game, host, send, complete) {
         " / Opponent " +
         time(last[1 - me]);
     }
+    if (practice) {
+      const times = state.results.map(([v]) => v).filter((v) => v !== miss);
+      const best = times.length ? time(Math.min(...times)) : "—";
+      $("play").querySelector(".scores").innerHTML =
+        `<div>Correct<b>${times.length}/5</b></div><small>·</small><div>Fastest<b>${best}</b></div>`;
+      $("previous").textContent = seen
+        ? "Round " + seen + " · " + feedback
+        : "";
+      if (seen === rounds) {
+        done = true;
+        $("status").textContent = "Practice complete";
+        $("field").innerHTML =
+          '<div class="rounds">' +
+          state.results
+            .map(
+              ([v], i) =>
+                `<div><small>R${i + 1}</small><b>${time(v)}</b></div>`,
+            )
+            .join("") +
+          "</div>";
+        complete();
+        return;
+      }
+    }
     if (seen === rounds) {
       done = true;
       $("status").textContent =
@@ -147,8 +177,8 @@ export function duel(game, host, send, complete) {
       "Solve the sum. You have one attempt.",
     ][game];
     playing = true;
-    advance = setTimeout(begin, seen ? 1800 : 2700);
-    if (host)
+    advance = setTimeout(begin, seen ? 1550 : 2350);
+    if (host && !practice)
       watchdog = setTimeout(() => {
         if (other === null) other = miss;
         resolve();
@@ -158,8 +188,11 @@ export function duel(game, host, send, complete) {
     const field = $("field"),
       task = state.task;
     let started;
+    const bar = document.createElement("div");
+    bar.className = "timebar";
     const go = () => {
       started = performance.now();
+      field.append(bar);
       deadline = setTimeout(() => finish(miss, "Time up"), limit);
     };
     const hit = () => {

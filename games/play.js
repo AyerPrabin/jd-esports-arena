@@ -1,15 +1,60 @@
+import { illustration } from "./art.js?v=3";
+import { chessReply, ludoReply } from "./practice.js?v=3";
 import { service, search } from "./opponents.js?v=2";
-import { duel } from "./duel.js?v=2";
+import { duel } from "./duel.js?v=3";
 import { Chess } from "./chess.js";
 const app = document.querySelector("#app"),
   $ = (id) => document.getElementById(id);
 const games = [
-  ["♟", "Strategy Ludo", "2 or 4 players · Choose your moves", "#ffac74"],
-  ["♞", "Chess", "2 players · Strategy", "#b79bff"],
-  ["▦", "Memory Grid", "1v1 · Recall the pattern", "#66dfca"],
-  ["ϟ", "Reaction Rush", "1v1 · Test your reflexes", "#ffda62"],
-  ["∑", "Quick Maths", "1v1 · Beat the clock", "#8dc5ff"],
+  [
+    "2 or 4 players",
+    "Strategy Ludo",
+    "Pick the moves. Race home.",
+    "#ffac74",
+    "Play against 1 or 3 computers",
+  ],
+  [
+    "1v1",
+    "Chess",
+    "Outplay your opponent.",
+    "#c5a6ff",
+    "Play against the computer",
+  ],
+  [
+    "1v1",
+    "Memory Grid",
+    "Recall the pattern.",
+    "#66dfca",
+    "Remember five patterns",
+  ],
+  [
+    "1v1",
+    "Reaction Rush",
+    "Tap on gold.",
+    "#ffda62",
+    "Test your reaction time",
+  ],
+  [
+    "1v1",
+    "Quick Maths",
+    "Solve against the clock.",
+    "#8dc5ff",
+    "Solve five quick sums",
+  ],
 ];
+let practiceView = !navigator.onLine;
+function connection() {
+  $("network").textContent = navigator.onLine ? "Online" : "Offline";
+  document.body.classList.toggle("offline", !navigator.onLine);
+  for (const id of ["find", "online"])
+    if ($(id)) $(id).disabled = !navigator.onLine;
+  if ($("picker") && !navigator.onLine) {
+    practiceView = true;
+    lobby();
+  }
+  if ($("liveTab")) $("liveTab").disabled = !navigator.onLine;
+}
+for (const event of ["online", "offline"]) addEventListener(event, connection);
 const colors = ["#ff7770", "#64dfa0", "#f9d058", "#73baff"],
   names = ["Red", "Green", "Gold", "Blue"];
 let cancelSearch,
@@ -39,21 +84,41 @@ function clean() {
 function lobby() {
   clean();
   history.replaceState(null, "", location.pathname);
-  app.innerHTML =
-    '<small>JD ARENA &nbsp; / &nbsp; PLAY</small><h1>Pick a game</h1><p>Find a live opponent or invite friends. All games are free.</p><section class="cards">' +
-    games
-      .map(
-        ([icon, title, desc, c], i) =>
-          `<button class="card" style="--accent:${c};--shade:${c}22"><i aria-hidden="true">${icon}</i><b>${title}</b><p>${desc}</p><small>Play multiplayer →</small></button>`,
-      )
-      .join("") +
-    "</section>";
-  document
-    .querySelectorAll(".card")
-    .forEach((b, i) => (b.onclick = () => select(i)));
+  if (!navigator.onLine) practiceView = true;
+  app.innerHTML = `<div class="intro"><h1>Game room<span>.</span></h1>
+   <div id="picker"><button id="liveTab" aria-pressed="${!practiceView}" ${navigator.onLine ? "" : "disabled"}>Multiplayer</button>
+   <button id="practiceTab" aria-pressed="${practiceView}">Offline practice</button></div></div>
+   <p id="hint">${practiceView ? "Train on this device. No internet or account needed." : "Find an opponent or send a friend an invite."}</p>
+   <section class="cards">${games
+     .map(
+       ([players, title, desc, c, drill], i) =>
+         `<button class="card" style="--accent:${c};--shade:${c}26">
+     ${illustration(i)}<small>${practiceView ? (i < 2 ? "vs computer" : "5 rounds") : players}</small>
+     <b>${title}</b><p>${practiceView ? drill : desc}</p>
+     <span>${practiceView ? "Practise" : "Play"} <em>→</em></span></button>`,
+     )
+     .join("")}</section>
+   <div id="saved" role="status"></div>`;
+  $("liveTab").onclick = () => {
+    practiceView = false;
+    lobby();
+  };
+  $("practiceTab").onclick = () => {
+    practiceView = true;
+    lobby();
+  };
+  document.querySelectorAll(".card").forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        if (practiceView && i >= 2) match(i, 2, "practice");
+        else select(i);
+      }),
+  );
+  showSaved();
 }
 function frame(i) {
   clean();
+  window.scrollTo(0, 0);
   app.innerHTML = `<div class="row"><button id="back">‹ All games</button><h2>${games[i][1]}</h2></div><section class="panel" id="panel"></section>`;
   $("back").onclick = () => {
     if (!channel || confirm("Leave this online room?")) lobby();
@@ -62,22 +127,38 @@ function frame(i) {
 function select(i) {
   frame(i);
   history.replaceState(null, "", location.pathname);
-  $("panel").innerHTML =
-    `<div class="stack">${i ? "" : '<select aria-label="Players" id="players"><option value="2">1v1 · Two players</option><option value="4">1v1v1v1 · Four players</option></select>'}
- ${i >= 2 ? "<p>Five rounds. The fastest correct response wins each round. Equal times and two misses are ties.</p>" : ""}
- ${i === 0 ? "<p>Choose your move from 1 to 6. Use each number once per set. No dice.</p>" : ""}
- <button class="primary" id="find">Find opponent</button>
- <button id="online">Invite friends online</button>
- ${i < 2 ? '<button id="local">Share one device</button>' : ""}
- <p>Play for fun only. No stakes or prizes. Keep this tab open during the match.</p></div>`;
-  if ($("players"))
-    $("players").onchange = () =>
-      ($("find").textContent =
-        $("players").value === "4" ? "Find 3 opponents" : "Find opponent");
-  for (const mode of ["online", "local", "find"])
+  const offline = practiceView || !navigator.onLine;
+  const info =
+    i === 0
+      ? "Choose moves from 1 to 6. Each number can be used once per set."
+      : i === 1
+        ? "You play white in practice. Select a piece to see its legal moves."
+        : "Five rounds. The fastest correct response wins each round.";
+  $("panel").innerHTML = `
+    <div class="modeIntro" style="--accent:${games[i][3]}">${illustration(i)}<p>${info}</p></div>
+    <div class="stack">${i ? "" : '<select aria-label="Players" id="players"><option value="2">Two players</option><option value="4">Four players</option></select>'}
+    ${offline ? "" : '<button class="primary" id="find">Find opponent</button><button id="online">Invite friends online</button><div class="divider">On this device</div>'}
+    <button class="${offline ? "primary" : ""}" id="practice">${i < 2 ? "Practise against computer" : "Offline practice"}</button>
+    ${i < 2 ? '<button id="local">Share one device</button>' : ""}
+    </div>`;
+  connection();
+  if ($("players")) {
+    const update = () => {
+      const four = $("players").value === "4";
+      if ($("find"))
+        $("find").textContent = four ? "Find 3 opponents" : "Find opponent";
+      $("practice").textContent = four
+        ? "Practise against 3 computers"
+        : "Practise against computer";
+    };
+    $("players").onchange = update;
+    update();
+  }
+  for (const mode of ["online", "local", "find", "practice"])
     if ($(mode))
       $(mode).onclick = () => {
         const count = i ? 2 : Number($("players").value);
+        practiceView = mode === "practice" || mode === "local";
         if (mode === "find") return find(i, count);
         match(i, count, mode);
       };
@@ -155,6 +236,30 @@ function match(game, count, mode, invite, pair) {
   const panel = $("panel");
   panel.innerHTML =
     '<div id="room"></div><div id="status" role="status"></div><div id="play"></div>';
+  const practice = mode === "practice";
+  if (practice) {
+    $("room").innerHTML =
+      "<small>OFFLINE PRACTICE" +
+      (game < 2 ? " · VS COMPUTER" : "") +
+      "</small>";
+    if (game >= 2) {
+      contest = duel(
+        game,
+        true,
+        () => {},
+        () => {
+          $("play").insertAdjacentHTML(
+            "beforeend",
+            '<button class="primary" id="retry">Practise again</button>',
+          );
+          $("retry").onclick = () => match(game, count, mode);
+        },
+        true,
+      );
+      contest.start();
+      return;
+    }
+  } else if (!online) $("room").innerHTML = "<small>SHARED DEVICE</small>";
   const mine = () => !result && ready && (mode === "local" || seat === turn);
   const distances = [1, 2, 3, 4, 5, 6];
   const hands = seats.map(() => new Set(distances));
@@ -234,7 +339,13 @@ function match(game, count, mode, invite, pair) {
       result ||
       label(turn) +
         (game && chess.inCheck() ? " in check" : "") +
-        (mine() ? " · Your turn" : " to move") +
+        (practice && turn
+          ? " · Computer thinking…"
+          : mode === "local"
+            ? " to move"
+            : mine()
+              ? " · Your turn"
+              : " to move") +
         (online ? " · You are " + label(seat) : "");
     const el = $("play");
     el.innerHTML =
@@ -262,6 +373,11 @@ function match(game, count, mode, invite, pair) {
           "aria-label",
           sq + (piece ? " " + piece.color + piece.type : ""),
         );
+        const prev = log.at(-1);
+        if (prev && (prev.slice(0, 2) === sq || prev.slice(2, 4) === sq))
+          b.classList.add("recent");
+        if (n % 8 === 0) b.dataset.rank = sq[1];
+        if (n >= 56) b.dataset.file = sq[0];
         if (piece) {
           b.textContent = "♚♛♜♝♞♟"["kqrbnp".indexOf(piece.type)];
           b.style.color = piece.color === "w" ? "white" : "#141522";
@@ -354,7 +470,7 @@ function match(game, count, mode, invite, pair) {
           b.onclick = () => act(distance);
           controls.append(b);
         }
-        if (mine())
+        if (mine() && !last)
           $("last").textContent = pieces[turn].every(
             (d) => d === -1 || d === 56,
           )
@@ -373,23 +489,47 @@ function match(game, count, mode, invite, pair) {
           }
         });
       }
-      const info = document.createElement("p");
-      info.textContent = pieces
+      const info = document.createElement("div");
+      info.className = "progress";
+      info.innerHTML = pieces
         .map(
           (row, i) =>
-            label(i) + " " + row.filter((d) => d === 56).length + "/4",
+            `<span style="--player:${colors[seats[i]]}" class="${i === turn ? "active" : ""}">${label(i)} <b>${row.filter((d) => d === 56).length}/4</b></span>`,
         )
-        .join(" · ");
+        .join("");
       el.append(info);
       el.insertAdjacentHTML(
         "beforeend",
-        "<details><summary>How to play</summary>Choose a distance, then select a numbered token. Use 6 to enter. Each distance can be used once until no legal choices remain, then the set refills. Players take one turn each. Land on rivals to send them home, except on stars. Bring all four tokens to the centre by exact rolls. Stacks move one token at a time.</details>",
+        "<details><summary>How to play</summary>Choose a distance, then select a numbered token. Use 6 to enter. Each distance can be used once until no legal choices remain, then the set refills. Players take one turn each. Land on rivals to send them home, except on stars. Bring all four tokens to the centre by exact moves. Stacks move one token at a time.</details>",
       );
+    }
+    if (practice && turn !== 0 && !result) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        if (epoch !== generation || result) return;
+        if (game === 1) apply(chessReply(chess));
+        else {
+          const [step, token] = ludoReply({
+            pieces,
+            turn,
+            seats,
+            square,
+            safe,
+            available,
+            legal,
+          });
+          apply(step);
+          apply(token);
+        }
+        draw();
+      }, 580);
     }
     if (result) {
       if (online) clearInterval(pulse);
       controls.innerHTML = '<button id="replay">New game</button>';
-      $("replay").onclick = () => select(game);
+      controls.classList.remove("steps");
+      $("replay").onclick = () =>
+        practice ? match(game, count, mode) : select(game);
     }
   }
 
@@ -598,9 +738,56 @@ function match(game, count, mode, invite, pair) {
     })
     .catch(() => end("Could not connect. Try again."));
 }
+let cacheStatus = "Preparing offline practice…";
+function showSaved() {
+  if ($("saved")) $("saved").textContent = cacheStatus;
+}
+async function savePractice() {
+  try {
+    if (!("serviceWorker" in navigator)) throw Error();
+    const registration = navigator.onLine
+      ? await navigator.serviceWorker.register("/sw.js", {
+          scope: "/",
+          updateViaCache: "none",
+        })
+      : await navigator.serviceWorker.getRegistration();
+    if (!registration) throw Error();
+    const worker = registration.installing || registration.waiting;
+    if (
+      worker &&
+      worker.state !== "activated" &&
+      worker.state !== "redundant"
+    ) {
+      await new Promise((resolve) => {
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "activated" || worker.state === "redundant")
+            resolve();
+        });
+      });
+    }
+    const reg = await navigator.serviceWorker.ready;
+    const port = new MessageChannel();
+    const saved = new Promise((resolve, reject) => {
+      const timer = setTimeout(reject, 12000);
+      port.port1.onmessage = (e) => {
+        clearTimeout(timer);
+        resolve(e.data);
+      };
+    });
+    reg.active.postMessage({ type: "save-games-v3" }, [port.port2]);
+    if (!(await saved)) throw Error();
+    cacheStatus = "✓ Offline practice is saved on this device";
+  } catch {
+    cacheStatus =
+      "Practice works in this tab. Reopen online to save it for offline use.";
+  }
+  showSaved();
+}
+connection();
+savePractice();
 const invite = location.hash.match(
   /^#room=(02|04|12|22|32|42)-([a-f0-9-]{36})$/,
 );
-if (invite)
+if (invite && navigator.onLine)
   match(Number(invite[1][0]), Number(invite[1][1]), "online", invite[2]);
 else lobby();
