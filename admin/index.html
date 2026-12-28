@@ -283,6 +283,9 @@ h2[id]{scroll-margin-top:64px}
 .zc-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 .zc-head b{font-size:1.02rem}.zc-head small{display:block;color:var(--silver);font-size:.72rem}
 .zc-head button{margin-left:auto;background:none;border:none;color:var(--cream);font-size:1.4rem;cursor:pointer}
+.zc-voice{margin-left:auto;display:flex;gap:6px}.zc-voice+button{margin-left:4px}
+.zc-head .zc-voice button{margin:0;border:1px solid var(--line);border-radius:999px;min-height:40px;min-width:44px;padding:0 12px;font:inherit;font-size:.78rem;font-weight:700;white-space:nowrap}
+.zc-head .zc-voice button[hidden]{display:none}.zc-head .zc-voice button.on{background:var(--gold);color:#0a0a12}
 .zc-log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 .zc-msg{max-width:88%;padding:10px 13px;border-radius:14px;font-size:.88rem;line-height:1.45;white-space:pre-wrap}
 .zc-msg.me{align-self:flex-end;background:var(--gold);color:#0a0a12;border-bottom-right-radius:4px}
@@ -1430,11 +1433,11 @@ async function newEventCreate(publish){
   else msg('"'+esc(name)+'" saved as a draft here. Hit 🚀 Publish changes to make it live.','ok');
 }
 /* ── ZULU admin chat: plain-language commands -> preview cards -> Confirm -> existing admin functions ── */
-const ZC_SUGG=['➕ New event this Friday 10pm, prize 500','🔑 Room code for the next event','📣 Remind players to confirm','📊 What\'s pending?','✓ Finish the last event'];
-let _zcHist=[],_zcBusy=false,_zcSeq=0;
+const ZC_SUGG=['➕ New event this Friday 10pm, prize 500','🔑 Room code for the next event','📣 Remind players to confirm','📊 What\'s pending?','💸 Refund a squad and take them out','✓ Finish the last event'];
+let _zcHist=[],_zcBusy=false,_zcSeq=0,_zcSpeak='';
 const _zcActs=new Map();
 function zcOpen(){document.getElementById('zc').classList.add('open');document.getElementById('zc-fab').hidden=true;
-  if(!document.getElementById('zc-log').children.length)zcBubble('ai','Hi Prabin 👋 I can create and edit events, send room codes, post announcements, finish events and publish. Tell me in your own words — I\'ll show you exactly what I\'ll do before anything happens.');
+  if(!document.getElementById('zc-log').children.length)zcBubble('ai','Hi Prabin 👋 I can create and edit events, look up any squad or player, refund a squad, send room codes, post announcements, finish events and publish. Tell me in your own words — I\'ll show you exactly what I\'ll do before anything happens.');
   zcSuggest();
   setTimeout(()=>document.getElementById('zc-input').focus(),50);}
 // /admin/#zulu (the ZULU button on the main site): open the chat as soon as the admin app is unlocked
@@ -1460,23 +1463,60 @@ function zcSuggest(){
   document.getElementById('zc-sugg').innerHTML=chips.slice(0,8).map(t=>`<button type="button">${esc(t)}</button>`).join('');
   document.querySelectorAll('#zc-sugg button').forEach(b=>b.onclick=()=>{document.getElementById('zc-input').value=b.textContent.replace(/^\S+\s/,'');zcSend();});
 }
-/* Voice: Chrome's speech recognition (English, or Nepali when the page is held in Nepali). */
-let _zcRec=null;
+/* Voice (28 Dec 2026): 🎤 = say one message. 🔊 = talk mode: ZULU reads its answer aloud and listens again.
+   Saying "confirm" runs the one open card, but never a card that moves money or can't be undone: those need a tap. */
+const ZC_LANGS=[['en-US','EN'],['ne-NP','ने'],['hi-IN','हि']],ZC_TAP=/^(approve_load|reject_load|pay_withdrawal|reject_withdrawal|credit_points|refund_entry|pay_prizes|publish_results|cancel_event|finish_event|announce)$/;
+const ZC_YES=/^(ok |okay )?(yes )?(confirm|confirm it|do it|pakka|कन्फर्म|पक्का|कन्फर्म गर|गर|कर दो)[.!। ]*$/i,ZC_NO=/^(cancel|cancel it|no|stop|रद्द|होइन|नहीं|क्यान्सल|कैंसल)[.!। ]*$/i;
+let _zcRec=null,_zcTalk=false,_zcLang=localStorage.getItem('zcLang')||(/^ne/.test(navigator.language)?'ne-NP':'en-US');
+function zcLang(){const i=ZC_LANGS.findIndex(x=>x[0]===_zcLang);_zcLang=ZC_LANGS[(i+1)%ZC_LANGS.length][0];localStorage.setItem('zcLang',_zcLang);zcVoiceUi();}
+function zcVoiceUi(){const l=document.getElementById('zc-lang'),t=document.getElementById('zc-talk');
+  if(l)l.textContent=(ZC_LANGS.find(x=>x[0]===_zcLang)||ZC_LANGS[0])[1];if(t){t.classList.toggle('on',_zcTalk);t.setAttribute('aria-pressed',_zcTalk);t.textContent=_zcTalk?'🔊 Talk on':'🔈 Talk';}}
+function zcTalk(){_zcTalk=!_zcTalk;zcVoiceUi();if(_zcTalk)zcMic();else{window.speechSynthesis&&speechSynthesis.cancel();if(_zcRec){_zcRec._drop=true;_zcRec.stop();}}}
+function zcOpenCards(){return [...document.querySelectorAll('.zc-act:not(.done)')].filter(e=>e.querySelector('.zc-btns')).map(e=>+e.id.slice(7));}
+/* speaks, then listens again while talk mode is on; a phone without that language's voice still goes on listening */
+function zcSay(text,then){
+  const next=()=>{if(_zcTalk&&document.getElementById('zc').classList.contains('open'))(then||zcMic)();};
+  if(!_zcTalk)return;
+  if(!window.speechSynthesis||!text)return next();
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(text).replace(/[\p{Extended_Pictographic}\uFE0F*_#`]/gu,'').slice(0,500));
+  u.lang=/[\u0900-\u097F]/.test(text)?(_zcLang==='hi-IN'?'hi-IN':'ne-NP'):'en-US';
+  const vs=speechSynthesis.getVoices(),v=vs.find(x=>x.lang.replace('_','-')===u.lang)||(u.lang==='ne-NP'&&vs.find(x=>/^hi/.test(x.lang)));if(v){u.voice=v;u.lang=v.lang;}
+  let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);next();}};
+  const tm=setTimeout(fin,4000+u.text.length*110);u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
+}
+const zcTell=t=>{zcBubble('ai',t);zcSay(t);};
+/* a spoken "confirm" / "cancel" for the card on screen; true = handled, nothing goes to the AI */
+function zcSpoken(text){
+  const cards=zcOpenCards(),t=text.trim();if(!cards.length||!(ZC_YES.test(t)||ZC_NO.test(t)))return false;
+  zcBubble('me',t);
+  if(ZC_NO.test(t)){cards.forEach(zcSkip);zcSay('Cancelled. Nothing changed.');return true;}
+  if(cards.length>1){zcTell('There is more than one card. Please tap the ones you want.');return true;}
+  const a=_zcActs.get(cards[0]);
+  if(ZC_TAP.test(a.type)){zcTell('This one needs your finger. Check the card and tap Confirm.');return true;}
+  zcRun(cards[0]).then(()=>{const r=document.querySelector('#zc-act-'+cards[0]+' .zc-res');zcSay(r?r.textContent.replace(/^[✓✗]\s*/,''):'Done.');});
+  return true;
+}
 function zcMic(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition,btn=document.getElementById('zc-mic');
   if(!SR)return;
   if(_zcRec){_zcRec.stop();return;}
-  const rec=new SR();rec.lang=/^ne/.test(navigator.language)?'ne-NP':'en-US';rec.interimResults=true;
-  const box=document.getElementById('zc-input'),base=box.value?box.value+' ':'';
+  if(_zcBusy)return;
+  window.speechSynthesis&&speechSynthesis.cancel();
+  const rec=new SR();rec.lang=_zcLang;rec.interimResults=true;
+  const box=document.getElementById('zc-input'),base=box.value?box.value+' ':'';let blocked=false;
   rec.onresult=e=>{box.value=base+[...e.results].map(r=>r[0].transcript).join(' ');};
-  rec.onend=()=>{_zcRec=null;btn.classList.remove('on');if(box.value.trim())zcSend();};
-  rec.onerror=()=>{_zcRec=null;btn.classList.remove('on');};
-  _zcRec=rec;btn.classList.add('on');rec.start();
+  rec.onend=()=>{if(_zcRec!==rec)return;_zcRec=null;btn.classList.remove('on');const t=box.value.trim();
+    if(rec._drop||blocked)return;
+    if(t){if(zcSpoken(t))box.value='';else zcSend();}
+    else if(_zcTalk){_zcTalk=false;zcVoiceUi();}};   // silence ends talk mode, so the mic is never left open
+  rec.onerror=e=>{if(/not-allowed|service-not-allowed/.test(e.error)){blocked=true;_zcTalk=false;zcVoiceUi();zcBubble('ai','The microphone is blocked. Allow it for this site in the browser settings, then try again.');}};
+  _zcRec=rec;btn.classList.add('on');try{rec.start();}catch(e){_zcRec=null;btn.classList.remove('on');}
 }
-if(window.SpeechRecognition||window.webkitSpeechRecognition)document.addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('zc-mic');if(m)m.hidden=false;});
+if(window.SpeechRecognition||window.webkitSpeechRecognition)document.addEventListener('DOMContentLoaded',()=>{['zc-mic','zc-lang','zc-talk'].forEach(id=>{const m=document.getElementById(id);if(m)m.hidden=false;});zcVoiceUi();});
 // point loads are real money: each one is confirmed on its own card after looking at the screenshot
 function zcConfirmAll(btn){btn.remove();document.querySelectorAll('.zc-act:not(.done):not(.zc-money) .zc-btns .btn:not(.ghost)').forEach(b=>b.click());}
-function zcClose(){document.getElementById('zc').classList.remove('open');document.getElementById('zc-fab').hidden=false;}
+function zcClose(){if(_zcTalk)zcTalk();document.getElementById('zc').classList.remove('open');document.getElementById('zc-fab').hidden=false;}
 function zcBubble(who,text){const d=document.createElement('div');d.className='zc-msg '+who;d.textContent=text;const log=document.getElementById('zc-log');log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
 function nptNowText(){return new Date().toLocaleString('en-GB',{timeZone:'Asia/Kathmandu',weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});}
 function zcContext(){
@@ -1502,14 +1542,14 @@ async function zcSend(){
       body:JSON.stringify({message:text,context:zcContext(),history:_zcHist.slice(-6)})});
     if(!r.ok)throw new Error(r.status===401?'Not signed in as the admin - use Sign in with Google.':await r.text());
     const d=await r.json();
-    wait.remove();zcBubble('ai',d.reply||'Done thinking.');
+    wait.remove();zcBubble('ai',d.reply||'Done thinking.');_zcSpeak=d.reply||'';
     _zcHist.push({role:'user',content:text},{role:'assistant',content:d.reply||''});
     if((d.actions||[]).some(a=>/_load$|_withdrawal$/.test(a.type)))await zcLoadMoney();
     (d.actions||[]).forEach(zcCard);
     const open=(d.actions||[]).filter(a=>a.type!=='open').length;
     if(open>1){const b=document.createElement('button');b.className='btn zc-all';b.textContent=`✅ Confirm all ${open}`;b.onclick=()=>zcConfirmAll(b);const log=document.getElementById('zc-log');log.appendChild(b);log.scrollTop=log.scrollHeight;}
-  }catch(e){wait.classList.remove('wait');wait.textContent='Sorry — '+(e.message||e);}
-  finally{_zcBusy=false;zcSuggest();}
+  }catch(e){wait.classList.remove('wait');wait.textContent='Sorry — '+(e.message||e);_zcSpeak='Sorry, that did not work.';}
+  finally{_zcBusy=false;zcSuggest();zcSay(_zcSpeak);_zcSpeak='';}
 }
 /* event lookup: exact name, then "#8"/"8", then a name that contains the words */
 function zcFindEvent(ref){
@@ -1583,6 +1623,8 @@ function zcDescribe(a){
       const who=(w.players&&(w.players.username||w.players.player_tag))||'player';
       if(a.type==='pay_withdrawal')return {title:'💸 Mark paid · '+who,html:li('Send','Rs '+w.payout)+li('eSewa',w.esewa_id+' · '+w.esewa_name)+li('eSewa ref',a.payout_ref||'(none)')+'<li>Only confirm after you sent the money</li>',err:''};
       return {title:'↩️ Reject withdrawal · '+who,html:li('Points back to wallet',w.amount),err:''};}
+    case 'refund_entry':{if(a.err)return {title:'💸 Refund squad',html:'',err:a.err};
+      return {title:'💸 Refund · '+a.squad,html:li('Player',a.player)+li('Leaves',a.event)+li('Points back to JD wallet',a.paid)+li('Reason shown',a.reason||'(none)')+'<li>The squad loses this slot. No eSewa money is sent.</li>',err:''};}
     case 'credit_points':return {title:'➕ Add points · '+a.player,html:li('Points',a.amount)+li('Note',a.note||'(none)')+'<li>Exact username / JD tag only</li>',err:''};
   }
   return {title:a.type,html:'',err:'Unknown action'};
@@ -1596,7 +1638,7 @@ async function zcLoadMoney(){
 function zcCard(a){
   const id=++_zcSeq;_zcActs.set(id,a);
   const d=zcDescribe(a);
-  const el=document.createElement('div');el.className='zc-act'+(/^(approve_load|pay_withdrawal)$/.test(a.type)?' zc-money':'');el.id='zc-act-'+id;
+  const el=document.createElement('div');el.className='zc-act'+(/^(approve_load|pay_withdrawal|refund_entry)$/.test(a.type)?' zc-money':'');el.id='zc-act-'+id;
   el.innerHTML=`<h4>${esc(d.title)}</h4><ul>${d.html}</ul>`+(d.err?`<div class="zc-res err">⚠️ ${esc(d.err)}</div>`:
     `<div class="zc-btns"><button class="btn" onclick="zcRun(${id})">✅ Confirm</button><button class="btn ghost" onclick="zcSkip(${id})">Cancel</button></div><div class="zc-res"></div>`);
   const log=document.getElementById('zc-log');log.appendChild(el);log.scrollTop=log.scrollHeight;
@@ -1643,6 +1685,7 @@ async function zcRun(id){
       case 'reject_load':{await waCall({action:'resolve_load',id:a.id,approve:false,note:a.note||null});_zcLoads.delete(a.id);ok('Rejected - the player was told.');break;}
       case 'pay_withdrawal':{await waCall({action:'resolve',id:a.id,paid:true,payout_ref:a.payout_ref||null});_zcWds.delete(a.id);ok('Marked paid - the player was notified.');break;}
       case 'reject_withdrawal':{await waCall({action:'resolve',id:a.id,paid:false});_zcWds.delete(a.id);ok('Rejected - points returned to the player.');break;}
+      case 'refund_entry':{const r=await waCall({action:'refund_entry',registration_id:a.id,reason:a.reason||''});ok(r.squad+' is out of '+r.event+'. '+r.refunded+' points refunded, new balance '+r.balance+'.');break;}
       case 'credit_points':{const found=await waCall({action:'search',q:a.player});const q=a.player.toLowerCase();
         const p=(found||[]).find(x=>String(x.username||'').toLowerCase()===q||String(x.player_tag||'').toLowerCase()===q);
         if(!p)return bad('No player with exactly that username / JD tag.');
@@ -1650,7 +1693,7 @@ async function zcRun(id){
       default:bad('Unknown action.');
     }
   }catch(e){bad(e.message||String(e));}
-  if(/_load$|_withdrawal$|credit_points/.test(a.type)){inboxLoad(true);loadDashboard();}
+  if(/_load$|_withdrawal$|credit_points|refund_entry/.test(a.type)){inboxLoad(true);loadDashboard();}
   if(/event|finish|room/.test(a.type))renderMatchDay();
 }
 function rollMaps(i){const m=MAPS.map(x=>x[0]).sort(()=>Math.random()-.5);Object.assign(data.tournaments[i],{map:m[0],map2:m[1],map3:m[2]});renderT();}
@@ -3706,7 +3749,7 @@ dismissAiRecommendation=guard(dismissAiRecommendation);confirmAiRecommendation=g
 
 <button class="zc-fab" id="zc-fab" onclick="zcOpen()" hidden>🤖 ZULU</button>
 <div class="zc" id="zc" role="dialog" aria-label="ZULU admin assistant">
-  <div class="zc-head"><span style="font-size:1.6rem">🤖</span><div><b>ZULU</b><small>Tell me what to do — I show it first, you confirm</small></div><button onclick="zcClose()" aria-label="Close">×</button></div>
+  <div class="zc-head"><span style="font-size:1.6rem">🤖</span><div><b>ZULU</b><small>Tell me what to do — I show it first, you confirm</small></div><span class="zc-voice"><button type="button" id="zc-lang" onclick="zcLang()" aria-label="Change voice language" title="Voice language" hidden>EN</button><button type="button" id="zc-talk" onclick="zcTalk()" aria-pressed="false" hidden>🔈 Talk</button></span><button onclick="zcClose()" aria-label="Close">×</button></div>
   <div class="zc-log" id="zc-log"></div>
   <div class="zc-sugg" id="zc-sugg"></div>
   <div class="zc-in"><button class="btn ghost zc-mic" id="zc-mic" type="button" onclick="zcMic()" aria-label="Speak" title="Speak (English or Nepali)" hidden>🎤</button><textarea id="zc-input" rows="1" placeholder="e.g. approve all loads · room code 1234567 pass jd22"></textarea><button class="btn" onclick="zcSend()">Send</button></div>

@@ -5,6 +5,7 @@
 //   { action: 'history', player_id }                        -> every point added or taken, newest first, with totals
 //   { action: 'refundables', player_id }                    -> recent charges + how much is left to refund
 //   { action: 'refund', player_id, ledger_id?, amount?, reason? } -> refund a charge (or a custom amount)
+//   { action: 'refund_entry', registration_id, reason? }    -> take a squad out of an event + full refund (admin_refund_entry.sql)
 //   { action: 'withdrawals' }                                 -> pending withdrawal requests
 //   { action: 'resolve', id, paid: bool, payout_ref? }        -> mark paid, or reject (points returned)
 //   { action: 'loads' }                                       -> pending eSewa screenshots from /wallet/
@@ -229,6 +230,12 @@ Deno.serve(async (req: Request) => {
     });
     if (error) return fail(error.message);
     return json(data); // the player's notification (and its push) is inserted by admin_refund
+  }
+
+  if (p.action === 'refund_entry') {
+    const { data, error } = await supabase.rpc('admin_refund_entry', { p_registration: p.registration_id, p_reason: p.reason || null });
+    if (error) return fail(error.message);
+    return json(data);
   }
 
   if (p.action === 'withdrawals') {
