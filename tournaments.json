@@ -1666,11 +1666,13 @@
       "start": "2026-12-28T21:00:00+05:45",
       "teams": [],
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "cancelled",
       "platform": "Mobile only",
       "prize_max": "228",
       "registered": 0,
-      "platform_mode": "mobile"
+      "platform_mode": "mobile",
+      "merged_into": "JD Free Fire Open #77",
+      "cancel_reason": "Joined with Open #77 on Tue, Dec 29"
     },
     {
       "map": "purgatory",
@@ -1933,5 +1935,5 @@
       "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2026-12-28T13:00:05.831Z"
+  "_published_at": "2026-12-28T13:15:03.760Z"
 }
