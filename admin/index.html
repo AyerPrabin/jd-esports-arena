@@ -1465,7 +1465,7 @@ function zcSuggest(){
 }
 /* Voice (28 Dec 2026): 🎤 = say one message. 🔊 = talk mode: ZULU reads its answer aloud and listens again.
    Saying "confirm" runs the one open card, but never a card that moves money or can't be undone: those need a tap. */
-const ZC_LANGS=[['en-US','EN'],['ne-NP','ने'],['hi-IN','हि']],ZC_TAP=/^(approve_load|reject_load|pay_withdrawal|reject_withdrawal|credit_points|refund_entry|pay_prizes|publish_results|cancel_event|finish_event|announce)$/;
+const ZC_LANGS=[['en-US','EN'],['ne-NP','ने'],['hi-IN','हि']],ZC_MONEY=/^(approve_load|pay_withdrawal|refund_entry|credit_points|pay_prizes|publish_results|cancel_event)$/,ZC_TAP=/^(approve_load|reject_load|pay_withdrawal|reject_withdrawal|credit_points|refund_entry|pay_prizes|publish_results|cancel_event|finish_event|announce)$/;
 const ZC_YES=/^(ok |okay )?(yes )?(confirm|confirm it|do it|pakka|कन्फर्म|पक्का|कन्फर्म गर|गर|कर दो)[.!। ]*$/i,ZC_NO=/^(cancel|cancel it|no|stop|रद्द|होइन|नहीं|क्यान्सल|कैंसल)[.!। ]*$/i;
 let _zcRec=null,_zcTalk=false,_zcLang=localStorage.getItem('zcLang')||(/^ne/.test(navigator.language)?'ne-NP':'en-US');
 function zcLang(){const i=ZC_LANGS.findIndex(x=>x[0]===_zcLang);_zcLang=ZC_LANGS[(i+1)%ZC_LANGS.length][0];localStorage.setItem('zcLang',_zcLang);zcVoiceUi();}
@@ -1546,7 +1546,7 @@ async function zcSend(){
     _zcHist.push({role:'user',content:text},{role:'assistant',content:d.reply||''});
     if((d.actions||[]).some(a=>/_load$|_withdrawal$/.test(a.type)))await zcLoadMoney();
     (d.actions||[]).forEach(zcCard);
-    const open=(d.actions||[]).filter(a=>a.type!=='open').length;
+    const open=(d.actions||[]).filter(a=>a.type!=='open'&&!ZC_MONEY.test(a.type)).length;
     if(open>1){const b=document.createElement('button');b.className='btn zc-all';b.textContent=`✅ Confirm all ${open}`;b.onclick=()=>zcConfirmAll(b);const log=document.getElementById('zc-log');log.appendChild(b);log.scrollTop=log.scrollHeight;}
   }catch(e){wait.classList.remove('wait');wait.textContent='Sorry — '+(e.message||e);_zcSpeak='Sorry, that did not work.';}
   finally{_zcBusy=false;zcSuggest();zcSay(_zcSpeak);_zcSpeak='';}
@@ -1638,7 +1638,7 @@ async function zcLoadMoney(){
 function zcCard(a){
   const id=++_zcSeq;_zcActs.set(id,a);
   const d=zcDescribe(a);
-  const el=document.createElement('div');el.className='zc-act'+(/^(approve_load|pay_withdrawal|refund_entry)$/.test(a.type)?' zc-money':'');el.id='zc-act-'+id;
+  const el=document.createElement('div');el.className='zc-act'+(ZC_MONEY.test(a.type)?' zc-money':'');el.id='zc-act-'+id;
   el.innerHTML=`<h4>${esc(d.title)}</h4><ul>${d.html}</ul>`+(d.err?`<div class="zc-res err">⚠️ ${esc(d.err)}</div>`:
     `<div class="zc-btns"><button class="btn" onclick="zcRun(${id})">✅ Confirm</button><button class="btn ghost" onclick="zcSkip(${id})">Cancel</button></div><div class="zc-res"></div>`);
   const log=document.getElementById('zc-log');log.appendChild(el);log.scrollTop=log.scrollHeight;

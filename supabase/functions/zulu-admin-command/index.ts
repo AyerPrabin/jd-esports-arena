@@ -230,7 +230,7 @@ async function lookUp(looks: Look[]): Promise<string> {
   const cols = 'id, tournament_slug, squad_name, status, paid_points, checked_in_at, created_at, slot_key, player_id, players(username, player_tag)';
   const row = (r: any) => {
     const t: any = events.get(r.tournament_slug) || {}, ms = Date.parse(String(t.start || ''));
-    return { id: r.id, event: r.tournament_slug, squad: r.squad_name, player: r.players?.username || r.players?.player_tag, tag: r.players?.player_tag,
+    return { id: r.id, event: r.tournament_slug, squad: str(r.squad_name, 40), player: r.players?.username || r.players?.player_tag, tag: r.players?.player_tag,
       status: r.status, paid_points: r.paid_points ?? 0, ready: !!r.checked_in_at, event_start: t.start || null,
       can_refund: ms > Date.now() && t.status === 'upcoming' && ['confirmed', 'approved', 'waitlisted'].includes(r.status) };
   };
@@ -278,8 +278,10 @@ async function enrichRefund(a: Json): Promise<Json> {
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const { data: r } = await sb.from('registrations').select('squad_name, tournament_slug, status, paid_points, players(username, player_tag)').eq('id', a.id as string).maybeSingle();
   if (!r) return { ...a, err: 'That squad is no longer in the event.' };
+  const { data: left, error: leftErr } = await sb.rpc('entry_refund_left', { p_registration: a.id });
+  if (leftErr) return { ...a, err: 'Could not work out the refund. Try again.' };
   const p = (r as any).players;
-  return { ...a, squad: r.squad_name, event: r.tournament_slug, status: r.status, paid: r.paid_points ?? 0, player: p?.username || p?.player_tag || 'player' };
+  return { ...a, squad: r.squad_name, event: r.tournament_slug, status: r.status, paid: left ?? 0, player: p?.username || p?.player_tag || 'player' };
 }
 
 function extractJson(text: string): Json | null {

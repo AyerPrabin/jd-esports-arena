@@ -18,6 +18,8 @@ test('money and permanent actions always need a tap', () => {
   const tap = re('ZC_TAP');
   for (const t of ['approve_load', 'reject_load', 'pay_withdrawal', 'reject_withdrawal', 'credit_points', 'refund_entry', 'pay_prizes', 'publish_results', 'cancel_event', 'announce']) assert.ok(tap.test(t), t);
   assert.ok(!tap.test('room_code'));
+  const money = re('ZC_MONEY');   // never part of "Confirm all"
+  for (const t of ['approve_load', 'pay_withdrawal', 'credit_points', 'refund_entry', 'pay_prizes', 'publish_results', 'cancel_event']) assert.ok(money.test(t), t);
 });
 test('only a clear confirm counts as yes', () => {
   const yes = re('ZC_YES'), no = re('ZC_NO');
