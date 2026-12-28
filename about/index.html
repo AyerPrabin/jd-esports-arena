@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#05080f">
 <link rel="icon" type="image/png" href="/favicon-64.png">
 <title>About JD Esports Arena</title>
-<meta name="description" content="JD Esports Arena runs Free Fire tournaments for Nepal every night at 9:30 PM: free and paid events, room IDs on your phone, prizes as points you withdraw to eSewa. Built by Prabin Ayer.">
+<meta name="description" content="JD Esports Arena runs online Free Fire tournaments for players in Nepal: evening custom rooms, room IDs on your phone, prizes as points you withdraw to eSewa. Built by Prabin Ayer.">
 <meta property="og:title" content="About JD Esports Arena">
 <meta property="og:description" content="Free Fire nights for Nepal: how a match night works, what has been paid out, and who builds it.">
 <meta property="og:type" content="website">
@@ -146,20 +146,20 @@ footer a{display:inline-flex;align-items:center;min-height:40px;color:var(--gold
 
 <main class="wrap">
   <section class="hero">
-    <h1>Free Fire nights for Nepal. <span class="t">Every night, 9:30 PM.</span></h1>
-    <p class="np-line np" lang="ne">हरेक रात ९:३० बजे, नेपालका Free Fire खेलाडीका लागि।</p>
-    <p class="lead">JD Esports Arena runs <strong>solo, duo and squad</strong> Free Fire events with the prize posted before you join. Free events cost a free card or 15 points. Your room ID and password come to your phone before the match, and prizes land in your wallet as points you can <strong>withdraw to your own eSewa</strong>.</p>
+    <h1>Free Fire nights for Nepal. <span class="t">Evening custom rooms.</span></h1>
+    <p class="np-line np" lang="ne">नेपालका Free Fire खेलाडीका लागि साँझका custom room प्रतियोगिता।</p>
+    <p class="lead">JD Esports Arena runs <strong>solo, duo and squad</strong> Free Fire events with the entry and prize rule shown before you join. Your room ID and password come to your phone before the match, and prizes land in your wallet as points you can <strong>withdraw to your own eSewa</strong>.</p>
   </section>
 
   <div class="ticket" aria-label="How a match night works">
     <div class="stub" id="next">
       <div class="k">Next event</div>
-      <div class="ev" id="nx-name">JD Free Fire Open</div>
+      <div class="ev" id="nx-name">JD Open</div>
       <dl>
-        <dt>When</dt><dd id="nx-when">Tonight, 9:30 PM</dd>
+        <dt>When</dt><dd id="nx-when">See Events for the time</dd>
         <dt>Mode</dt><dd id="nx-mode">Squad</dd>
-        <dt>Entry</dt><dd id="nx-entry">Free card or 15 points</dd>
-        <dt>Prize</dt><dd id="nx-prize">Rs 180, split 50/30/20</dd>
+        <dt>Entry</dt><dd id="nx-entry">Shown on the event</dd>
+        <dt>Prize</dt><dd id="nx-prize">Shown on the event</dd>
       </dl>
       <a class="go" href="/events/">Join on Events</a>
     </div>
@@ -178,8 +178,8 @@ footer a{display:inline-flex;align-items:center;min-height:40px;color:var(--gold
   <section id="payouts">
     <div class="sec-h"><h2>Paid to players so far</h2><span class="ln"></span></div>
     <div class="receipt">
-      <div class="r"><span class="w">Prize money into winners' wallets<small id="ab-prizes-n">20 payouts</small></span><span class="dots"></span><b id="ab-prizes">Rs 3,743</b></div>
-      <div class="r"><span class="w">Sent to players' own eSewa<small id="ab-out-n">10 withdrawals</small></span><span class="dots"></span><b id="ab-out">Rs 2,189</b></div>
+      <div class="r"><span class="w">Prize money into winners' wallets<small id="ab-prizes-n">139 payouts</small></span><span class="dots"></span><b id="ab-prizes">Rs 11,570</b></div>
+      <div class="r"><span class="w">Sent to players' own eSewa<small id="ab-out-n">49 withdrawals</small></span><span class="dots"></span><b id="ab-out">Rs 8,191</b></div>
     </div>
     <p class="note">These totals come live from our database. Every prize, load and withdrawal is also in each player's own points history on the <a href="/wallet/">wallet</a> page.</p>
   </section>
@@ -187,7 +187,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px;color:var(--gold
   <section>
     <div class="sec-h"><h2>What you can do here</h2><span class="ln"></span></div>
     <dl class="feats">
-      <dt>Events</dt><dd>Free and paid solo, duo and squad events with fixed prizes, live slots and Best of 3 finals. <a href="/events/">See events</a></dd>
+      <dt>Events</dt><dd>Solo, duo and squad events with live slots and Best of 3 finals. <a href="/events/">See events</a> or read <a href="/free-fire-tournament-nepal/">how Free Fire tournaments work here</a></dd>
       <dt>Points wallet</dt><dd>Pay the eSewa QR, type the Transaction Code and your eSewa name, upload the screenshot. When it matches our eSewa alert, points come in about a minute. <a href="/wallet/">Wallet</a></dd>
       <dt>Teammates</dt><dd>Post your role, find players for any event and pay teammate fees in JD points only. <a href="/#teammates">Find a teammate</a></dd>
       <dt>Chat and friends</dt><dd>Message friends, make squad chats and send photos and videos that stay private to the chat. <a href="/chat/">Open chat</a></dd>
@@ -264,7 +264,7 @@ fetch('/tournaments.json',{cache:'no-cache'}).then(function(r){return r.json();}
   set('nx-when',dd+', '+tm+' Nepal time');
   set('nx-mode',{solo:'Solo',duo:'Duo',squad:'Squad'}[t.mode]||'Squad');
   set('nx-entry',/free/i.test(t.entry||'')?'Free card or 15 points':String(t.entry));
-  set('nx-prize',t.auto&&+t.prize_max?'Up to Rs '+t.prize_max:t.prize?'Rs '+Number(String(t.prize).replace(/[^\d]/g,'')).toLocaleString('en-IN'):'');
+  set('nx-prize',+t.per_kill?'Rs '+t.per_kill+' per kill':t.auto&&+t.prize_max?'Up to Rs '+t.prize_max:t.prize?'Rs '+Number(String(t.prize).replace(/[^\d]/g,'')).toLocaleString('en-IN'):'');
 }).catch(function(){});
 </script>
 <script src="/ui.js?v=36" defer></script>
