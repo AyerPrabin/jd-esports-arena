@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05080f">
+<link rel="icon" type="image/png" href="/favicon-64.png">
+<title>Free Fire characters list: 65 skills explained in one line</title>
+<meta name="description" content="65 Free Fire characters with their skill and what it does, split into active and passive, with the four not allowed in JD tournaments.">
+<link rel="canonical" href="https://jdesport.co.uk/guides/free-fire-characters/">
+<meta property="og:title" content="Free Fire characters list: 65 skills explained in one line">
+<meta property="og:description" content="65 Free Fire characters with their skill and what it does, split into active and passive, with the four not allowed in JD tournaments.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jdesport.co.uk/guides/free-fire-characters/">
+<meta property="og:site_name" content="JD Esports Arena">
+<meta property="og:image" content="https://jdesport.co.uk/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Geist:wght@300..800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#05080f;--panel:#0d1322;--panel-2:#111a2e;--line:#1c2840;
+  --gold:#c9a84c;--gold-l:#e2c97e;--gold-m:#7e6630;--cream:#f4efe6;--silver:#aab4cc;--body:#8e9cbc;--ok:#3ddc97;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--font-body);font-weight:300;line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px;border-radius:6px}
+.wrap{max-width:740px;margin:0 auto;padding:0 20px}
+header,main,footer{position:relative;z-index:1}
+.np{font-family:'Mukta',var(--font-body)}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.jdlogo{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none;display:block}
+.brand b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.08rem}
+.brand span{display:block;font-size:.7rem;color:var(--gold-l)}
+.bar .back{display:inline-flex;align-items:center;min-height:40px;font-size:.82rem;font-weight:600;padding:0 16px;border:1px solid var(--gold-m);border-radius:30px;color:var(--gold-l);transition:background .2s}
+.bar .back:hover{background:rgba(201,168,76,.12)}
+
+/* hero: the line players already know from the videos */
+.hero{padding:34px 0 6px}
+.hero h1{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(2.6rem,10.5vw,4.6rem);line-height:.94;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.hero h1 .t{display:block;color:var(--gold-l)}
+.hero .np-line{margin:14px 0 0;font-size:1.12rem;font-weight:600;color:var(--silver)}
+.hero p.lead{color:var(--body);font-size:1.02rem;max-width:60ch;margin:18px 0 0;text-wrap:pretty}
+.hero p.lead strong{color:var(--cream);font-weight:500}
+
+/* the ticket: one match night, start to prize */
+.ticket{position:relative;display:grid;grid-template-columns:minmax(180px,34%) 1fr;margin:34px 0 8px;filter:drop-shadow(0 18px 34px rgba(0,0,0,.45))}
+.stub,.night{background:var(--panel-2);padding:22px 22px 20px}
+.stub{border-radius:18px 0 0 18px;background:linear-gradient(160deg,#1a2238 0%,#111a2e 70%);border-right:2px dashed #2a3858;position:relative}
+.night{border-radius:0 18px 18px 0;background:var(--panel)}
+/* punched holes where the ticket tears */
+.stub::before,.stub::after{content:'';position:absolute;right:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.stub::before{top:-11px}.stub::after{bottom:-11px}
+.stub .k{font-size:.78rem;color:var(--gold-l);font-weight:600}
+.stub .ev{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.7rem;line-height:1.02;margin:6px 0 12px}
+.stub dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.86rem}
+.stub dt{color:var(--body)}.stub dd{margin:0;color:var(--cream);font-weight:500;font-variant-numeric:tabular-nums}
+.stub .go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:16px;padding:0 18px;border-radius:12px;background:var(--gold);color:#0a0a12;font-weight:700;font-size:.9rem;transition:transform .15s,background .2s}
+.stub .go:hover{background:var(--gold-l)}.stub .go:active{transform:scale(.97)}
+.night h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.35rem;margin:0 0 12px}
+.night ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.night li{counter-increment:s;position:relative;padding:0 0 14px 40px;color:var(--body);font-size:.92rem}
+.night li:last-child{padding-bottom:0}
+.night li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold-m);color:var(--gold-l);font:700 .8rem/23px 'Barlow Condensed',sans-serif;text-align:center}
+.night li:not(:last-child)::after{content:'';position:absolute;left:12.5px;top:30px;bottom:2px;width:1px;background:var(--line)}
+.night li b{color:var(--cream);font-weight:600}
+@media(max-width:600px){
+  .ticket{grid-template-columns:1fr}
+  .stub{border-radius:18px 18px 0 0;border-right:0;border-bottom:2px dashed #2a3858}
+  .stub::before,.stub::after{top:auto;bottom:-12px;right:auto}
+  .stub::before{left:-11px}.stub::after{right:-11px}
+  .night{border-radius:0 0 18px 18px}
+}
+
+/* section heads */
+.sec-h{display:flex;align-items:baseline;gap:14px;margin:52px 0 18px}
+.sec-h h2{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.6rem;margin:0;line-height:1.1}
+.sec-h .ln{flex:1;height:1px;background:var(--line)}
+
+/* paid out: a receipt, not a scoreboard */
+.receipt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 20px}
+.receipt .r{display:flex;align-items:baseline;gap:10px;padding:14px 0;border-bottom:1px dotted #2a3858}
+.receipt .r:last-child{border-bottom:0}
+.receipt .w{color:var(--silver);font-size:.93rem}
+.receipt .w small{display:block;color:var(--body);font-size:.8rem}
+.receipt .dots{flex:1;border-bottom:1px dotted #33415f;transform:translateY(-4px);min-width:18px}
+.receipt b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.65rem;color:var(--gold-l);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{color:var(--body);font-size:.86rem;margin:10px 0 0;max-width:64ch}
+.note a,.plain a,.feats a{color:var(--gold-l);text-decoration:underline;text-decoration-color:var(--gold-m);text-underline-offset:3px}
+
+/* what you can do: a plain definition list */
+.feats{margin:0;display:grid;grid-template-columns:150px 1fr;gap:0}
+.feats dt,.feats dd{padding:13px 0;border-top:1px solid var(--line)}
+.feats dt{color:var(--cream);font-weight:600;font-size:.95rem;padding-right:14px}
+.feats dd{margin:0;color:var(--body);font-size:.92rem}
+@media(max-width:560px){.feats{grid-template-columns:1fr}.feats dd{border-top:0;padding-top:0}}
+
+/* fair play promises */
+.plain{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.plain li{color:var(--body);font-size:.94rem;padding-left:18px;border-left:2px solid var(--gold-m)}
+.plain strong{color:var(--cream);font-weight:600}
+
+/* the builder */
+.me{display:grid;grid-template-columns:96px 1fr;gap:20px;align-items:start}
+.me img{width:96px;height:96px;border-radius:22px;object-fit:cover;border:2px solid var(--gold-m)}
+.me h3{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.55rem;margin:0;line-height:1.1}
+.me .sub{color:var(--gold-l);font-size:.86rem;margin:2px 0 10px}
+.me p{color:var(--body);font-size:.94rem;margin:0 0 10px;max-width:58ch}
+.me p strong{color:var(--cream);font-weight:500}
+@media(max-width:480px){.me{grid-template-columns:72px 1fr;gap:14px}.me img{width:72px;height:72px;border-radius:18px}}
+
+/* contact rows */
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.crow{display:flex;align-items:center;gap:12px;min-height:58px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;transition:border-color .2s}
+.crow:hover{border-color:var(--gold-m)}
+.crow .lbl{display:block;font-size:.76rem;color:var(--silver)}
+.crow .val{display:block;color:var(--cream);font-size:.93rem;font-weight:500;word-break:break-word}
+.crow.wa{border-color:var(--gold-m)}
+
+footer{border-top:1px solid var(--line);margin-top:56px;padding:28px 0 44px;color:var(--silver);font-size:.84rem;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+footer a{display:inline-flex;align-items:center;min-height:40px;color:var(--gold-l)}
+
+.go2{display:inline-flex;align-items:center;min-height:46px;margin-top:22px;padding:0 22px;border-radius:12px;background:var(--gold);color:#0a0a12;font-weight:700}
+.steps{margin:0;padding-left:22px;color:var(--body);display:grid;gap:10px}.steps b{color:var(--cream);font-weight:600}
+.qa h3{font-size:1.02rem;font-weight:600;margin:20px 0 4px;color:var(--cream)}.qa p,.txt{margin:0;color:var(--body);font-size:.95rem;max-width:64ch}
+.txt a{color:var(--gold-l);text-decoration:underline;text-underline-offset:3px}
+.gl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.gl a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.gl a:hover{border-color:var(--gold-m)}.gl b{display:block;color:var(--cream);font-weight:600}.gl span{color:var(--body);font-size:.9rem}
+.tb{width:100%;border-collapse:collapse;font-size:.93rem}.tb th,.tb td{text-align:left;padding:10px 10px 10px 0;border-top:1px solid var(--line);color:var(--body);vertical-align:top}.tb th{color:var(--silver);font-weight:600;border-top:0}.tb td:first-child{color:var(--cream);font-weight:500}
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}.calc .m{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc label{color:var(--silver);font-size:.85rem}.calc input,.calc select{display:block;width:100%;min-height:46px;margin-top:4px;background:var(--bg);color:var(--cream);border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:16px}.calc output{font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:700;color:var(--gold-l)}
+.crumb{color:var(--body);font-size:.85rem;margin:0 0 10px}.crumb a{color:var(--gold-l)}
+</style>
+<link rel="stylesheet" href="/ui.css?v=31">
+<link rel="stylesheet" href="/broadcast.css?v=7">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "JD Esports Arena", "item": "https://jdesport.co.uk/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://jdesport.co.uk/guides/"}, {"@type": "ListItem", "position": 3, "name": "Free Fire characters and what they do", "item": "https://jdesport.co.uk/guides/free-fire-characters/"}]}, {"@type": "FAQPage", "url": "https://jdesport.co.uk/guides/free-fire-characters/", "inLanguage": "en", "publisher": {"@id": "https://jdesport.co.uk/#org"}, "mainEntity": [{"@type": "Question", "name": "What is the difference between active and passive skills?", "acceptedAnswer": {"@type": "Answer", "text": "You press a button to use an active skill, and it needs time before you can use it again. A passive skill works by itself."}}, {"@type": "Question", "name": "Which characters can I not use in JD tournaments?", "acceptedAnswer": {"@type": "Answer", "text": "Orion, Sonia, Dimitri and Ryden."}}, {"@type": "Question", "name": "Can two squad-mates use the same active skill?", "acceptedAnswer": {"@type": "Answer", "text": "Not in JD Esports Arena tournaments. Each player needs a different active skill."}}]}]}</script>
+<script defer src="/analytics.js?v=2"></script>
+</head>
+<body>
+<header class="wrap">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="JD Esports Arena home"><img class="jdlogo" src="/logo.webp" alt="" width="34" height="34"><div><b>JD Esports Arena</b><span>Free Fire · Nepal</span></div></a>
+    <a class="back" href="/">Back to JD Arena</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="crumb"><a href="/">Home</a> / <a href="/guides/">Guides</a></p>
+    <h1>Free Fire characters <span class="t">and what they do</span></h1>
+    <p class="lead"><strong>This list has 65 Free Fire characters: 25 with active skills you press and 40 with passive skills that are always on.</strong> Exact numbers change with game updates, so each skill is explained in plain words.</p>
+    <a class="go2" href="/events/">See the next events</a>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Active skills</h2><span class="ln"></span></div>
+    <table class="tb"><thead><tr><th>Character</th><th>Skill</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Alok</td><td>Drop the Beat</td><td>Makes an aura that heals you and nearby teammates and speeds you up.</td></tr>
+      <tr><td>Chrono</td><td>Time Turner</td><td>Puts up a force field that blocks enemy fire while you heal or push.</td></tr>
+      <tr><td>K</td><td>Master of All</td><td>Switches between faster EP-to-HP conversion and boosting teammates' EP.</td></tr>
+      <tr><td>Skyler</td><td>Riptide Rhythm</td><td>Sends out a sonic wave that breaks enemy gloo walls in front of you.</td></tr>
+      <tr><td>Wukong</td><td>Camouflage</td><td>Turns you into a bush for a short time so enemies walk past.</td></tr>
+      <tr><td>Dimitri (not allowed at JD)</td><td>Healing Heartbeat</td><td>Creates a healing zone; knocked players inside it can get themselves up.</td></tr>
+      <tr><td>Kenta</td><td>Swordman's Wrath</td><td>Raises a shield in front that cuts the damage you take from the front.</td></tr>
+      <tr><td>Tatsuya</td><td>Rebel Rush</td><td>A quick dash forward, great for closing distance or dodging.</td></tr>
+      <tr><td>Steffie</td><td>Painted Refuge</td><td>Paints a zone that softens explosive damage and repairs armour.</td></tr>
+      <tr><td>Xayne</td><td>Xtreme Encounter</td><td>Gives temporary HP and extra damage against gloo walls and shields.</td></tr>
+      <tr><td>Homer</td><td>Senses Shockwave</td><td>Sends a drone that slows and damages the first enemy it reaches.</td></tr>
+      <tr><td>Clu</td><td>Tracing Steps</td><td>Shows nearby enemies who are not crouching or prone.</td></tr>
+      <tr><td>Orion (not allowed at JD)</td><td>Crimson Crush</td><td>Becomes protected for a moment and drains HP from enemies around him.</td></tr>
+      <tr><td>A124</td><td>Thrill of Battle</td><td>Turns stored EP into HP quickly in the middle of a fight.</td></tr>
+      <tr><td>Ray</td><td>Bond of Eclipse</td><td>The newest character (OB53, April 2026). Check the in-game screen for the details.</td></tr>
+      <tr><td>Ryden (not allowed at JD)</td><td>Spider Trap</td><td>Sends an exploding spider that slows a nearby enemy and makes them bleed.</td></tr>
+      <tr><td>J.Biebs</td><td>Silent Sentinel</td><td>You and your team can block damage with EP, and the EP teammates spend is added to yours.</td></tr>
+      <tr><td>Iris</td><td>Wall Brawl</td><td>For a short time, shooting a gloo wall marks enemies behind it and your shots go through at lower damage.</td></tr>
+      <tr><td>Santino</td><td>Shape Splitter</td><td>Throws a mannequin ahead, then teleports to it when you use the skill again.</td></tr>
+      <tr><td>Ignis</td><td>Flame Mirage</td><td>Pushes a wall of fire forward that burns enemies and gloo walls it touches. Uses can be saved up.</td></tr>
+      <tr><td>Kassie</td><td>Electro Therapy</td><td>Links to a teammate to slowly heal you both; use it again for a big heal on them.</td></tr>
+      <tr><td>Koda</td><td>Aurora Vision</td><td>For a few seconds you run faster and see enemies behind nearby cover (not crouching or prone ones).</td></tr>
+      <tr><td>Oscar</td><td>Valiant Dash</td><td>Dashes forward, breaking gloo walls and hurting and knocking back enemies in the way.</td></tr>
+      <tr><td>Nero</td><td>Cryo Mind</td><td>Throws a flying plush toy that chases the nearest enemy and opens a dream zone around them.</td></tr>
+      <tr><td>Morse</td><td>Stealth Bytes</td><td>Goes into stealth: hard to see from beyond 12 m, faster and shielded, but you can’t shoot.</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Passive skills</h2><span class="ln"></span></div>
+    <table class="tb"><thead><tr><th>Character</th><th>Skill</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Moco</td><td>Hacker's Eye</td><td>Enemies you shoot are tagged for a few seconds and shared with your squad.</td></tr>
+      <tr><td>Kelly</td><td>Dash</td><td>Runs faster than everyone else.</td></tr>
+      <tr><td>Hayato</td><td>Bushido</td><td>The lower your HP, the more your shots go through armour.</td></tr>
+      <tr><td>Jota</td><td>Sustained Raids</td><td>Gets HP back from knocks and kills, so you can keep pushing.</td></tr>
+      <tr><td>Laura</td><td>Sharp Shooter</td><td>Much better accuracy while scoped in.</td></tr>
+      <tr><td>Maro</td><td>Falcon Fervor</td><td>Deals more damage the farther away the target is.</td></tr>
+      <tr><td>Rafael</td><td>Dead Silent</td><td>Sniper and marksman shots are silenced and knocked enemies bleed out faster.</td></tr>
+      <tr><td>Andrew</td><td>Armor Specialist</td><td>Your vest loses durability more slowly.</td></tr>
+      <tr><td>Wolfrahh</td><td>Limelight</td><td>Takes less damage from headshots.</td></tr>
+      <tr><td>Ford</td><td>Iron Will</td><td>Takes less damage while outside the safe zone.</td></tr>
+      <tr><td>Antonio</td><td>Gangster's Spirit</td><td>Starts each round with extra HP.</td></tr>
+      <tr><td>Luqueta</td><td>Hat Trick</td><td>Every kill raises your max HP a little, up to a limit.</td></tr>
+      <tr><td>Shani</td><td>Gear Recycle</td><td>Kills repair your armour.</td></tr>
+      <tr><td>Miguel</td><td>Crazy Slayer</td><td>Gains EP for every kill.</td></tr>
+      <tr><td>Maxim</td><td>Gluttony</td><td>Eats mushrooms and uses medkits faster.</td></tr>
+      <tr><td>Kapella</td><td>Healing Song</td><td>Healing items and skills work better, and knocked teammates lose HP more slowly.</td></tr>
+      <tr><td>Olivia</td><td>Healing Touch</td><td>Teammates you revive get extra HP.</td></tr>
+      <tr><td>Thiva</td><td>Vital Vibes</td><td>Revives teammates faster and gives them HP back.</td></tr>
+      <tr><td>Leon</td><td>Buzzer Beater</td><td>Heals a bit after a fight ends.</td></tr>
+      <tr><td>Notora</td><td>Racer's Blessing</td><td>Heals the squad while driving a vehicle.</td></tr>
+      <tr><td>Otho</td><td>Memory Mist</td><td>After a kill, nearby enemies show up for your squad.</td></tr>
+      <tr><td>D-Bee</td><td>Bullet Beats</td><td>Moves faster and shoots more accurately while firing on the move.</td></tr>
+      <tr><td>Joseph</td><td>Nutty Movement</td><td>Gets a burst of speed when hit.</td></tr>
+      <tr><td>Caroline</td><td>Agility</td><td>Moves faster while holding a shotgun.</td></tr>
+      <tr><td>Kla</td><td>Muay Thai</td><td>Punches do a lot more damage.</td></tr>
+      <tr><td>Paloma</td><td>Arms-dealing</td><td>Carries assault rifle ammo without using bag space.</td></tr>
+      <tr><td>Dasha</td><td>Partying On</td><td>Less recoil and less fall damage.</td></tr>
+      <tr><td>Nikita</td><td>Firearms Expert</td><td>Reloads faster.</td></tr>
+      <tr><td>Sonia (not allowed at JD)</td><td>Nano Energy Barrier</td><td>Survives a finishing hit once with a short shield, then can heal.</td></tr>
+      <tr><td>Misha</td><td>Afterburner</td><td>Drives faster, takes less damage in vehicles and is harder to hit while driving.</td></tr>
+      <tr><td>Alvaro</td><td>Split Blitz</td><td>Grenades split into three smaller grenades just before they blow up.</td></tr>
+      <tr><td>Shirou</td><td>Damage Delivered</td><td>Whoever shoots you gets marked for you, and your first shot on them pierces more armour.</td></tr>
+      <tr><td>Nairi</td><td>Ice Iron</td><td>Your gloo walls repair themselves and heal teammates standing next to them.</td></tr>
+      <tr><td>A-Patroa</td><td>Open skill slot</td><td>No skill of her own: her special slot takes any skill you own, and she unlocks your other skill slots.</td></tr>
+      <tr><td>Luna</td><td>Fight-or-Flight</td><td>Fires slightly faster, and landing hits turns some of that fire rate into running speed.</td></tr>
+      <tr><td>Suzy</td><td>Money Mark</td><td>Enemies you mark carry a bounty, so your team earns extra in-match money for taking them out.</td></tr>
+      <tr><td>Kairos</td><td>Defense Breaker</td><td>Builds up EP, then spends it on extra damage to enemy armour and shields.</td></tr>
+      <tr><td>Lila</td><td>Gloo Strike</td><td>Rifle hits slow enemies and vehicles; knocking down a slowed enemy freezes them and gives you a gloo wall.</td></tr>
+      <tr><td>Jai</td><td>Raging Reload</td><td>Knocking down an enemy refills your magazine at once (ARs, pistols, SMGs and shotguns).</td></tr>
+      <tr><td>Rin</td><td>Gale of Kunai</td><td>Collects up to three kunai that fly at the enemies and gloo walls you hit, and wreck walls.</td></tr>
+    </tbody></table>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Maps</h2><span class="ln"></span></div>
+    <table class="tb"><thead><tr><th>Map</th><th>Size</th><th>What to expect</th></tr></thead><tbody>
+      <tr><td>Bermuda</td><td>Large</td><td>The classic island. Mixed towns, open fields and hills, good for every play style.</td></tr>
+      <tr><td>Purgatory</td><td>Large</td><td>Islands joined by bridges and rivers. Rotations decide fights, so watch the bridges.</td></tr>
+      <tr><td>Kalahari</td><td>Medium</td><td>Desert with little cover between towns. Close, fast fights that punish waiting.</td></tr>
+      <tr><td>NeXTerra</td><td>Large</td><td>Futuristic city map with tall buildings, launch pads and vertical fights.</td></tr>
+      <tr><td>Solara</td><td>Large</td><td>The newest map. Sunny coast and city areas with plenty of rooftops and long sightlines.</td></tr>
+    </tbody></table>
+    <p class="note">Our game list was last updated on 4 Nov 2026. Pictures, guns and pets are in the <a href="/ff/">FF Guide</a>.</p>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>Questions players ask</h2><span class="ln"></span></div>
+    <div class="qa">
+      <h3>What is the difference between active and passive skills?</h3>
+      <p>You press a button to use an active skill, and it needs time before you can use it again. A passive skill works by itself.</p>
+      <h3>Which characters can I not use in JD tournaments?</h3>
+      <p>Orion, Sonia, Dimitri and Ryden.</p>
+      <h3>Can two squad-mates use the same active skill?</h3>
+      <p>Not in JD Esports Arena tournaments. Each player needs a different active skill.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>More guides</h2><span class="ln"></span></div>
+    <ul class="gl">
+      <li><a href="/free-fire-tournament-nepal/"><b>Free Fire tournaments in Nepal</b></a></li>
+      <li><a href="/guides/join-free-fire-tournament/"><b>How to join a Free Fire custom room tournament</b></a></li>
+      <li><a href="/guides/free-fire-points-table/"><b>Free Fire points table and calculator</b></a></li>
+      <li><a href="/guides/free-fire-esewa-prize/"><b>Free Fire prizes and eSewa: entry, payout and refunds</b></a></li>
+      <li><a href="/guides/is-jd-esports-arena-real/"><b>Is JD Esports Arena real? How to check</b></a></li>
+      <li><a href="/guides/free-fire-tournament-rules/"><b>Free Fire tournament rules and room settings</b></a></li>
+      <li><a href="/guides/clash-squad-challenge/"><b>Clash Squad 1v1 to 4v4 challenges</b></a></li>
+      <li><a href="/guides/nepali/"><b lang="ne">नेपालीमा: Free Fire प्रतियोगिता कसरी खेल्ने</b></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap"><span>JD Esports Arena, built by Prabin Ayer. Updated 28 December 2026.</span><nav><a href="/guides/">Guides</a><a href="/rules/">Rules</a><a href="/about/">About</a><a href="/terms.html">Terms</a></nav></footer>
+<script src="/ui.js?v=36" defer></script>
+</body>
+</html>

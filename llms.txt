@@ -1,0 +1,17 @@
+# JD Esports Arena
+
+> Online Free Fire custom room tournaments for players in Nepal. Independent, founded by Prabin Ayer, not affiliated with Garena.
+
+## Pages
+- [Free Fire tournaments in Nepal](https://jdesport.co.uk/free-fire-tournament-nepal/)
+- [Events](https://jdesport.co.uk/events/)
+- [Rules](https://jdesport.co.uk/rules/)
+- [About and live payout totals](https://jdesport.co.uk/about/)
+- [How to join a Free Fire custom room tournament](https://jdesport.co.uk/guides/join-free-fire-tournament/): Step by step: find your Free Fire UID, join a custom room tournament in Nepal, get the room ID and password, and enter the right slot.
+- [Free Fire points table and calculator](https://jdesport.co.uk/guides/free-fire-points-table/): Free Fire tournament points: 12 for 1st, 9 for 2nd, 8 for 3rd, plus 1 per kill. Use the free calculator to add up a Best of 3.
+- [Free Fire prizes and eSewa: entry, payout and refunds](https://jdesport.co.uk/guides/free-fire-esewa-prize/): How entry fees, prizes, eSewa withdrawals and refunds work in JD Esports Arena Free Fire tournaments in Nepal, with every fee listed.
+- [Is JD Esports Arena real? How to check](https://jdesport.co.uk/guides/is-jd-esports-arena-real/): Who runs JD Esports Arena, how much has been paid to players, what happens if an event is cancelled, and how to spot a fake JD account.
+- [Free Fire tournament rules and room settings](https://jdesport.co.uk/guides/free-fire-tournament-rules/): Free Fire custom room rules used at JD Esports Arena: banned characters, gun attributes, devices, no-shows, teaming and ties, in short.
+- [Clash Squad 1v1 to 4v4 challenges](https://jdesport.co.uk/guides/clash-squad-challenge/): How Clash Squad challenges work at JD Esports Arena: stakes, results, rules, refunds and who can play. Players 18 and over only.
+- [Free Fire characters and skills list](https://jdesport.co.uk/guides/free-fire-characters/): 65 Free Fire characters with their skill and what it does, split into active and passive, with the four not allowed in JD tournaments.
+- [नेपालीमा: Free Fire प्रतियोगिता कसरी खेल्ने](https://jdesport.co.uk/guides/nepali/): नेपालमा अनलाइन Free Fire custom room प्रतियोगिता कसरी खेल्ने, room ID कहाँ पाइन्छ, र पुरस्कार eSewa मा कसरी निकाल्ने।
