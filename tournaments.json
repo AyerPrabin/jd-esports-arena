@@ -1693,9 +1693,9 @@
       "platform": "Mobile only",
       "prize_max": "570",
       "registered": 0,
-      "platform_mode": "mobile",
       "merged_into": "JD Free Fire Open #78",
-      "cancel_reason": "Joined with Open #78 on Wed, Dec 30"
+      "cancel_reason": "Joined with Open #78 on Wed, Dec 30",
+      "platform_mode": "mobile"
     },
     {
       "map": "kalahari",
@@ -1762,7 +1762,7 @@
     },
     {
       "map": "bermuda",
-      "date": "Tue, Dec 29",
+      "date": "Wed, Dec 30",
       "game": "Free Fire BR · Solo",
       "mode": "solo",
       "name": "JD Solo BR 28 · 2026-12-28",
@@ -1770,7 +1770,7 @@
       "entry": "Rs 30",
       "prize": "Rs 28 per kill",
       "slots": 48,
-      "start": "2026-12-29T18:30:00+05:45",
+      "start": "2026-12-30T18:30:00+05:45",
       "teams": [],
       "format": "BR · 1 match · 20 players minimum",
       "status": "upcoming",
@@ -1778,7 +1778,7 @@
       "platform": "Mobile only",
       "min_players": 20,
       "platform_mode": "mobile",
-      "postponed_from": "2026-12-28T19:00:00+05:45"
+      "postponed_from": "2026-12-29T18:30:00+05:45"
     },
     {
       "map": "bermuda",
@@ -1979,5 +1979,5 @@
       "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2026-12-29T11:45:04.549Z"
+  "_published_at": "2026-12-29T12:30:05.014Z"
 }
