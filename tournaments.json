@@ -1689,11 +1689,13 @@
       "start": "2026-12-29T19:30:00+05:45",
       "teams": [],
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "cancelled",
       "platform": "Mobile only",
       "prize_max": "570",
       "registered": 0,
-      "platform_mode": "mobile"
+      "platform_mode": "mobile",
+      "merged_into": "JD Free Fire Open #78",
+      "cancel_reason": "Joined with Open #78 on Wed, Dec 30"
     },
     {
       "map": "kalahari",
@@ -1936,46 +1938,46 @@
     },
     {
       "map": "kalahari",
-      "map2": "solara",
-      "map3": "purgatory",
+      "auto": "d50",
       "date": "Fri, Jan 1",
       "game": "Free Fire BR · Squad",
+      "map2": "solara",
+      "map3": "purgatory",
       "name": "JD Free Fire Open #82",
       "time": "7:30 PM NPT",
       "entry": "50 points",
       "prize": "0",
-      "prize_max": "570",
-      "auto": "d50",
       "slots": 12,
       "start": "2027-01-01T19:30:00+05:45",
+      "teams": [],
       "format": "BR · Best of 3",
       "status": "upcoming",
       "platform": "Mobile only",
-      "platform_mode": "mobile",
-      "teams": [],
-      "registered": 0
+      "prize_max": "570",
+      "registered": 0,
+      "platform_mode": "mobile"
     },
     {
       "map": "nexterra",
-      "map2": "bermuda",
-      "map3": "kalahari",
+      "auto": "d20",
       "date": "Fri, Jan 1",
       "game": "Free Fire BR · Squad",
+      "map2": "bermuda",
+      "map3": "kalahari",
       "name": "JD Free Fire Open #83",
       "time": "9:00 PM NPT",
       "entry": "20 points",
       "prize": "0",
-      "prize_max": "228",
-      "auto": "d20",
       "slots": 12,
       "start": "2027-01-01T21:00:00+05:45",
+      "teams": [],
       "format": "BR · Best of 3",
       "status": "upcoming",
       "platform": "Mobile only",
-      "platform_mode": "mobile",
-      "teams": [],
-      "registered": 0
+      "prize_max": "228",
+      "registered": 0,
+      "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2026-12-28T18:15:04.176Z"
+  "_published_at": "2026-12-29T11:45:04.549Z"
 }
