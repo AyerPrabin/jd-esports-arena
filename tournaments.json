@@ -1758,11 +1758,13 @@
       "start": "2026-12-30T21:00:00+05:45",
       "teams": [],
       "format": "BR · Best of 3",
-      "status": "upcoming",
+      "status": "cancelled",
       "platform": "Mobile only",
       "prize_max": "228",
       "registered": 0,
-      "platform_mode": "mobile"
+      "platform_mode": "mobile",
+      "merged_into": "JD Free Fire Open #81",
+      "cancel_reason": "Joined with Open #81 on Thu, Dec 31"
     },
     {
       "map": "bermuda",
@@ -2027,5 +2029,5 @@
       "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2026-12-30T13:00:05.074Z"
+  "_published_at": "2026-12-30T13:15:03.018Z"
 }
