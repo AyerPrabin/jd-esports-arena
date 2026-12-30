@@ -1806,22 +1806,23 @@
     },
     {
       "map": "bermuda",
-      "date": "Wed, Dec 30",
+      "date": "Thu, Dec 31",
       "game": "Free Fire BR · Solo",
       "mode": "solo",
       "name": "JD Solo BR 28 · 2026-12-30",
-      "time": "7:00 PM NPT",
+      "time": "5:30 PM NPT",
       "entry": "Rs 30",
       "prize": "Rs 28 per kill",
       "slots": 48,
-      "start": "2026-12-30T19:00:00+05:45",
+      "start": "2026-12-31T17:30:00+05:45",
       "teams": [],
       "format": "BR · 1 match · 20 players minimum",
       "status": "upcoming",
       "per_kill": 28,
       "platform": "Mobile only",
       "min_players": 20,
-      "platform_mode": "mobile"
+      "platform_mode": "mobile",
+      "postponed_from": "2026-12-30T19:00:00+05:45"
     },
     {
       "map": "bermuda",
@@ -2026,5 +2027,5 @@
       "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2026-12-30T12:30:04.236Z"
+  "_published_at": "2026-12-30T13:00:05.074Z"
 }
