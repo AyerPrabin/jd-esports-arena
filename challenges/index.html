@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#07090F">
 <link rel="icon" type="image/png" href="/favicon-64.png">
 <title>Challenges — JD Esports Arena</title>
-<meta name="description" content="Challenge other squads to Clash Squad 1v1, 2v2, 3v3 or 4v4 for JD points. Winner takes the pot.">
+<meta name="description" content="Challenge other players to Clash Squad (1v1 to 4v4) or Lone Wolf (solo or duo) for JD points. Winner takes the pot.">
 <link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -249,7 +249,7 @@ details.rules summary::-webkit-details-marker{display:none}
 <meta property="og:url" content="https://jdesport.co.uk/challenges/">
 <meta property="og:site_name" content="JD Esports Arena">
 <meta property="og:title" content="Challenges — JD Esports Arena">
-<meta property="og:description" content="Challenge other squads to Clash Squad 1v1, 2v2, 3v3 or 4v4 for JD points. Winner takes the pot.">
+<meta property="og:description" content="Challenge other players to Clash Squad (1v1 to 4v4) or Lone Wolf (solo or duo) for JD points. Winner takes the pot.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://jdesport.co.uk/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -263,9 +263,9 @@ details.rules summary::-webkit-details-marker{display:none}
   </div>
 
   <section class="hero">
-    <h1>⚔️ <span style="white-space:nowrap">Clash Squad</span> challenges</h1>
+    <h1>⚔️ <span style="white-space:nowrap">Clash Squad</span> &amp; <span style="white-space:nowrap">Lone Wolf</span> challenges</h1>
     <span class="hero-art" aria-hidden="true"><img src="/characters/ryden.webp" alt="" width="240" height="349"><img src="/characters/alok.webp" alt="" width="240" height="349"></span>
-    <p>Challenge anyone to 1v1, 2v2, 3v3 or 4v4 Clash Squad. Both sides put in the same points — <b>the winner takes the pot</b> (just a 1-point platform fee per player). No waiting for the next Battle Royale.</p>
+    <p>Challenge anyone to Clash Squad (1v1 to 4v4) or Lone Wolf (solo or duo). Both sides put in the same points — <b>the winner takes the pot</b> (just a 1-point platform fee per player). No waiting for the next Battle Royale.</p>
   </section>
 
   <div id="gate" class="card gate" hidden>
@@ -303,7 +303,9 @@ details.rules summary::-webkit-details-marker{display:none}
     <section class="pane" id="p-create">
       <div class="card">
         <h2>Create a challenge</h2>
-        <label>Mode (Clash Squad)</label>
+        <label>Game</label>
+        <div class="chips" id="games"></div>
+        <label id="modes-l">Mode</label>
         <div class="chips" id="modes"></div>
         <label>Your stake (points)</label>
         <div class="chips" id="stakes"></div>
@@ -315,8 +317,9 @@ details.rules summary::-webkit-details-marker{display:none}
           <div class="set"><span><b>Gun attributes</b><small id="gun-hint">Gun skin stat bonuses (damage, rate of fire…)</small><span class="wpx" id="wpx" aria-hidden="true"><img src="/weapons/ak47.webp" alt="" loading="lazy" height="22"><img src="/weapons/m1887.webp" alt="" loading="lazy" height="22"><img src="/weapons/mp40.webp" alt="" loading="lazy" height="22"><img src="/weapons/groza.webp" alt="" loading="lazy" height="22"></span></span><div class="seg" data-k="gun"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
           <div class="set"><span><b>Ammo</b><small>Limited = normal reloads and pickups</small></span><div class="seg" data-k="ammo"><button type="button" data-v="limited">Limited</button><button type="button" data-v="unlimited">Unlimited</button></div></div>
           <div class="set"><span><b><img class="set-ic" src="/weapons/gloo-wall.webp" alt="" loading="lazy" height="18">Gloo walls</b><small>Unlimited = throw as many walls as you want</small></span><div class="seg" data-k="gloo"><button type="button" data-v="limited">Limited</button><button type="button" data-v="unlimited">Unlimited</button></div></div>
-          <div class="set"><span><b>Rounds</b><small>First side to win this many rounds</small></span><div class="seg" data-k="rounds"><button type="button" data-v="7">First to 4</button><button type="button" data-v="13">First to 7</button></div></div>
-          <div class="set"><span><b>Map</b><small>Whoever makes the room uses this map</small></span><select id="map"><option value="">Any map</option><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>NeXTerra</option><option>Solara</option></select></div>
+          <div class="set" id="set-lone" hidden><span><b>🐺 Lone Wolf room</b><small>Iron Cage map · first side to win 5 rounds</small></span></div>
+          <div class="set" data-cs><span><b>Rounds</b><small>First side to win this many rounds</small></span><div class="seg" data-k="rounds"><button type="button" data-v="7">First to 4</button><button type="button" data-v="13">First to 7</button></div></div>
+          <div class="set" data-cs><span><b>Map</b><small>Whoever makes the room uses this map</small></span><select id="map"><option value="">Any map</option><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>NeXTerra</option><option>Solara</option></select></div>
         </div>
         <label>Who can accept?</label>
         <div class="chips" id="who"><button type="button" class="chip on" data-w="open">Anyone</button><button type="button" class="chip" data-w="direct">A specific player</button></div>
@@ -326,7 +329,7 @@ details.rules summary::-webkit-details-marker{display:none}
         <div class="pay" id="pay"></div>
         <div class="msg" id="c-msg"></div>
         <button class="btn wide" id="c-btn" type="button" style="margin-top:6px">⚔️ Create challenge</button>
-        <p style="font-size:.74rem;color:var(--body);margin:10px 0 0">Your stake is held safely until the result. Cancel any time before someone accepts for a full refund. 2v2–4v4 are captain vs captain — you represent your squad.</p>
+        <p style="font-size:.74rem;color:var(--body);margin:10px 0 0">Your stake is held safely until the result. Cancel any time before someone accepts for a full refund. Team matches (Lone Wolf duo, Clash Squad 2v2–4v4) are captain vs captain — you represent your team.</p>
       </div>
     </section>
 
@@ -353,7 +356,7 @@ details.rules summary::-webkit-details-marker{display:none}
         <li>If no mod has decided within <b>24 hours</b>, both stakes are refunded in full.</li>
         <li>No one accepts within 2 hours, or nobody reports within 3 hours of accepting: stakes are refunded.</li><li>Got a challenge you don't want? Tap <b>Decline</b> and the sender gets their points back. Already accepted but can't play? Either side taps <b>Cancel match</b>; once the other agrees, both stakes come back.</li>
         <li>The winner gets both stakes minus a 1-point platform fee per player (e.g. 50 each → winner gets 98). Cancelled, expired or refunded challenges have no fee.</li>
-        <li>Play with the <b>room settings shown on the challenge</b> (skills, gun attributes, ammo, gloo walls, rounds, map). If the room doesn't match, say so in the chat before the first round — playing on means you accept it.</li>
+        <li>Play with the <b>room settings shown on the challenge</b> (skills, gun attributes, ammo, gloo walls, rounds, map). Lone Wolf is always on <b>Iron Cage</b>, first side to win <b>5 rounds</b>. If the room doesn't match, say so in the chat before the first round — playing on means you accept it.</li>
         <li>Cheating or lying about a result = stake forfeited and a ban. Stakes 10–500 points, 18+ only.</li>
       </ul>
     </details>
@@ -386,6 +389,10 @@ let _ding=null,_seenLobby=null;
 document.addEventListener('pointerdown',()=>{if(!_ding){try{_ding=new Audio('/notify.mp3');_ding.volume=.6;_ding.load();}catch(e){}}},{passive:true});
 function alertNew(){try{if(_ding){_ding.currentTime=0;_ding.play().catch(()=>{});}}catch(e){}try{if(navigator.vibrate)navigator.vibrate([180,90,180]);}catch(e){}}
 let me=null,bal=0,mode='1v1',stake=50,who='open',tab='lobby',roomId=null,chatTimer=null,names=new Map(),lobbyMode='all',_lobbyRows=[];
+// Lone Wolf (solo or duo) is stored in the same mode column as Clash Squad, so every alert and chat card names it (lone_wolf.sql)
+const CS=['1v1','2v2','3v3','4v4'],LONE=['Lone Wolf 1v1','Lone Wolf 2v2'],isLone=m=>String(m||'').startsWith('Lone Wolf');
+const modeName=m=>isLone(m)?m+(m===LONE[0]?' (solo)':' (duo)'):m+' Clash Squad';
+const firstTo=r=>r===13?7:r===9?5:4;
 /* room settings the creator picks — same columns/defaults as create_challenge() in schema.sql */
 let rs={skill:true,gun:false,ammo:'limited',gloo:'limited',rounds:7};
 const PRESETS=[
@@ -394,11 +401,11 @@ const PRESETS=[
   {id:'walls',t:'Wall war',d:'Unlimited ammo + gloo walls',v:{skill:true,gun:false,ammo:'unlimited',gloo:'unlimited',rounds:7}},
   {id:'all',t:'Anything goes',d:'Everything on & unlimited',v:{skill:true,gun:true,ammo:'unlimited',gloo:'unlimited',rounds:7}},
   {id:'long',t:'Long battle',d:'Ranked style · first to 7',v:{skill:true,gun:false,ammo:'limited',gloo:'limited',rounds:13}}];
-function rulesText(c){return `Skills ${c.char_skill!==false?'on':'off'} · Gun attributes ${c.gun_attr?'on':'off'} · ${c.ammo==='unlimited'?'Unlimited':'Limited'} ammo · ${c.gloo_wall==='unlimited'?'Unlimited':'Limited'} gloo walls · First to ${c.rounds===13?7:4}${c.map?' · '+c.map:''}`;}
+function rulesText(c){return `Skills ${c.char_skill!==false?'on':'off'} · Gun attributes ${c.gun_attr?'on':'off'} · ${c.ammo==='unlimited'?'Unlimited':'Limited'} ammo · ${c.gloo_wall==='unlimited'?'Unlimited':'Limited'} gloo walls · First to ${firstTo(c.rounds)}${c.map?' · '+c.map:''}`;}
 // rule chips for a challenge (lobby card, room)
 function ruleChips(c){
   const sk=c.char_skill!==false,gu=!!c.gun_attr;
-  return `<div class="rcs"><span class="rc ${sk?'y':'n'}"><img src="/characters/alok-skill.webp" alt="" loading="lazy">Skills ${sk?'on':'off'}</span><span class="rc ${gu?'y':'n'}"><img class="w" src="/weapons/ak47.webp" alt="" loading="lazy">Gun attr ${gu?'on':'off'}</span><span class="rc">${c.ammo==='unlimited'?'∞ Unlimited ammo':'Limited ammo'}</span><span class="rc"><img class="w" src="/weapons/gloo-wall.webp" alt="" loading="lazy">${c.gloo_wall==='unlimited'?'Unlimited gloo walls':'Limited gloo walls'}</span><span class="rc">First to ${c.rounds===13?7:4}</span>${c.map?`<span class="rc">🗺 ${esc(c.map)}</span>`:''}</div>`;
+  return `<div class="rcs"><span class="rc ${sk?'y':'n'}"><img src="/characters/alok-skill.webp" alt="" loading="lazy">Skills ${sk?'on':'off'}</span><span class="rc ${gu?'y':'n'}"><img class="w" src="/weapons/ak47.webp" alt="" loading="lazy">Gun attr ${gu?'on':'off'}</span><span class="rc">${c.ammo==='unlimited'?'∞ Unlimited ammo':'Limited ammo'}</span><span class="rc"><img class="w" src="/weapons/gloo-wall.webp" alt="" loading="lazy">${c.gloo_wall==='unlimited'?'Unlimited gloo walls':'Limited gloo walls'}</span><span class="rc">First to ${firstTo(c.rounds)}</span>${c.map?`<span class="rc">🗺 ${esc(c.map)}</span>`:''}</div>`;
 }
 // "how many coins at the end": stakes in, fee out, what the winner receives
 function payBox(st){
@@ -443,7 +450,7 @@ async function loadLobby(){
 }
 function renderLobby(){
   const all=_lobbyRows,count=m=>all.filter(c=>m==='all'||c.mode===m).length;
-  $('filters').innerHTML=all.length?['all','1v1','2v2','3v3','4v4'].map(m=>`<button type="button" class="chip${m===lobbyMode?' on':''}" data-f="${m}">${m==='all'?'All':m} · ${count(m)}</button>`).join(''):'';
+  $('filters').innerHTML=all.length?['all',...CS,...LONE].filter(m=>!isLone(m)||count(m)||m===lobbyMode).map(m=>`<button type="button" class="chip${m===lobbyMode?' on':''}" data-f="${m}">${m==='all'?'All':isLone(m)?'🐺 '+m:m} · ${count(m)}</button>`).join(''):'';
   $('filters').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{lobbyMode=b.dataset.f;renderLobby();});
   const data=all.filter(c=>lobbyMode==='all'||c.mode===lobbyMode||c.for_me);
   $('lobby').innerHTML=data.length?data.map(c=>`<div class="ch${c.for_me?' for-me':''}${fxCls(c.creator_effect)}" data-id="${esc(c.id)}" data-mine="${c.mine?1:0}" data-stake="${c.stake}" data-mode="${esc(c.mode)}" data-by="${esc(c.creator_name)}">${FXTAG[c.creator_effect]?fxDeco():''}<div class="ch-row">${avHtml(c.creator,c.creator_name)}<div class="t"><b>${c.for_me?'⚔️ For you · ':''}<span class="fx-name">${esc(c.creator_name)}</span></b><small>${refNo(c)}${c.note?'📝 '+esc(c.note)+' · ':''}${ago(c.created_at)} · ends in ${left(c.created_at,2)}</small>${FXTAG[c.creator_effect]?`<span class="fxt">✨ ${FXTAG[c.creator_effect]}</span>`:''}</div><div class="pot"><b>${pot(c.stake).toLocaleString()}</b><small>to win · ${c.stake} each</small></div></div><div class="ch-foot"><span class="mode-b">${esc(c.mode)}</span><span class="st ${c.mine?'wait':'live'}">${c.mine?'Yours · waiting':'Tap to accept'}</span>${ruleChips(c)}</div></div>`).join(''):(all.length?`<div class="empty"><span>🔎</span>No ${esc(lobbyMode)} challenges right now.<br><button class="btn" type="button" data-go="create">＋ Create a ${esc(lobbyMode)} challenge</button></div>`:'<div class="empty"><img class="pic-empty" src="/characters/orion.webp" alt="" width="213" height="360" loading="lazy">No open challenges right now — be the first.<br><button class="btn" type="button" data-go="create">＋ Create a challenge</button></div>');
@@ -463,7 +470,11 @@ function renderLobby(){
 
 /* create */
 function renderCreate(){
-  $('modes').innerHTML=['1v1','2v2','3v3','4v4'].map(m=>`<button type="button" class="chip${m===mode?' on':''}" data-m="${m}">${m}</button>`).join('');
+  const lone=isLone(mode);
+  $('games').innerHTML=[['cs','⚔️ Clash Squad'],['lone','🐺 Lone Wolf']].map(([g,t])=>`<button type="button" class="chip${(g==='lone')===lone?' on':''}" data-g="${g}">${t}</button>`).join('');
+  $('games').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const l=b.dataset.g==='lone';if(l===isLone(mode))return;mode=l?LONE[0]:'1v1';if(l)rs.rounds=7;renderCreate();});
+  $('modes').innerHTML=(lone?LONE:CS).map(m=>`<button type="button" class="chip${m===mode?' on':''}" data-m="${m}">${m===LONE[0]?'Solo · 1v1':m===LONE[1]?'Duo · 2v2':m}</button>`).join('');
+  $('set-lone').hidden=!lone;document.querySelectorAll('[data-cs]').forEach(e=>e.hidden=lone);
   $('modes').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{mode=c.dataset.m;renderCreate();});
   $('stakes').innerHTML=[10,25,50,100,200].map(a=>`<button type="button" class="chip${a===stake?' on':''}" data-a="${a}">${a}</button>`).join('');
   $('stakes').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{stake=+c.dataset.a;$('stake-custom').value='';renderCreate();});
@@ -471,7 +482,7 @@ function renderCreate(){
   document.querySelectorAll('.seg').forEach(g=>{const k=g.dataset.k,cur=k==='skill'||k==='gun'?(rs[k]?'1':'0'):String(rs[k]);g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur));});
   const wpx=$('wpx'),gh=$('gun-hint');if(wpx){wpx.classList.toggle('off',!rs.gun);gh.textContent=rs.gun?'On: gun skins add their stat bonuses (damage, rate of fire…)':'Off: every gun uses its base stats, whatever skin you have';}
   const skx=$('skx'),skh=$('sk-hint');if(skx){skx.classList.toggle('off',!rs.skill);skh.textContent=rs.skill?'On: every character skill works, like Alok, Orion and Dimitri':'Off: nobody can use a character skill, pure gunplay';}
-  $('presets').innerHTML=PRESETS.map(p=>{const on=Object.keys(p.v).every(k=>p.v[k]===rs[k]);return `<button type="button" class="preset${on?' on':''}" data-p="${p.id}">${p.t}<small>${p.d}</small></button>`;}).join('');
+  $('presets').innerHTML=PRESETS.filter(p=>!lone||p.id!=='long').map(p=>{const on=Object.keys(p.v).every(k=>p.v[k]===rs[k]);return `<button type="button" class="preset${on?' on':''}" data-p="${p.id}">${p.t}<small>${p.d}</small></button>`;}).join('');
   $('presets').querySelectorAll('.preset').forEach(b=>b.onclick=()=>{rs={...PRESETS.find(p=>p.id===b.dataset.p).v};renderCreate();});
 }
 document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k,v=b.dataset.v;rs[k]=k==='skill'||k==='gun'?v==='1':k==='rounds'?+v:v;renderCreate();});
@@ -484,7 +495,7 @@ $('c-btn').onclick=async()=>{
   const invite=who==='direct'?$('invite').value.trim():null;
   if(who==='direct'&&!invite){msg.className='msg err';msg.textContent='Type the player\'s username.';return;}
   $('c-btn').disabled=true;
-  const {data,error}=await sb.rpc('create_challenge',{p_mode:mode,p_stake:stake,p_invite:invite,p_note:$('note').value.trim()||null,p_char_skill:rs.skill,p_gun_attr:rs.gun,p_ammo:rs.ammo,p_rounds:rs.rounds,p_map:$('map').value||null,p_gloo:rs.gloo});
+  const {data,error}=await sb.rpc('create_challenge',{p_mode:mode,p_stake:stake,p_invite:invite,p_note:$('note').value.trim()||null,p_char_skill:rs.skill,p_gun_attr:rs.gun,p_ammo:rs.ammo,p_rounds:isLone(mode)?9:rs.rounds,p_map:isLone(mode)?'Iron Cage':$('map').value||null,p_gloo:rs.gloo});
   $('c-btn').disabled=false;
   if(error){msg.className='msg err';msg.textContent=error.message;return;}
   toast(invite?'Challenge sent to '+invite:'Challenge posted — everyone is being notified');$('note').value='';
@@ -586,7 +597,7 @@ async function renderRoom(quiet){
     if(!_lobbyRows.length)await loadLobby();
     const o=_lobbyRows.find(x=>x.id===roomId);
     if(!o){$('room').innerHTML=`<div class="empty"><span>🔎</span>This challenge isn't open any more.<br><button class="btn" type="button" onclick="setTab('lobby')">See open challenges</button></div>`;return;}
-    $('room').innerHTML=`<div class="room-head"><h2 style="margin:0">${esc(o.mode)} Clash Squad</h2><span class="st wait">Waiting for opponent</span></div><div class="vs"><div class="side"><span class="nm">${esc(o.creator_name)}</span></div><div class="x">VS</div><div class="side me">You?</div></div><div class="sum" style="margin:0 0 8px"><span>${o.stake} points each${o.note?' · '+esc(o.note):''}</span><span style="text-align:right">Winner gets<br><b>${pot(o.stake).toLocaleString()}</b></span></div><div class="room-rules">${ruleChips(o)}</div><button class="btn wide" id="r-accept" type="button">Accept for ${o.stake} points</button><button class="btn ghost" type="button" style="margin-top:10px" onclick="setTab('lobby')">← Lobby</button>`;
+    $('room').innerHTML=`<div class="room-head"><h2 style="margin:0">${esc(modeName(o.mode))}</h2><span class="st wait">Waiting for opponent</span></div><div class="vs"><div class="side"><span class="nm">${esc(o.creator_name)}</span></div><div class="x">VS</div><div class="side me">You?</div></div><div class="sum" style="margin:0 0 8px"><span>${o.stake} points each${o.note?' · '+esc(o.note):''}</span><span style="text-align:right">Winner gets<br><b>${pot(o.stake).toLocaleString()}</b></span></div><div class="room-rules">${ruleChips(o)}</div><button class="btn wide" id="r-accept" type="button">Accept for ${o.stake} points</button><button class="btn ghost" type="button" style="margin-top:10px" onclick="setTab('lobby')">← Lobby</button>`;
     $('r-accept').onclick=async()=>{
       if(bal<o.stake){if(await confirmBox('Not enough points',`This challenge needs ${o.stake} points and you have ${bal}. Load points first?`,'Load points'))location.href='/wallet/#load';return;}
       if(!await confirmBox(`Accept ${o.mode} for ${o.stake} points?`,`You play ${o.creator_name}. The winner gets ${pot(o.stake)}.\n\nRoom: ${rulesText(o)}`,'Accept challenge'))return;
@@ -621,7 +632,7 @@ async function renderRoom(quiet){
   const chatBlock=['accepted','disputed','completed'].includes(c.status)?`<label>Chat</label><div class="chat" id="chat"></div>${c.status!=='completed'||(c.rule_at&&!c.rule_done_at)?`<div class="chat-in"><button class="btn ghost ph" id="chat-ph" type="button" aria-label="Send a result screenshot" title="Send a screenshot">📷</button><input id="chat-in" maxlength="300" placeholder="Message your opponent · @zulu asks AI" autocomplete="off"><button class="btn" id="chat-send" type="button">Send</button><input type="file" id="chat-file" accept="image/*" hidden></div>`:''}`:'';
   const typing=document.activeElement&&['chat-in','r-rid','r-rpw','r-rule-t','r-rep-t'].includes(document.activeElement.id);
   if(!(quiet&&typing)){
-    $('room').innerHTML=`<div class="room-head"><h2 style="margin:0">${esc(c.mode)} Clash Squad${c.ref_no?` <button class="refno" type="button" data-copy="#C-${c.ref_no}" title="Challenge number · tap to copy">#C-${c.ref_no}</button>`:''}</h2><span class="st ${cls}">${esc(l)}</span></div>
+    $('room').innerHTML=`<div class="room-head"><h2 style="margin:0">${esc(modeName(c.mode))}${c.ref_no?` <button class="refno" type="button" data-copy="#C-${c.ref_no}" title="Challenge number · tap to copy">#C-${c.ref_no}</button>`:''}</h2><span class="st ${cls}">${esc(l)}</span></div>
       <div class="vs">${side(c.creator,nm(c.creator),isCreator)}<div class="x">VS</div>${c.opponent?side(c.opponent,nm(c.opponent),!isCreator):`<div class="side">${c.invited?nm(c.invited)+' (invited)':'Open'}</div>`}</div>
       <div class="sum" style="margin:0 0 8px"><span>${c.stake} points each${c.note?' · '+esc(c.note):''}</span><span style="text-align:right">Winner gets<br><b>${pot(c.stake).toLocaleString()}</b></span></div>
       <div class="room-rules">${ruleChips(c)}</div>
@@ -640,7 +651,7 @@ function bindRoom(c){
   on('r-decline',async()=>{if(!await confirmBox('Decline this challenge?',`${(names.get(c.creator)||{}).name||'The sender'} gets their ${c.stake} points back.`,'Decline'))return;const {error}=await sb.rpc('decline_challenge',{p_id:c.id});if(error){toast(error.message);return;}toast('Declined');setTab('lobby');});
   on('r-cxl',async()=>{const agree=!!c.cancel_by;if(!await confirmBox(agree?'Agree to cancel?':'Cancel this match?',agree?`Both of you get ${c.stake} points back now.`:`Your opponent is asked to agree. When they do, both stakes (${c.stake} points each) come back.`,agree?'Agree & refund':'Ask to cancel'))return;const {data,error}=await sb.rpc('request_challenge_cancel',{p_id:c.id});if(error){toast(error.message);return;}toast(data==='cancelled'?'Cancelled, points refunded':'Cancel request sent');await loadBalance();renderRoom();});
   on('r-share',async()=>{
-    const url=location.origin+'/challenges/?c='+c.id,text=`⚔️ ${c.mode} Clash Squad for ${c.stake} points each — winner gets ${pot(c.stake)}. Accept on JD Arena:`;
+    const url=location.origin+'/challenges/?c='+c.id,text=`⚔️ ${modeName(c.mode)} for ${c.stake} points each — winner gets ${pot(c.stake)}. Accept on JD Arena:`;
     try{if(navigator.share){await navigator.share({title:'JD Arena challenge',text,url});return;}}catch(e){return;}
     (navigator.clipboard?navigator.clipboard.writeText(text+' '+url):Promise.reject()).then(()=>toast('Link copied — paste it in your squad chat')).catch(()=>toast(url));
   });
@@ -811,7 +822,7 @@ async function setupDaily(){
 /* ── first-visit tour: step cards at the bottom, the part being explained is lit up.
    Shown once per account on this device; the ? button at the top replays it. ── */
 const TUT=[
-  {tab:'lobby',t:'⚔️ Welcome to Challenges',b:'Play <b>Clash Squad</b> against anyone, any time. Both sides put in the same points and <b>the winner takes the pot</b>. Here’s how it works in 30 seconds.'},
+  {tab:'lobby',t:'⚔️ Welcome to Challenges',b:'Play <b>Clash Squad</b> or <b>Lone Wolf</b> against anyone, any time. Both sides put in the same points and <b>the winner takes the pot</b>. Here’s how it works in 30 seconds.'},
   {tab:'lobby',el:'.tab[data-tab="lobby"]',t:'1 · Find a match in the Lobby',b:'Every open challenge shows the mode, <b>what you win</b> and the room rules. Tap one to accept — your stake is held safely until the result.'},
   {tab:'create',el:'#modes',t:'2 · Or create your own',b:'Pick <b>1v1 to 4v4</b> and your stake (10–500 points). Your opponent puts in the same amount — the box at the bottom shows exactly how many coins the winner gets.'},
   {tab:'create',el:'.sets',t:'3 · Set the room rules',b:'Skills on/off, gun attributes on/off, limited or unlimited ammo and gloo walls, rounds and map. Use a preset like <b>Pure aim</b>, or set each one. Both sides must play with these.'},
@@ -862,7 +873,7 @@ async function start(){
   const inv=new URLSearchParams(location.search).get('invite'); // "Challenge" from a 💬 Messages chat
   if(deep)openRoom(deep);
   else if(inv){setTab('create');const ch=$('who').querySelector('.chip[data-w="direct"]');if(ch)ch.click();$('invite').value=inv.replace(/[^A-Za-z0-9_-]/g,'');}
-  else{const lm=new URLSearchParams(location.search).get('lobby');if(/^[1-4]v[1-4]$/.test(lm||''))lobbyMode=lm;setTab('lobby');tutMaybe();}
+  else{const lm=new URLSearchParams(location.search).get('lobby');if(CS.includes(lm))lobbyMode=lm;else if(/^lone-[12]v[12]$/.test(lm||''))lobbyMode=mode=LONE[lm==='lone-2v2'?1:0];setTab('lobby');tutMaybe();}
   loadMine();
   setInterval(()=>{if(document.hidden)return;loadBalance();loadLobby();if(tab==='mine')loadMine();},30000);
 }
@@ -877,7 +888,7 @@ async function start(){
 </script>
 <script src="/avcrop.js?v=1" defer></script>
 <script src="/ui.js?v=36" defer></script>
-<script src="/chat.js?v=55" defer></script>
+<script src="/chat.js?v=57" defer></script>
 <script src="/fx-engine.js?v=4" defer></script>
 </body>
 </html>

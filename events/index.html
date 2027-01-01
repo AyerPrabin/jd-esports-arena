@@ -480,7 +480,8 @@ const MODES=[
   {k:'paid',t:'Big prize',s:'Paid entry',map:'nexterra',ch:['k'],c:'#FFAE00'},
   {k:'final',t:'Grand Final',s:'Groups to final',map:'solara',ch:['skyler'],c:'#9B6BFF'},
   {k:'1v1',t:'Clash Squad 1v1',s:'Challenge',map:'purgatory',vs:[['hayato'],['tatsuya']],c:'#FF8A3D',href:'/challenges/?lobby=1v1'},
-  {k:'4v4',t:'Clash Squad 4v4',s:'Challenge',map:'bermuda',vs:[['jota','moco'],['xayne','maro']],c:'#FF8A3D',href:'/challenges/?lobby=4v4'}];
+  {k:'4v4',t:'Clash Squad 4v4',s:'Challenge',map:'bermuda',vs:[['jota','moco'],['xayne','maro']],c:'#FF8A3D',href:'/challenges/?lobby=4v4'},
+  {k:'Lone Wolf 1v1',t:'Lone Wolf',s:'Solo or duo',map:'kalahari',vs:[['wolfrahh'],['skyler']],c:'#8FA8FF',href:'/challenges/?lobby=lone-1v1'}];
 // banned in JD tournaments (rules: Orion, Sonia, Dimitri, Ryden) - never shown on a tile
 const BANNED=['orion','sonia','dimitri','ryden'],ok=a=>a.filter(c=>!BANNED.includes(c));
 const chImg=c=>`<img src="/characters/${c}.webp" alt="" width="240" height="349" loading="lazy" decoding="async">`;
@@ -536,7 +537,7 @@ async function refreshEvents(){
   const [doc,roster,session]=await Promise.all([getDoc().catch(()=>null),sb?jdRoster(sb).then(r=>r.data||[],()=>null):null,sb?sb.auth.getSession().then(r=>r.data.session,()=>null):null]);
   if(doc)evDoc=doc;
   if(roster){const c=new Map();roster.forEach(r=>c.set(r.tournament_slug,(c.get(r.tournament_slug)||0)+1));evCounts=c;}
-  if(session&&!csOpen){csOpen={};sb.rpc('get_open_challenges').then(({data})=>{(data||[]).forEach(c=>{csOpen[c.mode]=(csOpen[c.mode]||0)+1;});renderEvents();},()=>{});}
+  if(session&&!csOpen){csOpen={};sb.rpc('get_open_challenges').then(({data})=>{(data||[]).forEach(c=>{const k=/^Lone Wolf/.test(c.mode)?'Lone Wolf 1v1':c.mode;csOpen[k]=(csOpen[k]||0)+1;});renderEvents();},()=>{});}
   if(session){const {data}=await sb.from('registrations').select('tournament_slug,status').eq('player_id',session.user.id);
     if(data)evMine=new Map(data.filter(r=>['confirmed','approved','pending','waitlisted'].includes(r.status)).map(r=>[r.tournament_slug,r.status]));}
   if(evDoc&&evCounts&&evCounts.get)(evDoc.tournaments||[]).forEach(t=>growPrize(t,evCounts.get(t.name)||0));
@@ -566,6 +567,6 @@ refreshEvents();
 setInterval(()=>{if(!document.hidden)refreshEvents();},30000);
 </script>
 <script src="/ui.js?v=36" defer></script>
-<script src="/chat.js?v=55" defer></script>
+<script src="/chat.js?v=57" defer></script>
 </body>
 </html>
