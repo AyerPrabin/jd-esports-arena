@@ -1992,9 +1992,9 @@
       "platform": "Mobile only",
       "prize_max": "228",
       "registered": 0,
-      "platform_mode": "mobile",
       "merged_into": "JD Free Fire Open #85",
-      "cancel_reason": "Joined with Open #85 on Sat, Jan 2"
+      "cancel_reason": "Joined with Open #85 on Sat, Jan 2",
+      "platform_mode": "mobile"
     },
     {
       "map": "solara",
@@ -2027,7 +2027,7 @@
       "name": "JD Free Fire Open #85",
       "time": "9:00 PM NPT",
       "entry": "20 points",
-      "prize": "0",
+      "prize": "38",
       "slots": 12,
       "start": "2027-01-02T21:00:00+05:45",
       "teams": [],
@@ -2121,7 +2121,49 @@
       "prize_max": "228",
       "registered": 0,
       "platform_mode": "mobile"
+    },
+    {
+      "map": "bermuda",
+      "map2": "kalahari",
+      "map3": "solara",
+      "date": "Tue, Jan 5",
+      "game": "Free Fire BR · Squad",
+      "name": "JD Free Fire Open #90",
+      "time": "7:30 PM NPT",
+      "entry": "50 points",
+      "prize": "0",
+      "prize_max": "570",
+      "auto": "d50",
+      "slots": 12,
+      "start": "2027-01-05T19:30:00+05:45",
+      "format": "BR · Best of 3",
+      "status": "upcoming",
+      "platform": "Mobile only",
+      "platform_mode": "mobile",
+      "teams": [],
+      "registered": 0
+    },
+    {
+      "map": "purgatory",
+      "map2": "nexterra",
+      "map3": "bermuda",
+      "date": "Tue, Jan 5",
+      "game": "Free Fire BR · Squad",
+      "name": "JD Free Fire Open #91",
+      "time": "9:00 PM NPT",
+      "entry": "20 points",
+      "prize": "0",
+      "prize_max": "228",
+      "auto": "d20",
+      "slots": 12,
+      "start": "2027-01-05T21:00:00+05:45",
+      "format": "BR · Best of 3",
+      "status": "upcoming",
+      "platform": "Mobile only",
+      "platform_mode": "mobile",
+      "teams": [],
+      "registered": 0
     }
   ],
-  "_published_at": "2027-01-01T13:15:02.768Z"
+  "_published_at": "2027-01-01T18:15:05.000Z"
 }
