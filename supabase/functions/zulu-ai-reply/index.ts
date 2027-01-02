@@ -18,8 +18,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI, lastAIError, streamGemini, streamOpenAICompat, type AIMessage } from '../_shared/ai.ts';
 import { kbFallback, kbInstant, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
 import { soloReply } from '../_shared/zulu_solo.ts';
-import { adminDue, adminLine, type Turn } from '../_shared/zulu_support.ts';
-import { contextVersion, eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
+import { adminDue, adminLine, troubleNote, type Turn } from '../_shared/zulu_support.ts';
+import { cleanStream, contextVersion, eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
   const small = prev?.role === 'assistant' && /\?\s*$/.test(prev.content) ? null : kbSmallTalk(message);
   if (small) return stream ? text(small) : json({ reply: small, provider: 'kb' });
   // a known question with a fixed answer: no AI needed (signed-in people may be mods, whose "results" means something else)
-  const quick = authOf(req) ? null : kbInstant(message, history.filter((h) => h.role === 'user').map((h) => h.content), history.length > 0);
+  const quick = authOf(req) ? null : kbInstant(message, history.filter((h) => h.role === 'user').map((h) => h.content), history.length > 0, history.filter((h) => h.role === 'assistant').map((h) => h.content));
   if (quick) return stream ? text(quick) : json({ reply: quick, provider: 'kb' });
   // when every AI model fails, the answer book's checked answer is sent instead of nothing
   const fallback = () => { const f = kbFallback(message); return f ? f.text : null; };
@@ -191,7 +191,7 @@ Deno.serve(async (req: Request) => {
   // the team's answers help but never hold a reply up
   const learned = await Promise.race([learnedP, new Promise<string>((r) => setTimeout(() => r(''), 500))]);
   const mine = [...history.filter((h) => h.role === 'user').map((h) => h.content), message];
-  const systemPrompt = (await promptP) + (await focusP) + learned + kbPrompt(message) + (role ? ROLE_GUIDE[role] : '') + kbReplyLang(mine, lang);
+  const systemPrompt = (await promptP) + (await focusP) + learned + kbPrompt(message) + troubleNote(turns) + (role ? ROLE_GUIDE[role] : '') + kbReplyLang(mine, lang);
 
   const messages: AIMessage[] = [
     { role: 'system', content: systemPrompt + `
@@ -212,8 +212,9 @@ This player is signed in, and the conversation starts with a MY ACCOUNT note the
     const body = new ReadableStream({
       async start(ctrl) {
         let full = '', provider = '';
+        const clean = cleanStream((t) => ctrl.enqueue(enc.encode(t)));   // no phone number, no misspelled address
         try {
-          const send = (t: string) => { full += t; ctrl.enqueue(enc.encode(t)); };
+          const send = (t: string) => { full += t; clean.push(t); };
           // Groq first: its first word lands in well under a second; Gemini streams if Groq is down.
           const g = await streamOpenAICompat('groq', messages, send, MODEL_TIMEOUT_MS);
           const s = g || (full ? null : await streamGemini(messages, CHAT_GEMINI_MODELS, send, MODEL_TIMEOUT_MS));   // a stalled model is skipped after 9 s, not 25
@@ -229,6 +230,7 @@ This player is signed in, and the conversation starts with a MY ACCOUNT note the
             }
           }
         } catch { /* whatever was sent stays; the page falls back if nothing came */ }
+        clean.end();
         if (cacheKey && full.trim() && provider) {
           if (answers.size > 200) answers.delete(answers.keys().next().value!);
           answers.set(cacheKey, { at: Date.now(), reply: safeReply(full.trim()).text, provider });

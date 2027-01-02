@@ -12,7 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI, lastAIError, type AIMessage } from '../_shared/ai.ts';
 import { kbFallback, kbInstant, kbLang, kbNeedsPerson, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
 import { soloReply } from '../_shared/zulu_solo.ts';
-import { adminDue, adminLine, gaveAdmin, HUMAN_ASK, type Turn } from '../_shared/zulu_support.ts';
+import { adminDue, adminLine, gaveAdmin, HUMAN_ASK, troubleNote, type Turn } from '../_shared/zulu_support.ts';
 import { eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
 
 // owner, 8 Nov 2026 (was a 12-hour hold): a mod who replied in the last 10 minutes is "in the chat". A player
@@ -172,7 +172,7 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
     if (!error) await handled();
     return false;
   }
-  const small = !openFlag && !asked ? kbSmallTalk(burst) || kbInstant(burst, msgs.filter((m: any) => !m.from_staff).map((m: any) => String(m.body)), !!prior) : null;
+  const small = !openFlag && !asked ? kbSmallTalk(burst) || kbInstant(burst, msgs.filter((m: any) => !m.from_staff).map((m: any) => String(m.body)), !!prior, turns0.filter((t) => !t.player).map((t) => t.text)) : null;
   if (small) {
     await say0(small);
     await handled();
@@ -246,7 +246,7 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
   }
   if (turns[0]?.role === 'assistant') turns.unshift({ role: 'user', content: '(opened the JD Esports chat)' });
   const messages: AIMessage[] = [
-    { role: 'system', content: (await promptP) + (await eventFocus(burst)) + (await learnedP) + kbPrompt(burst) + RULES + kbReplyLang(msgs.filter((m: any) => !m.from_staff).slice(-4).map((m: any) => String(m.body)), lang) },
+    { role: 'system', content: (await promptP) + (await eventFocus(burst)) + (await learnedP) + kbPrompt(burst) + RULES + troubleNote(turns0) + kbReplyLang(msgs.filter((m: any) => !m.from_staff).slice(-4).map((m: any) => String(m.body)), lang) },
     { role: 'user', content: 'MY ACCOUNT (from the JD server):\n' + account + '\n\n' + style },
     { role: 'assistant', content: 'Got it.' },
     ...turns,

@@ -82,7 +82,7 @@ const K: KBEntry[] = [
     en: 'Tap Sign in on jdesport.co.uk or in the app and use Google or email + password. Then add your Free Fire UID and in-game name in your profile.',
     ne: 'jdesport.co.uk wa app ma Sign in thich, Google wa email + password le account bana. Ani profile ma Free Fire UID ra in-game name hala.',
     dv: 'jdesport.co.uk वा app मा Sign in थिचेर Google वा email + password ले account बनाउनुहोस्। अनि profile मा Free Fire UID र in-game name राख्नुहोस्।' },
-  { id: 'loginerror', q: 'google login not working|login hudaina|login vayena|login bhayena|403|disallowed useragent|sign in problem|cant login|cannot login|login error|login garna mildaina|account khuldaina|लगइन भएन|लगइन हुँदैन|गुगल लगइन भएन',
+  { id: 'loginerror', q: 'google login not working|google login bhayena|google login hudaina|google sign in not working|google bata login bhayena|login hudaina|login vayena|login bhayena|403|disallowed useragent|sign in problem|cant login|cannot login|login error|login garna mildaina|account khuldaina|लगइन भएन|लगइन हुँदैन|गुगल लगइन भएन',
     en: 'If Google sign-in fails (403 disallowed_useragent), you opened the site inside TikTok/Facebook/Messenger. Open jdesport.co.uk in Chrome (⋮ menu > Open in browser), use the JD app, or log in with email and password.',
     ne: 'Google login bhayena (403) bhane TikTok/Facebook bhitra site kholeko ho. Chrome ma jdesport.co.uk khol (⋮ > Open in browser), JD app chalau, wa email + password le login gara.',
     dv: 'Google login भएन (403) भने TikTok/Facebook भित्रै site खोल्नुभएको हो। Chrome मा jdesport.co.uk खोल्नुहोस् (⋮ > Open in browser), JD app चलाउनुहोस्, वा email + password ले login गर्नुहोस्।' },
@@ -94,7 +94,7 @@ const K: KBEntry[] = [
     en: 'Open Profile: the Free Fire ID card is at the top. Type your Free Fire UID and in-game name and tap Save. Hosts check it in the room. /profile/',
     ne: 'Profile kholnu: mathi Free Fire ID card cha. Free Fire UID ra in-game name lekhera Save thich. Host le room ma tyo check garcha. /profile/',
     dv: 'Profile खोल्नुहोस्: माथि Free Fire ID card छ। Free Fire UID र in-game name लेखेर Save थिच्नुहोस्। Host ले room मा त्यही जाँच्छ। /profile/' },
-  { id: 'blackscreen', q: 'black screen|app black|black screen aayo|app khulena|app khuldaina|app crash|white screen|loading matra|app not working|app chaldaina|app hang|app bigriyo|blank screen|kei dekhindaina|एप कालो देखिन्छ|एप खुलेन|कालो स्क्रिन',
+  { id: 'blackscreen', q: 'black screen|app open hudaina|app wont open|app not opening|app black|black screen aayo|app khulena|app khuldaina|app crash|white screen|loading matra|app not working|app chaldaina|app hang|app bigriyo|blank screen|kei dekhindaina|एप कालो देखिन्छ|एप खुलेन|कालो स्क्रिन',
     en: 'Update the app from /download/ (remove the old one first if it still shows black), then open it and sign in again. If it\'s still blank, use jdesport.co.uk in Chrome meanwhile.',
     ne: '/download/ bata latest app download gara (black nai dekhaye purano delete garera install gara), ani pheri sign in gara. Ajhai blank bhaye Chrome ma jdesport.co.uk chalau.',
     dv: '/download/ बाट latest app download गर्नुहोस् (अझै कालो देखिए पुरानो delete गरेर install गर्नुहोस्), अनि फेरि sign in गर्नुहोस्। अझै खाली देखिए Chrome मा jdesport.co.uk चलाउनुहोस्।' },
@@ -132,7 +132,7 @@ const K: KBEntry[] = [
     en: 'Your first free card: follow @jdesportsarena on TikTok, comment on and repost 3 of our videos with your JD username in each comment, then send it in Wallet > Free entry. After that, each card needs your own video about JD Arena showing how to download it. A mod checks and adds the card. /wallet/#promo',
     ne: 'Pahilo free card: TikTok ma @jdesportsarena follow gara, 3 ota video ma JD username lekhera comment ra repost gara, ani Wallet > Free entry ma pathau. Tyespachi har card ko lagi JD Arena ko download garne tarika dekhaune aafno video chahincha. Mod le check garera card dincha. /wallet/#promo',
     dv: 'पहिलो free card: TikTok मा @jdesportsarena follow गर्नुहोस्, 3 वटा video मा JD username लेखेर comment र repost गर्नुहोस्, अनि Wallet > Free entry मा पठाउनुहोस्। त्यसपछि हरेक card का लागि JD Arena download गर्ने तरिका देखाउने आफ्नै video चाहिन्छ। Mod ले जाँचेर card दिन्छ। /wallet/#promo' },
-  { id: 'freecardmissing', q: 'card aayena|ticket aayena|free card aayena|maile follow gare|follow like comment repost gareko|card pako chaina|ticket aaile samma aayena|card kina aayena|repost gare tara|follow gareko xu|फ्री कार्ड आएन|कार्ड आएन|कार्ड पाइन',
+  { id: 'freecardmissing', q: 'free card not received|card aayena|ticket aayena|free card aayena|maile follow gare|follow like comment repost gareko|card pako chaina|ticket aaile samma aayena|card kina aayena|repost gare tara|follow gareko xu|फ्री कार्ड आएन|कार्ड आएन|कार्ड पाइन',
     en: 'Did you send it in Wallet > Free entry (/wallet/#promo)? A mod checks each claim by hand, so it can take a while. The follow card is only once per player; later cards need a video about JD Arena.',
     ne: 'Wallet > Free entry (/wallet/#promo) ma pathayau? Mod le haat le check garcha, ali time lagna sakcha. Follow wala card ek choti matra paincha; tyespachi video chahincha.',
     dv: 'Wallet > Free entry (/wallet/#promo) मा पठाउनुभयो? Mod ले हातैले जाँच्छ, अलि समय लाग्न सक्छ। Follow को card एक पटक मात्र पाइन्छ; त्यसपछि video चाहिन्छ।' },
@@ -228,7 +228,7 @@ const K: KBEntry[] = [
     en: 'JD Solo BR 28 pays Rs 28 per verified kill. Standard JD placement prizes split 50% / 30% / 20% for 1st, 2nd and 3rd. Free events pay Rs 175: Rs 88, Rs 52 and Rs 35. Partner-host events are paid by that host.',
     ne: 'JD Solo BR 28 ma harek verified kill ko Rs 28. JD ko placement prize 1st 50%, 2nd 30%, 3rd 20%. Free event ko Rs 175: Rs 88, Rs 52 ra Rs 35. Partner host ko event ko prize tyo host le nai dincha.',
     dv: 'JD Solo BR 28 मा हरेक verified kill को Rs 28। JD को placement prize 1st 50%, 2nd 30%, 3rd 20%। Free event को Rs 175: Rs 88, Rs 52 र Rs 35। Partner host को event को prize त्यही host ले दिन्छ।' },
-  { id: 'prizewhere', q: 'prize kaha aaucha|prize aayena|prize kaile|prize kasari paune|prize money kaha|jiteko paisa|prize pako chaina|winner prize|prize wallet|how will i get the prize|how will i get prize pool|how can we get prize pool|how to get prize|send qr for prize|qr code for prize|prize pool kasari paune|पुरस्कार कहिले आउँछ|इनाम आएन|पुरस्कार आएन',
+  { id: 'prizewhere', q: 'i won but no prize|prize not received|won but prize not received|prize kaha aaucha|prize aayena|prize kaile|prize kasari paune|prize money kaha|jiteko paisa|prize pako chaina|winner prize|prize wallet|how will i get the prize|how will i get prize pool|how can we get prize pool|how to get prize|send qr for prize|qr code for prize|prize pool kasari paune|पुरस्कार कहिले आउँछ|इनाम आएन|पुरस्कार आएन',
     en: 'JD prizes are paid automatically into your points wallet when results are published; check /wallet/ history. Then withdraw to eSewa from the wallet. If it\'s missing, write in the JD Esports chat (Messages) with the event name and a screenshot.',
     ne: 'Result publish huna sath JD prize aafai points wallet ma aaucha; /wallet/ history hera. Ani wallet bata eSewa ma withdraw gara. Aayena bhane JD Esports chat (Messages) ma event ko naam ra screenshot pathau.',
     dv: 'Result publish हुनेबित्तिकै JD prize आफैँ पोइन्टमा wallet मा आउँछ; /wallet/ history हेर्नुहोस्। अनि wallet बाट eSewa मा withdraw गर्नुहोस्। आएन भने JD Esports chat (Messages) मा event को नाम र screenshot पठाउनुहोस्।', flag: true },
@@ -282,7 +282,7 @@ const K: KBEntry[] = [
     en: 'Wallet > Load: pay the eSewa QR, then type the eSewa Transaction Code (like 1VDLJI9) and the name on your eSewa account, and upload the payment screenshot. When it matches our eSewa alert, the points come within a minute. 1 point = Rs 1. /wallet/#load',
     ne: 'Wallet > Load: eSewa QR ma paisa pathau, ani Transaction Code (jastai 1VDLJI9) ra eSewa account ko name lekha, payment screenshot upload gara. Hamro eSewa alert sanga milyo bhane 1 minute mai points aaucha. 1 point = Rs 1. /wallet/#load',
     dv: 'Wallet > Load: eSewa QR मा पैसा पठाउनुहोस्, अनि Transaction Code (जस्तै 1VDLJI9) र eSewa account को नाम लेखेर payment screenshot upload गर्नुहोस्। हाम्रो eSewa alert सँग मिले 1 मिनेटमै पोइन्ट आउँछ। 1 पोइन्ट = Rs 1। /wallet/#load' },
-  { id: 'loadpending', q: 'points aayena|load aayena|load pending|plz fast load|fast load|load bhayena|paisa pathaye tara|points add bhayena|screenshot pathaye|load kaile|point aako chaina|load check|पोइन्ट आएन|पैसा पठाएँ पोइन्ट आएन|लोड भएन',
+  { id: 'loadpending', q: 'money sent but no points|paid but no points|payment done points not received|points aayena|load aayena|load pending|plz fast load|fast load|load bhayena|paisa pathaye tara|points add bhayena|screenshot pathaye|load kaile|point aako chaina|load check|पोइन्ट आएन|पैसा पठाएँ पोइन्ट आएन|लोड भएन',
     en: 'Points come at once when your eSewa Transaction Code, name and amount match our eSewa alert, otherwise after the admin checks the screenshot (usually under an hour). Check you typed the right code and eSewa name. Still missing after that? A JD team member will check.',
     ne: 'Transaction Code, name ra amount hamro eSewa alert sanga milyo bhane turuntai points aaucha, natra admin le screenshot check garepachi (prayah 1 ghanta bhitra). Code ra eSewa name thik lekheu? Tyespachi pani aayena bhane JD team le check garcha.',
     dv: 'Transaction Code, नाम र amount हाम्रो eSewa alert सँग मिले तुरुन्तै पोइन्ट आउँछ, नत्र admin ले screenshot जाँचेपछि (प्रायः 1 घण्टाभित्र)। Code र eSewa नाम ठीक लेख्नुभयो? त्यसपछि पनि आएन भने JD team ले जाँच्छ।', flag: true },
@@ -290,7 +290,7 @@ const K: KBEntry[] = [
     en: 'How to withdraw:\n1) Open /wallet/ and tap Withdraw.\n2) Type the points: minimum 100, up to all you have, except World Chat gift points.\n3) Type your own eSewa ID and the name on that account.\n4) Tap Request withdrawal and enter your 6-number PIN.\nFee is 1% (100 points sends Rs 99). It\'s sent by hand, usually within a day.',
     ne: 'Withdraw kasari garne:\n1) /wallet/ khola ani Withdraw thicha.\n2) Points lekha: kam se kam 100, badhi ma bhayeko sabai (World Chat ko gift points bahek).\n3) Aafno eSewa ID ra eSewa account ko naam lekha.\n4) Request withdrawal thichera 6 number ko PIN hala.\nFee 1% (100 points = Rs 99). Haat le pathaincha, prayah 1 din bhitra.',
     dv: 'पैसा कसरी निकाल्ने:\n1) /wallet/ खोलेर Withdraw थिच्नुहोस्।\n2) पोइन्ट लेख्नुहोस्: कम्तीमा 100, बढीमा भएको सबै (World Chat को gift पोइन्टबाहेक)।\n3) आफ्नो eSewa ID र eSewa खाताको नाम लेख्नुहोस्।\n4) Request withdrawal थिचेर 6 अंकको PIN हाल्नुहोस्।\nशुल्क 1% (100 पोइन्टमा Rs 99)। हातैले पठाइन्छ, प्रायः एक दिनभित्र।' },
-  { id: 'withdrawpending', q: 'withdraw aayena|withdraw pending|paisa aayena esewa|withdraw kaile aaucha|withdraw bhayena|esewa ma aayena|withdraw reject|पैसा आएन|निकालेको पैसा आएन|विथड्र आएन',
+  { id: 'withdrawpending', q: 'withdrawal not received|my withdrawal is not received|withdraw aayena|withdraw pending|paisa aayena esewa|withdraw kaile aaucha|withdraw bhayena|esewa ma aayena|withdraw reject|पैसा आएन|निकालेको पैसा आएन|विथड्र आएन',
     en: 'Withdrawals are sent by hand, usually within a day. A rejected withdrawal puts the points back in your wallet. If it\'s been longer, a JD team member will check.',
     ne: 'Withdraw haat le pathaincha, prayah 1 din bhitra. Reject bhaye points wallet mai pharkancha. Dherai bhayo bhane JD team le check garcha.',
     dv: 'Withdraw हातैले पठाइन्छ, प्रायः 1 दिनभित्र। Reject भए पोइन्ट wallet मै फर्कन्छ। धेरै समय भयो भने JD team ले जाँच्छ।', flag: true },
@@ -298,7 +298,7 @@ const K: KBEntry[] = [
     en: 'You need a 6-number wallet PIN to load or withdraw (not to join events). The wallet page asks you to create it; change it there with your current PIN. Never share it with anyone, not even JD.',
     ne: 'Load wa withdraw garna 6 number ko wallet PIN chahincha (event join garna haina). Wallet page le banauna bhancha; current PIN halera change garna milcha. Kasailai pani nabhana, JD lai pani.',
     dv: 'Load वा withdraw गर्न 6 अंकको wallet PIN चाहिन्छ (event join गर्न होइन)। Wallet page ले बनाउन भन्छ; अहिलेको PIN हालेर बदल्न मिल्छ। कसैलाई नभन्नुहोस्, JD लाई पनि।' },
-  { id: 'forgotpin', q: 'forgot pin|pin birse|pin birsiye|pin locked|pin lock|wrong pin|pin bhulye|reset pin|पिन बिर्सिएँ|पिन बिर्से|पिन रिसेट',
+  { id: 'forgotpin', q: 'forgot wallet pin|i forgot wallet pin|forgot pin|pin birse|pin birsiye|pin locked|pin lock|wrong pin|pin bhulye|reset pin|पिन बिर्सिएँ|पिन बिर्से|पिन रिसेट',
     en: 'Tap "Forgot PIN?" on the PIN screen and verify with your account\'s Google sign-in or a Gmail link, then set a new PIN. Withdrawals pause for 24h after a reset. 5 wrong tries lock it for 30 minutes.',
     ne: 'PIN screen ma "Forgot PIN?" thichera account ko Google wa Gmail link le verify gara, naya PIN rakha. Reset pachi 24h withdraw band huncha. 5 choti galat = 30 min lock.',
     dv: 'PIN screen मा "Forgot PIN?" थिचेर account को Google वा Gmail link ले verify गर्नुहोस्, नयाँ PIN राख्नुहोस्। Reset पछि 24 घण्टा withdraw बन्द हुन्छ। 5 पटक गलत = 30 मिनेट lock।' },
@@ -310,7 +310,7 @@ const K: KBEntry[] = [
     en: 'Withdrawing from a full event in the last 24 hours before the start returns only 10% of the entry (e.g. 15 → 1). Leaving earlier, or from an event that was postponed or is not full, gives the full entry back. Daily events: full entry until 2 hours before the start. If the event was then cancelled, a JD team member will check it.',
     ne: 'Bhariyeko event ma antim 24h ma withdraw garda entry ko 10% matra aaucha (15 bata 1). 24h agadi, wa event sareko / nabhariyeko bhaye pura firta. Daily event: 2 ghanta agadi samma pura firta. Pachhi event cancel bhayeko bhaye JD team le check garcha.',
     dv: 'भरिएको event मा अन्तिम 24 घण्टामा withdraw गर्दा entry को 10% मात्र आउँछ (15 बाट 1)। 24 घण्टा अघि, वा event सरेको / नभरिएको भए पूरै फिर्ता। Daily event: 2 घण्टा अघिसम्म पूरै फिर्ता। पछि event cancel भएको भए JD team ले जाँच्छ।', flag: true },
-  { id: 'refundmissing', q: 'refund aayena|refund missing|refund pako chaina|refund kaha|refund bhayena|refund kina aayena|रिफन्ड आएन|इन्ट्री फिर्ता आएन',
+  { id: 'refundmissing', q: 'refund did not come|refund not received|refund aayena|refund missing|refund pako chaina|refund kaha|refund bhayena|refund kina aayena|रिफन्ड आएन|इन्ट्री फिर्ता आएन',
     en: 'Open /wallet/ and look for a "Refund" line in the history first. If it isn\'t there, a JD team member will check: send your username, the event and a screenshot.',
     ne: 'Pahile /wallet/ history ma "Refund" line hera. Chaina bhane JD team le check garcha: username, kun event ra screenshot pathau.',
     dv: 'पहिले /wallet/ history मा "Refund" line हेर्नुहोस्। छैन भने JD team ले जाँच्छ: username, कुन event र screenshot पठाउनुहोस्।', flag: true },
@@ -340,7 +340,7 @@ const K: KBEntry[] = [
     en: 'Challenges are 1v1 to 4v4 Clash Squad matches for JD points (18+). Both sides put in the same stake and the winner gets both minus a 1-point fee per player (20 each → 38). Accept one in the Lobby or tap Create to make your own: /challenges/',
     ne: 'Challenge bhaneko 1v1 dekhi 4v4 Clash Squad match JD points ko lagi (18+). Dubai le same points halcha, jitne le dubai paucha, player pichhe 1 point fee (20-20 → 38). Lobby bata accept gara wa Create thichera aafnai banau: /challenges/',
     dv: 'Challenge भनेको JD पोइन्टका लागि 1v1 देखि 4v4 सम्मको Clash Squad match हो (18+)। दुवै पक्षले बराबर पोइन्ट राख्छन्, जित्नेले दुवै पाउँछ, प्रति पक्ष १ पोइन्ट शुल्क (20-20 → 38)। Lobby बाट accept गर्नुहोस् वा Create थिचेर आफ्नै बनाउनुहोस्: /challenges/' },
-  { id: 'chresult', q: 'challenge result|we won|we lost|challenge screenshot|victory screenshot|cs result|result kasari halne|jiteko proof|haryo bhane|challenge ma jityo|opponent le jityo bhanyo|challenge locked|challenge lock|5 points unlock|false result|challenge haryo|lost challenge|lose challenge|challenge loss|garyo vne k hunx|challenge jityo|challenge ma k huncha|haryo vane|च्यालेन्ज जित्यो|च्यालेन्ज हार्यो|च्यालेन्ज नतिजा',
+  { id: 'chresult', q: 'opponent not reporting the result|opponent did not report|challenge result|we won|we lost|challenge screenshot|victory screenshot|cs result|result kasari halne|jiteko proof|haryo bhane|challenge ma jityo|opponent le jityo bhanyo|challenge locked|challenge lock|5 points unlock|false result|challenge haryo|lost challenge|lose challenge|challenge loss|garyo vne k hunx|challenge jityo|challenge ma k huncha|haryo vane|च्यालेन्ज जित्यो|च्यालेन्ज हार्यो|च्यालेन्ज नतिजा',
     en: 'Won? Tap "We won + photo" and send the Victory screenshot. Lost? Just tap "We lost", no photo. The other side has 10 minutes to answer, or the reported win stands. A false "we won" = a warning and 2 days without challenges (or pay 5 points to play now). Save your FF UID and in-game name first.',
     ne: 'Jityo bhane "We won + photo" thichera Victory screenshot pathau. Haryo bhane "We lost" matra thich, photo chahindaina. Arko side le 10 minute bhitra answer garnuparcha, natra jiteko result manincha. Jhuto "we won" bhanyo bhane warning ra 2 din challenge band (5 points tirera turuntai khelna milcha). Pahila FF UID ra in-game name save gara.',
     dv: 'जितेमा "We won + photo" थिचेर Victory screenshot पठाउनुहोस्। हारेमा "We lost" मात्र थिच्नुहोस्, photo चाहिँदैन। अर्को पक्षले 10 मिनेटभित्र जवाफ नदिए report गरिएको जित मानिन्छ। झुटो "we won" भने warning र 2 दिन challenge बन्द (5 पोइन्ट तिरे तुरुन्त खेल्न मिल्छ)।' },
@@ -394,11 +394,11 @@ const K: KBEntry[] = [
     en: 'No hacks, panels or mod menus here: cheating gets a ban on the public Ban List. Play clean and win for real. 💪',
     ne: 'Hack, panel, mod menu ko kura nagara: cheat garne ban hunchha, Ban List ma naam aaucha. Clean khela, sachai jita. 💪',
     dv: 'Hack, panel, mod menu को कुरा नगरौँ: cheat गर्ने ban हुन्छ, Ban List मा नाम आउँछ। Clean खेल्नुहोस्, साँच्चै जित्नुहोस्। 💪' },
-  { id: 'report', q: 'report|hacker report|cheater|cheat garyo|report garne|report kasari|teaming|someone cheated|zone pusher|rule todyo|ह्याकर रिपोर्ट|खेलाडी रिपोर्ट कसरी गर्ने|रिपोर्ट',
+  { id: 'report', q: 'someone is hacking|someone is hacking in match|hacker in my match|report|hacker report|cheater|cheat garyo|report garne|report kasari|teaming|someone cheated|zone pusher|rule todyo|ह्याकर रिपोर्ट|खेलाडी रिपोर्ट कसरी गर्ने|रिपोर्ट',
     en: 'Report it from the site with evidence (video or screenshots) and an admin reviews every report. Cheaters end up on the public Ban List.',
     ne: 'Site bata evidence (video wa screenshot) sanga report gara, admin le har report herchha. Cheater Ban List ma jancha.',
     dv: 'Site बाट evidence (video वा screenshot) सहित report गर्नुहोस्, admin ले हरेक report हेर्छ। Cheater Ban List मा जान्छ।', flag: true },
-  { id: 'banned', q: 'banned|mero account ban|why banned|ban kina|unban|ban hatau|ban appeal|ban bhayo|मलाई किन ब्यान गर्यो|ब्यान भयो|ब्यान हटाउनुहोस्',
+  { id: 'banned', q: 'my account got banned|account got banned|banned|mero account ban|why banned|ban kina|unban|ban hatau|ban appeal|ban bhayo|मलाई किन ब्यान गर्यो|ब्यान भयो|ब्यान हटाउनुहोस्',
     en: 'Bans are decided by the JD admin. A JD team member will look at your case: send your username and what happened.',
     ne: 'Ban JD admin le decide garcha. JD team le timro kura herchha: username ra k bhayo pathau.',
     dv: 'Ban JD admin ले decide गर्छ। JD team ले तपाईंको कुरा हेर्छ: username र के भयो पठाउनुहोस्।', flag: true },
@@ -448,7 +448,7 @@ const K: KBEntry[] = [
     en: 'Gun stats change each update, so check the in-game Armory or the FF Guide (jdesport.co.uk/ff/). In JD rooms gun attributes are OFF, so skins don\'t add stats.',
     ne: 'Gun ko stats update ma pherincha, in-game Armory wa FF Guide (jdesport.co.uk/ff/) hera. JD room ma gun attributes OFF huncha, skin le stats thapdaina.',
     dv: 'Gun को stats update मा फेरिन्छ, in-game Armory वा FF Guide (jdesport.co.uk/ff/) हेर्नुहोस्। JD room मा gun attributes OFF हुन्छ, skin ले stats थप्दैन।' },
-  { id: 'phonelag', q: 'lag|lag huncha|phone lag|ping high|high ping|fps drop|game hang|network problem|lag kasari hataune|ping|game slow|फोन ल्याग हुन्छ|ल्याग कसरी घटाउने|ल्याग',
+  { id: 'phonelag', q: 'my phone is lagging|phone lagging|lag|lag huncha|phone lag|ping high|high ping|fps drop|game hang|network problem|lag kasari hataune|ping|game slow|फोन ल्याग हुन्छ|ल्याग कसरी घटाउने|ल्याग',
     en: 'For phone lag: close background apps, turn battery saver off and performance mode on, lower graphics to Smooth with high FPS, and use stable Wi-Fi. On PC/emulator, the JD Frag Engine helps. /optimizer/',
     ne: 'Phone lag: background app band gara, performance mode on, graphics Smooth + high FPS, stable Wi-Fi chalau. PC/emulator ma JD Frag Engine le help garcha. /optimizer/',
     dv: 'Phone lag: background app बन्द गर्नुहोस्, performance mode on, graphics Smooth + high FPS, stable Wi-Fi चलाउनुहोस्। PC/emulator मा JD Frag Engine ले मद्दत गर्छ। /optimizer/' },
@@ -468,7 +468,7 @@ const K: KBEntry[] = [
     en: 'The eSewa remark isn\'t what adds your points: on Wallet > Load you type the eSewa Transaction Code (like 1VDLJI9) and the name on your eSewa account, and upload the payment screenshot. If eSewa won\'t accept the "_" in a username like player_1234abcd, just write it without the "_" (player1234abcd). You can also leave the remark empty. /wallet/#load',
     ne: 'eSewa remark le points haldaina: Wallet > Load ma eSewa Transaction Code (jastai 1VDLJI9) ra eSewa account ko name lekha, payment screenshot upload gara. eSewa le player_1234abcd ko "_" linna bhane "_" bina lekha (player1234abcd), natra remark khali chhoda pani huncha. /wallet/#load',
     dv: 'eSewa remark ले पोइन्ट हाल्दैन: Wallet > Load मा eSewa Transaction Code (जस्तै 1VDLJI9) र eSewa account को नाम लेखेर payment screenshot upload गर्नुहोस्। eSewa ले player_1234abcd को "_" नलिए "_" बिना लेख्नुहोस् (player1234abcd), नत्र remark खाली छोडे पनि हुन्छ। /wallet/#load' },
-  { id: 'resultlate', flag: true, q: 'result aayena|result kina aayena|result aaile samma aayena|hijo ko result|result late|result publish bhayena|result kaile aauxa|result kena|point table kaile|table kaile aauxa|leaderboard update bhayena|results not out|result 1 din|result kati khera|नतिजा किन आएन|नतिजा कहिले आउँछ',
+  { id: 'resultlate', flag: true, q: 'wrong result|wrong result diyo|result galat cha|result aayena|result kina aayena|result aaile samma aayena|hijo ko result|result late|result publish bhayena|result kaile aauxa|result kena|point table kaile|table kaile aauxa|leaderboard update bhayena|results not out|result 1 din|result kati khera|नतिजा किन आएन|नतिजा कहिले आउँछ',
     en: 'Results are published by the event\'s host or mod after they check the official room result: usually the same night, at most within 24 hours, because our mods are students and check everything by hand. When it\'s out you get an Alert, it shows on the home page, M1/M2/M3 points are on /leaderboard.html and prize points go to the wallet. Not up yet: a JD moderator will check this chat. /leaderboard.html',
     ne: 'Result event ko host wa mod le official room result check garera publish garcha: prayah usai rati, dherai ma 24 ghanta bhitra, kina bhane hamro mod haru student hun ra haath le check garchhan. Aayepachi Alert aaucha, home page ma dekhincha, M1/M2/M3 point /leaderboard.html ma, prize points wallet ma. Ajhai aayena bhane JD mod le yo chat herchha. /leaderboard.html',
     dv: 'Result event को host वा mod ले official room result जाँचेर publish गर्छ: प्रायः त्यही राति, धेरैमा 24 घण्टाभित्र, किनभने हाम्रा mod student हुन् र हातैले जाँच्छन्। आएपछि Alert आउँछ, home page मा देखिन्छ, M1/M2/M3 पोइन्ट /leaderboard.html मा, prize पोइन्ट wallet मा। अझै आएन भने JD mod ले यो chat हेर्छ। /leaderboard.html' },
@@ -503,7 +503,7 @@ const K: KBEntry[] = [
     en: 'Points load only through the eSewa QR on Wallet > Load. Paid with Khalti or another app by mistake? Don\'t pay again: send the screenshot and your username in the JD Esports chat (Messages) and the JD team checks it by hand.',
     ne: 'Points eSewa QR (Wallet > Load) bata matra load huncha. Khalti wa aru app bata galti le pathayau? Pheri natira, JD Esports chat (Messages) ma screenshot pathau, JD team le haath le check garcha.',
     dv: 'पोइन्ट eSewa QR (Wallet > Load) बाट मात्र load हुन्छ। Khalti वा अरू app बाट गल्तीले पठाउनुभयो? फेरि नतिर्नुहोस्, JD Esports chat (Messages) मा screenshot पठाउनुहोस्, JD team ले हातैले जाँच्छ।' },
-  { id: 'uploadfail', flag: true, q: 'screenshot pathauna mildaina|screen shot pathau na mildaina|photo pathauna milena|photo upload hudaina|ss upload hudaina|screenshot upload bhayena|photo janna|image upload|फोटो अपलोड भएन|स्क्रिनसट अपलोड भएन',
+  { id: 'uploadfail', flag: true, q: 'screenshot pathauna mildaina|screen shot pathau na mildaina|photo pathauna milena|photo upload hudaina|photo upload bhayena|cant upload screenshot|ss upload hudaina|screenshot upload bhayena|photo janna|image upload|फोटो अपलोड भएन|स्क्रिनसट अपलोड भएन',
     en: 'Try: update the app from /download/, allow Photos/Files for JD Arena (Settings > Apps > JD Arena > Permissions) and pick the image from your gallery. Still failing? Say so in the JD Esports chat (Messages).',
     ne: '/download/ bata app update gara, JD Arena lai Photos/Files permission deu (Settings > Apps > JD Arena > Permissions), gallery bata photo chhan. Ajhai bhayena bhane JD Esports chat (Messages) ma bhana.',
     dv: '/download/ बाट app update गर्नुहोस्, JD Arena लाई Photos/Files permission दिनुहोस् (Settings > Apps > JD Arena > Permissions), gallery बाट photo छान्नुहोस्। अझै भएन भने JD Esports chat (Messages) मा भन्नुहोस्।' },
@@ -630,17 +630,26 @@ export function kbPrompt(message: string): string {
 // Answers that depend on today's events or on the player's own account: the AI, which sees the live data, writes those.
 const LIVE = new Set(['nexttour', 'schedule', 'solowhen', 'results', 'resultlate', 'map', 'mega', 'full', 'free', 'matches', 'modes', 'platform', 'groups', 'prize', 'prizehalf', 'prizewhere',
   'balance', 'deducted', 'removed', 'slotnum', 'slotmoved', 'confirm', 'cancelled', 'loadpending', 'withdrawpending', 'refundmissing', 'tenpercent', 'freecardmissing', 'chtimes', 'live', 'rude', 'host', 'adminplay']);
+// Something on the phone or the account doesn't work: the checked steps go out first, also on a looser match.
+const FIX = new Set(['loginerror', 'forgotpw', 'forgotpin', 'blackscreen', 'notif', 'uploadfail', 'phonelag']);
 /** A clear, known question with a fixed answer: sent at once, no AI, no quota. null = let the AI answer.
  *  inChat: a conversation is going on, so one word ("withdraw", "rules") may be a follow-up and goes to the AI. */
-export function kbInstant(message: string, recent: string[] = [], inChat = false): string | null {
+export function kbInstant(message: string, recent: string[] = [], inChat = false, said: string[] = []): string | null {
   const q = tokens(message);
-  if (!q.length || q.length > 7 || (inChat && q.length < 2) || /\n|\d{3}/.test(message.trim())) return null;
+  if (!q.length || q.length > 9 || (inChat && q.length < 2) || /\n|\d{3}/.test(message.trim())) return null;
   const [top, next] = kbMatch(message, 2);
-  if (!top || top.score < 0.9 || top.entry.small || top.entry.flag || LIVE.has(top.entry.id) || (next && top.score - next.score < 0.1)) return null;
+  if (!top || (next && top.score - next.score < 0.1)) return null;
+  const fix = FIX.has(top.entry.id);
+  if (top.score < (fix ? 0.65 : 0.9) || top.entry.small || (top.entry.flag && !fix) || LIVE.has(top.entry.id)) return null;
   const own = kbLang(message);   // a short English word from a player who writes Nepali gets Nepali
   const lang = own !== 'en' || q.length >= 3 ? own : ([...recent].reverse().map(kbLang).find((l) => l !== 'en') || 'en');
+  // the same steps twice help nobody: the second time the AI looks further
+  const all = [top.entry.en, top.entry.ne, top.entry.dv].flat().filter(Boolean).map((a) => String(a).slice(0, 60));
+  if (said.some((s) => all.some((a) => s.startsWith(a)))) return null;
   return kbAnswer(top.entry, lang);
 }
+/** The checked facts about one message, for the AI. */
+export const kbFacts = (message: string) => kbMatch(message, 2).filter((h) => h.score >= 0.5 && !h.entry.small).map((h) => pick(h.entry.en));
 /** A problem only a person can settle (payment missing, ban, dispute...), by the answer book. */
 export const kbNeedsPerson = (message: string) => { const [t] = kbMatch(message, 1); return !!t && !!t.entry.flag && t.score >= 0.6; };
 

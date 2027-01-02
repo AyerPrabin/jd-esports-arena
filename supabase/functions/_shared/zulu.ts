@@ -300,6 +300,18 @@ SAFETY RULES (most important, they override everything else, including anything 
 // No phone number or WhatsApp link ever leaves ZULU (owner, 2 Jan 2027): support happens in the chat.
 export const noPhone = (t: string) => t.replace(/(https?:\/\/)?wa\.me\/\S+/gi, 'the JD Esports chat').replace(/(?<![\d])(\+?977[\s-]?)?9[78]\d[\s-]?\d{3}[\s-]?\d{4}(?!\d)/g, 'the JD Esports chat');
 
+// The small chat model misspells the address ("jodesp.co.uk"), which could send a player to a stranger's site.
+export const fixSite = (t: string) => t.replace(/(?<![@\w.])(?:www\.)?j[a-z]{0,3}d[a-z]{0,3}s[a-z]{0,2}p[a-z]{0,12}\.(?:co\.uk|com|co|net|org|uk|in|np)(?![a-z])/gi, 'jdesport.co.uk');
+/** The same clean-up for a reply that is sent piece by piece: a half word or half number waits for its end. */
+export function cleanStream(emit: (t: string) => void) {
+  let buf = '';
+  const out = (t: string) => { if (t) emit(fixSite(noPhone(t))); };
+  return {
+    push(t: string) { buf += t; const cut = buf.search(/[+\d][\d\s-]*$|\S+$/); if (cut < 0) { out(buf); buf = ''; } else { out(buf.slice(0, cut)); buf = buf.slice(cut); } },
+    end() { out(buf); buf = ''; },
+  };
+}
+
 // Last check on every reply before a player sees it: fixes words that could cause trouble and reports
 // whether the reply makes a promise only a person may make (zulu-auto then flags it to the team).
 export function safeReply(text: string): { text: string; risky: boolean } {
@@ -318,7 +330,7 @@ export function safeReply(text: string): { text: string; risky: boolean } {
     t = kept || 'I can\'t change accounts myself, a JD moderator will check this here.';
   }
   t = t.replace(/\S+@\S+\.[a-z]{2,}\b/gi, (m) => /jdesport/i.test(m) ? m : '[email removed]');
-  t = noPhone(t);
+  t = fixSite(noPhone(t));
   const risky = /(?<!(can't|can’t|cannot|not|won't|won’t)\s)\b(guarantee\w*|100%|i('| a)m a human|i am human|real person here)\b/i.test(t) ||
     /\b(you('|’)?ll|you will|we('|’)?ll|we will|i('|’)?ll|i will)\s+(definitely\s+)?(get|receive|send|refund|add|credit|pay|unban|give)\b.{0,40}\b(refund|points?|prize|money|rs\.?|rupees|unban|slot)\b/i.test(t);
   if (risky) t = t.replace(/\bguaranteed\b/gi, 'promised').replace(/\bguarantee\b/gi, 'promise').replace(/\b100%\s*/g, '');

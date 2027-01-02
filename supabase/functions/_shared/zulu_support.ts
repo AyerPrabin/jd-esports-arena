@@ -1,7 +1,7 @@
 // When does a player get the admin's WhatsApp? (owner, 2 Jan 2027) ZULU tries first. Not solved after 3 of its
 // replies, or the player is very frustrated: the number. Code decides this, never the AI (safeReply removes any number
 // the AI writes), so an ordinary question can't bring it out. This is the only file with the number.
-import { kbLang, kbNeedsPerson } from './zulu_kb.ts';
+import { kbFacts, kbLang, kbNeedsPerson } from './zulu_kb.ts';
 
 const TRIES = 3;
 const ADMIN_WA = '+977 986-8813682', ADMIN_WA_LINK = 'https://wa.me/9779868813682';
@@ -17,17 +17,31 @@ export const isProblem = (t: string) => unsolved(t) || ANGRY.test(t);
 export const gaveAdmin = (t: string) => t.includes(ADMIN_WA_LINK);
 
 export interface Turn { player: boolean; text: string }
+// the open problem starts after the last "thanks, solved" and after the last time the number was given
+function openIssue(turns: Turn[]): Turn[] {
+  let from = 0;
+  turns.forEach((t, i) => { if (t.player ? SOLVED.test(t.text) && !isProblem(t.text) : gaveAdmin(t.text)) from = i + 1; });
+  const issue = turns.slice(from), start = issue.findIndex((t) => t.player && isProblem(t.text));
+  return start < 0 ? [] : issue.slice(start);
+}
+/** "still not working" names no topic, so the AI drifted to another one: this tells it which problem is open and the facts for it. */
+export function troubleNote(turns: Turn[]): string {
+  const last = turns[turns.length - 1], open = openIssue(turns), tries = open.filter((t) => !t.player).length;
+  if (!tries || !last?.player || !isProblem(last.text)) return '';
+  const asked = open.filter((t) => t.player).map((t) => t.text), facts = [...new Set(asked.flatMap(kbFacts))].slice(0, 3);
+  return `\n\nOPEN PROBLEM (the player says it is NOT solved after ${tries} ${tries === 1 ? 'reply' : 'replies'}). In their words: "${asked[0].replace(/\s+/g, ' ').slice(0, 200)}".
+Stay on exactly this problem, never switch to another topic. Don't repeat a step that is already in this chat. ` +
+    (facts.length ? 'Checked facts about it:\n' + facts.map((f) => '- ' + f).join('\n') + '\n' : '') +
+    'Give ONE step they have not tried yet. If every step above was tried, ask ONE short question that finds the cause (the exact error text, phone model, or a screenshot). Two or three short sentences, plain and kind.';
+}
+
 /** turns: this conversation, oldest first, the player's newest message last. waitedMin: how long a hand-off to the team is unanswered. */
 export function adminDue(turns: Turn[], waitedMin = 0): boolean {
   const last = turns[turns.length - 1];
   if (!last?.player || !isProblem(last.text)) return false;
   if (HUMAN_ASK.test(last.text) && turns.some((t) => !t.player && gaveAdmin(t.text))) return true;   // asks for it again
   if (waitedMin >= 15) return true;                                                                   // nobody from the team came
-  // the open problem starts after the last "thanks, solved" and after the last time the number was given
-  let from = 0;
-  turns.forEach((t, i) => { if (t.player ? SOLVED.test(t.text) && !isProblem(t.text) : gaveAdmin(t.text)) from = i + 1; });
-  const issue = turns.slice(from), start = issue.findIndex((t) => t.player && isProblem(t.text));
-  const open = issue.slice(start), tries = open.filter((t) => !t.player).length;
+  const open = openIssue(turns), tries = open.filter((t) => !t.player).length;
   if (tries >= TRIES || (HUMAN_ASK.test(last.text) && tries >= 2)) return true;
   // very frustrated about a real problem: one try is enough; swearing alone needs two
   return ANGRY.test(last.text) && tries >= (open.some((t) => t.player && unsolved(t.text)) ? 1 : 2);

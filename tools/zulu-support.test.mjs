@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { kbInstant, kbNeedsPerson, kbFallback } from '../supabase/functions/_shared/zulu_kb.ts';
-import { adminDue, adminLine, gaveAdmin, HUMAN_ASK } from '../supabase/functions/_shared/zulu_support.ts';
+import { adminDue, adminLine, gaveAdmin, HUMAN_ASK, troubleNote } from '../supabase/functions/_shared/zulu_support.ts';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const PHONE = /986[- ]?8813682|wa\.me/;
 
@@ -86,4 +86,26 @@ test('the line is in the player\'s language and has the WhatsApp link', () => {
   for (const [q, re] of [['P still not working', /Talk to the JD admin/], ['P ajhai points aayena bro', /kura gara/], ['P अझै आएन', /कुरा गर्नुहोस्/]]) {
     const l = adminLine(talk(q)); assert.match(l, re); assert.match(l, /986-8813682/); assert.ok(gaveAdmin(l));
   }
+});
+
+const zsrc = stripTypeScriptTypes(read('supabase/functions/_shared/zulu.ts')), grab = (a, b) => zsrc.slice(zsrc.indexOf(a), zsrc.indexOf(b));
+const { fixSite, cleanStream } = new Function((grab('export const noPhone', '// Last check on every reply')).replace(/export /g, '') + ';return { fixSite, cleanStream }')();
+test('a misspelled JD address is corrected, other addresses stay', () => {
+  for (const t of ['jodesp.co.uk', 'jdesports.co.uk', 'www.jdesport.com', 'jdsport.co.uk', 'JDEsport.co.uk', 'jdesportsarena.com']) assert.equal(fixSite(`Open ${t}/wallet/ now.`), 'Open jdesport.co.uk/wallet/ now.', t);
+  for (const t of ['https://jdesport.co.uk/rules/', 'discord.gg/dgvQTbNvVu', '@jdesportsarena', 'esewa.com.np', 'google.com', 'prabin@jdesport.co.uk']) assert.equal(fixSite(t), t);
+});
+test('a streamed reply is cleaned too, wherever the pieces are cut', () => {
+  const full = 'Open jodesp.co.uk in Chrome, or call +977 986-8813682 today. Rs 99, 21:30 and 1VDLJI9 stay.';
+  for (let n = 1; n < 12; n++) { let o = ''; const c = cleanStream((t) => { o += t; }); for (let i = 0; i < full.length; i += n) c.push(full.slice(i, i + n)); c.end();
+    assert.equal(o, 'Open jdesport.co.uk in Chrome, or call the JD Esports chat today. Rs 99, 21:30 and 1VDLJI9 stay.', 'pieces of ' + n); }
+});
+test('things that don\'t work get the checked steps first, but not the same steps twice', () => {
+  for (const [q, re] of [['google login bhayena', /Chrome/], ['google login not working', /Chrome/], ['app khulena', /download/], ['notification aayena', /Notifications/], ['i forgot my password', /Forgot password/], ['photo upload hudaina', /Photos/], ['एप खुलेन', /download/]]) {
+    const a = kbInstant(q); assert.match(String(a), re, q); assert.equal(kbInstant(q, [], true, [a]), null, q);
+  }
+});
+test('"still not working" keeps the AI on the first problem', () => {
+  const n = troubleNote(talk('P google login bhayena', Z, 'P ajhai bhayena', Z, 'P still not working'));
+  assert.match(n, /google login bhayena/); assert.match(n, /after 2 replies/); assert.match(n, /email and password/); assert.doesNotMatch(n, /Autostart/);
+  assert.equal(troubleNote(talk('P google login bhayena')), ''); assert.equal(troubleNote(talk('P rules', Z, 'P which map')), '');
 });

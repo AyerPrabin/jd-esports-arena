@@ -32,15 +32,15 @@ Deno.serve(async (req: Request) => {
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     if (kind === 'jd') {
       // the JD Esports chat (jd_chat.sql): staff messages always show as "JD Esports", never the moderator
-      // channel 'zulu' (zulu_channel.sql): ZULU's automatic messages, shown in the ZULU chat
+      // channel 'zulu' (zulu_channel.sql): ZULU's automatic notices, shown in Alerts
       const { data: jr } = await db.from('jd_messages').select('id, player_id, body, read_at, channel').in('id', ids).eq('from_staff', true).order('id');
       for (const m of jr || []) {
         if (m.read_at) continue;
         const z = m.channel === 'zulu';
         sent += await sendPush(db, [m.player_id], {
-          title: z ? 'ZULU · JD Esports' : 'JD Esports ✓',
+          title: z ? 'JD Esports alert' : 'JD Esports ✓',
           body: String(m.body || '').slice(0, 200),
-          url: z ? `${SITE}/chat/?zulu=1` : `${SITE}/chat/?jd=1`,
+          url: z ? `${SITE}/chat/?alerts=1` : `${SITE}/chat/?jd=1`,
           tag: z ? 'jd-zulu-auto' : 'jd-staff-chat',
           category: 'dm',
         });

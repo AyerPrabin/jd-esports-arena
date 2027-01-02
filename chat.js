@@ -497,29 +497,33 @@
     applyZn(fromPoll);
     return zn;
   }
+  function alSig() { return [badge.al, badge.z, zn[0] && zn[0].id, zf[0] && zf[0].id].join(); }
+  function redrawList() { if (isOpen && ov && (!cur || wide())) renderOverview(); }
+  var alSeen = '';
   function applyZn(fromPoll) {
     var newest = zn[0] ? zn[0].id : null, isNew = znTop !== null && newest && newest !== znTop && !zn[0].read_at;
     znTop = newest || znTop || '';
     var fTop = zf[0] ? zf[0].id : null, fNew = zfTop !== null && fTop && fTop !== zfTop && !zf[0].read_at;
     zfTop = fTop || zfTop || '';
     var onThread = isOpen && cur && $('dm-thread').classList.contains('on') && !document.hidden;
-    var watchingZ = onThread && (cur.kind === 'zulu' || (MERGED && cur.kind === 'jd')), watchingA = onThread && cur.kind === 'alerts';
-    if (watchingZ) {
+    // automatic notices (zulu_feed: new events, results, points) are alerts, never part of the ZULU chat (owner, 2 Jan 2027)
+    var watchingA = onThread && cur.kind === 'alerts';
+    if (watchingA) {
       if (zf.some(function (m) { return !m.read_at; })) markZfRead();
-      if (fNew) { if (cur.kind === 'jd') renderMsgs(true); else { msgs = zuluLoad(); msgs[msgs.length - 1].fresh = true; renderMsgs(true); } }
     } else {
       badge.z = zf.filter(function (m) { return !m.read_at; }).length;
       if (fNew && fromPoll) notifyZulu({ title: String(zf[0].body).split('\n')[0].slice(0, 90) });
     }
     if (watchingA) {
       if (zn.some(function (n) { return !n.read_at; })) markAlRead();
-      if (isNew) { msgs = alertsLoad(); msgs[msgs.length - 1].fresh = true; renderMsgs(true); }
+      if (isNew || fNew) { msgs = alertsLoad(); msgs[msgs.length - 1].fresh = true; renderMsgs(true); }
     } else {
       badge.al = zn.filter(function (n) { return !n.read_at; }).length;
       // the homepage shows its own alert banner for these, so only other pages get one here
       if (isNew && fromPoll && typeof window.notifBanner !== 'function') notifyAlert(zn[0]);
     }
     if (!fromPoll) setBadges();
+    if (alSig() !== alSeen) { alSeen = alSig(); setBadges(); redrawList(); }   // the Alerts row shows a new notice at once
   }
   function markZfRead() {
     badge.z = 0; setBadges();
@@ -543,8 +547,8 @@
   }
   function notifyZulu(n) {
     pop(); buzz(); bump();
-    showBanner(zuluAv('sm') + '<span class="dm-bt"><b>ZULU</b><small>' + esc(n.title + (n.room_id ? ' · Room ' + n.room_id : '')) + '</small></span><span class="dm-bk">Open</span>',
-      openZulu, n.room_id ? 12000 : 5500);
+    showBanner(alAv('sm') + '<span class="dm-bt"><b>Alert</b><small>' + esc(n.title + (n.room_id ? ' · Room ' + n.room_id : '')) + '</small></span><span class="dm-bk">Open</span>',
+      openAlerts, n.room_id ? 12000 : 5500);
   }
   function bump() { if (reduced()) return; fab.classList.remove('bump'); void fab.offsetWidth; fab.classList.add('bump'); }
   function notify(m) {
@@ -716,7 +720,7 @@
   var MERGED = true;
   var HUMAN_ASK = '🙋 I want to talk to a person from the JD team, please.';
   function jdRow() {
-    var l = jdLast, active = cur && cur.kind === 'jd' ? ' active' : '', un = badge.jd + (MERGED ? badge.z : 0);
+    var l = jdLast, active = cur && cur.kind === 'jd' ? ' active' : '', un = badge.jd;
     var prev = l ? (l.mine ? T('you') + ': ' : '') + l.body
                  : MERGED ? 'ZULU AI replies in seconds · JD team joins for big issues' : 'Official JD Esports team · ask us anything';
     var dot = un ? '<span class="dm-dot">' + (un > 9 ? '9+' : un) + '</span>' : '';
@@ -766,22 +770,23 @@
       '<span class="dm-mid"><span class="dm-name">' + esc(hostName(t.handle)) + ' · Host ' + VERIFIED + '</span><span class="dm-prev"><span>' + esc(prev) + '</span>' + (t.at ? '<span>· ' + short(t.at) + '</span>' : '') + '</span></span>' + dot + '</button>';
   }
   function alertsRow() {
-    var n = zn[0], active = cur && cur.kind === 'alerts' ? ' active' : '', f = n ? alFrom(n.title) : null;
+    var n = zn[0], z = zf[0], un = badge.al + badge.z, active = cur && cur.kind === 'alerts' ? ' active' : '';
+    if (z && (!n || new Date(z.created_at) > new Date(n.created_at))) n = feedCard(z);
+    var f = n ? alFrom(n.title) : null;
     var prev = n ? (f.from ? f.from + ': ' : '') + f.title + (n.room_id ? ' · Room ' + n.room_id : '') : 'Room IDs, reminders and results land here';
-    var dot = badge.al ? '<span class="dm-dot">' + (badge.al > 9 ? '9+' : badge.al) + '</span>' : '';
-    return '<button type="button" class="dm-row al' + (badge.al ? ' unread' : '') + active + '" data-k="alerts" data-open="alerts">' + alAv() +
+    var dot = un ? '<span class="dm-dot">' + (un > 9 ? '9+' : un) + '</span>' : '';
+    return '<button type="button" class="dm-row al' + (un ? ' unread' : '') + active + '" data-k="alerts" data-open="alerts">' + alAv() +
       '<span class="dm-mid"><span class="dm-name">Alerts</span>' +
       '<span class="dm-prev"><span>' + esc(prev) + '</span>' + (n ? '<span>· ' + short(n.created_at) + '</span>' : '') + '</span></span>' + dot + '</button>';
   }
   function zuluRow() {
     var z = store.get(lk('jd_zulu_dm')) || [], last = z[z.length - 1], n = null;
-    if (zf[0]) n = { title: String(zf[0].body).split('\n')[0], created_at: zf[0].created_at };
     var active = cur && cur.kind === 'zulu' ? ' active' : '';
     var useN = n && (!last || new Date(n.created_at) > new Date(last.at || 0));
     var prev = useN ? n.title : last ? (last.role === 'user' ? T('you') + ': ' : '') + last.content : T('zuluSub');
     var at = useN ? n.created_at : last && last.at;
-    var dot = badge.z ? '<span class="dm-dot">' + (badge.z > 9 ? '9+' : badge.z) + '</span>' : '';
-    return '<button type="button" class="dm-row zulu' + (badge.z ? ' unread' : '') + active + '" data-k="zulu" data-open="zulu">' + zuluAv() +
+    var dot = '';
+    return '<button type="button" class="dm-row zulu' + active + '" data-k="zulu" data-open="zulu">' + zuluAv() +
       '<span class="dm-mid"><span class="dm-name">' + T('zulu') + ' <span class="dm-tag ai">AI</span></span>' +
       '<span class="dm-prev"><span>' + esc(prev) + '</span>' + (at ? '<span>· ' + short(at) + '</span>' : '') + '</span></span>' + dot + '</button>';
   }
@@ -1096,12 +1101,11 @@
     if (p.kind === 'zulu') {
       msgs = zuluLoad(); renderMsgs(true);
       zuluWarm();
-      loadZn().then(function () { if (cur !== p) return; msgs = zuluLoad(); renderMsgs(true); markZfRead(); });
       return;
     }
     if (p.kind === 'alerts') {
       msgs = alertsLoad(); renderMsgs(true);
-      loadZn().then(function () { if (cur !== p) return; msgs = alertsLoad(); renderMsgs(true); markAlRead(); });
+      loadZn().then(function () { if (cur !== p) return; msgs = alertsLoad(); renderMsgs(true); markAlRead(); markZfRead(); alSeen = alSig(); redrawList(); });
       return;
     }
     LS.get(lk('t:' + p.kind + ':' + p.id)).then(function (c) {   // last time's messages at once; the fetch replaces them
@@ -1109,7 +1113,6 @@
       msgs = c; renderMsgs(true);
     });
     refreshThread(true);
-    if (p.kind === 'jd' && MERGED) loadZn().then(function () { if (cur !== p) return; renderMsgs(false); markZfRead(); });
     threadTimer = setInterval(function () { if (!document.hidden) refreshThread(); }, 5000);   // was 2.5 s (data allowance)
   }
   // swap the chips row without hiding the newest message behind it
@@ -1442,10 +1445,6 @@
     else if (p.kind === 'alerts') h += '<div class="dm-hello">' + alAv() + '<b>Alerts</b>Room IDs and passwords, slot reminders, results and messages from the JD team or an event\'s host. Tap a Room ID or password to copy it.</div>';
     else h += '<div class="dm-hello">' + zuluAv() + '<b>ZULU</b>Your JD Arena buddy. Chat about anything gaming, get Free Fire tips, or ask about tournaments and your own points, tickets and challenges. It never sees your private chats.</div>';
     var list = msgs;
-    if (p.kind === 'jd' && MERGED && zf.length) {   // ZULU's automatic tips (zulu_feed) in the same chat
-      list = msgs.concat(zf.map(function (f) { return { id: 'f' + f.id, mine: false, kind: 'ai', body: f.body, created_at: f.created_at }; }))
-        .sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
-    }
     var lastMine = -1;
     list.forEach(function (m, i) { if (m.mine) lastMine = i; });
     for (var i = 0; i < list.length; i++) {
@@ -1812,11 +1811,16 @@
   }
   function zuluLoad() {
     var chat = (store.get(lk('jd_zulu_dm')) || []).map(function (z, i) { return { id: 'z' + i, mine: z.role === 'user', kind: 'text', body: z.content, created_at: z.at || new Date().toISOString() }; });
-    var feed = zf.map(function (m) { return { id: 'f' + m.id, mine: false, kind: 'text', body: m.body, created_at: m.created_at }; });
-    return feed.concat(chat).sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+    return chat.sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+  }
+  // an automatic notice as an alert card: its first line is the title
+  function feedCard(m) {
+    var s = String(m.body || ''), i = s.indexOf('\n');
+    if (i < 0 && s.length > 90) i = s.slice(0, 90).lastIndexOf(' ');
+    return { id: 'f' + m.id, title: i > 0 ? s.slice(0, i) : s, body: i > 0 ? s.slice(i + 1).trim() : '', created_at: m.created_at, read_at: m.read_at };
   }
   function alertsLoad() {
-    return zn.slice(0, 40).map(function (n) { return { id: 'n' + n.id, mine: false, kind: 'zn', n: n, body: n.title, created_at: n.created_at }; })
+    return zn.slice(0, 40).concat(zf.map(feedCard)).map(function (n) { return { id: 'n' + n.id, mine: false, kind: 'zn', n: n, body: n.title, created_at: n.created_at }; })
       .sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
   }
   var zuluAsking = false;                              // whole question, incl. while the reply streams in
