@@ -402,6 +402,7 @@ input:focus{border-color:var(--gold)}
       <div class="card">
         <h2>Withdraw to eSewa</h2>
         <p class="sub">Minimum 100 points. Points leave your wallet when you request. We send the money by hand, usually within a day. If it can't be sent, the points come back.</p>
+        <button type="button" class="chip" style="min-height:44px;margin:0 0 6px" onclick="window.jdWithdrawTour&&jdWithdrawTour()">How to withdraw</button>
         <label for="wd-amt">Points to withdraw</label>
         <input id="wd-amt" type="number" min="100" inputmode="numeric" placeholder="100 or more">
         <div class="chips" id="wd-chips" style="margin-top:8px"></div>
@@ -872,6 +873,7 @@ async function refresh(){
 })();
 </script>
 <script src="/ui.js?v=36" defer></script>
+<script src="/withdraw-tour.js?v=1" defer></script>
 <script src="/chat.js?v=57" defer></script>
 </body>
 </html>

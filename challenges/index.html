@@ -827,7 +827,7 @@ const TUT=[
   {tab:'create',el:'#modes',t:'2 · Or create your own',b:'Pick <b>1v1 to 4v4</b> and your stake (10–500 points). Your opponent puts in the same amount — the box at the bottom shows exactly how many coins the winner gets.'},
   {tab:'create',el:'.sets',t:'3 · Set the room rules',b:'Skills on/off, gun attributes on/off, limited or unlimited ammo and gloo walls, rounds and map. Use a preset like <b>Pure aim</b>, or set each one. Both sides must play with these.'},
   {tab:'create',el:'#c-btn',t:'4 · Post it',b:'Everyone gets an alert — or choose <b>A specific player</b> to challenge a friend. Cancel before anyone accepts and you get your points back.'},
-  {tab:'mine',el:'.tab[data-tab="mine"]',t:'5 · Play and report',b:'Once accepted you get a <b>private room with chat</b>: share the room ID, play, then both tap <b>We won</b> or <b>We lost</b>. No answer in 2 hours or both say they won = a JD mod decides from the screenshots you send with 📷.'},
+  {tab:'mine',el:'.tab[data-tab="mine"]',t:'5 · Play and report',b:'Once accepted you get a <b>private room with chat</b>: share the room ID, play, then both tap <b>We won</b> or <b>We lost</b>. A win needs your <b>Victory screenshot</b>, and the other side has <b>10 minutes</b> to answer or it stands. Both say they won = a JD mod decides.'},
   {tab:'lobby',el:()=>$('alerts').hidden?document.querySelector('.dtog'):$('alerts'),t:'6 · Never miss a challenge',b:'Turn on alerts to hear when someone challenges you, accepts or reports a result — even when JD Arena is closed.'}];
 let tutI=-1;
 const tutKey=()=>'jd_ch_tour_'+(me?me.id:'');
