@@ -1848,7 +1848,7 @@
     },
     {
       "map": "bermuda",
-      "date": "Sat, Jan 2",
+      "date": "Sun, Jan 3",
       "game": "Free Fire BR · Solo",
       "mode": "solo",
       "name": "JD Solo BR 28 · 2027-01-01",
@@ -1856,7 +1856,7 @@
       "entry": "Rs 30",
       "prize": "Rs 28 per kill",
       "slots": 48,
-      "start": "2027-01-02T16:30:00+05:45",
+      "start": "2027-01-03T16:30:00+05:45",
       "teams": [],
       "format": "BR · 1 match · 20 players minimum",
       "status": "upcoming",
@@ -1864,7 +1864,7 @@
       "platform": "Mobile only",
       "min_players": 20,
       "platform_mode": "mobile",
-      "postponed_from": "2027-01-01T19:00:00+05:45"
+      "postponed_from": "2027-01-02T16:30:00+05:45"
     },
     {
       "map": "bermuda",
@@ -2124,46 +2124,46 @@
     },
     {
       "map": "bermuda",
-      "map2": "kalahari",
-      "map3": "solara",
+      "auto": "d50",
       "date": "Tue, Jan 5",
       "game": "Free Fire BR · Squad",
+      "map2": "kalahari",
+      "map3": "solara",
       "name": "JD Free Fire Open #90",
       "time": "7:30 PM NPT",
       "entry": "50 points",
       "prize": "0",
-      "prize_max": "570",
-      "auto": "d50",
       "slots": 12,
       "start": "2027-01-05T19:30:00+05:45",
+      "teams": [],
       "format": "BR · Best of 3",
       "status": "upcoming",
       "platform": "Mobile only",
-      "platform_mode": "mobile",
-      "teams": [],
-      "registered": 0
+      "prize_max": "570",
+      "registered": 0,
+      "platform_mode": "mobile"
     },
     {
       "map": "purgatory",
-      "map2": "nexterra",
-      "map3": "bermuda",
+      "auto": "d20",
       "date": "Tue, Jan 5",
       "game": "Free Fire BR · Squad",
+      "map2": "nexterra",
+      "map3": "bermuda",
       "name": "JD Free Fire Open #91",
       "time": "9:00 PM NPT",
       "entry": "20 points",
       "prize": "0",
-      "prize_max": "228",
-      "auto": "d20",
       "slots": 12,
       "start": "2027-01-05T21:00:00+05:45",
+      "teams": [],
       "format": "BR · Best of 3",
       "status": "upcoming",
       "platform": "Mobile only",
-      "platform_mode": "mobile",
-      "teams": [],
-      "registered": 0
+      "prize_max": "228",
+      "registered": 0,
+      "platform_mode": "mobile"
     }
   ],
-  "_published_at": "2027-01-01T18:15:05.000Z"
+  "_published_at": "2027-01-02T10:30:06.170Z"
 }
