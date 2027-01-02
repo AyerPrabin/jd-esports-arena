@@ -226,8 +226,7 @@ footer a{display:inline-flex;align-items:center;min-height:40px;color:var(--gold
   <section>
     <div class="sec-h"><h2>Contact</h2><span class="ln"></span></div>
     <div class="contact">
-      <a class="crow wa" href="https://wa.me/9779868813682" target="_blank" rel="noopener"><span><span class="lbl">Help with points or events (WhatsApp)</span><span class="val">+977 986-8813682</span></span></a>
-      <a class="crow" href="/chat/"><span><span class="lbl">In the app</span><span class="val">Chat with JD Esports</span></span></a>
+      <a class="crow" href="/chat/?jd=1"><span><span class="lbl">Help with points or events</span><span class="val">Chat with JD Esports · ZULU</span></span></a>
       <a class="crow" href="mailto:prabinayer7@gmail.com"><span><span class="lbl">Email</span><span class="val">prabinayer7@gmail.com</span></span></a>
       <a class="crow" href="https://www.tiktok.com/@jdesportsarena" target="_blank" rel="noopener"><span><span class="lbl">TikTok</span><span class="val">@jdesportsarena</span></span></a>
       <a class="crow" href="https://www.youtube.com/@jdesportsarena" target="_blank" rel="noopener"><span><span class="lbl">YouTube</span><span class="val">@jdesportsarena</span></span></a>
@@ -267,6 +266,6 @@ fetch('/tournaments.json',{cache:'no-cache'}).then(function(r){return r.json();}
   set('nx-prize',+t.per_kill?'Rs '+t.per_kill+' per kill':t.auto&&+t.prize_max?'Up to Rs '+t.prize_max:t.prize?'Rs '+Number(String(t.prize).replace(/[^\d]/g,'')).toLocaleString('en-IN'):'');
 }).catch(function(){});
 </script>
-<script src="/ui.js?v=36" defer></script>
+<script src="/ui.js?v=37" defer></script>
 </body>
 </html>

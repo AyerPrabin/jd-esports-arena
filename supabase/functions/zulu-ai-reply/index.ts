@@ -16,7 +16,7 @@
 // canned answer", so a maxed-out quota degrades gracefully instead of erroring visibly.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI, lastAIError, streamGemini, streamOpenAICompat, type AIMessage } from '../_shared/ai.ts';
-import { kbFallback, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
+import { kbFallback, kbInstant, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
 import { soloReply } from '../_shared/zulu_solo.ts';
 import { contextVersion, eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
 
@@ -91,6 +91,7 @@ ${MOD_PANEL}
 If they ask how to teach a mod, give the mod-panel steps in plain words they can forward.`,
 };
 
+const authOf = (req: Request) => /^Bearer\s+\S+\.\S+\.\S+/i.test(req.headers.get('authorization') || '');
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } });
 const text = (body: string) => new Response(body, { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });
 
@@ -131,10 +132,13 @@ Deno.serve(async (req: Request) => {
   if (solo) return stream ? text(solo) : json({ reply: solo, provider: 'kb' });
   const small = prev?.role === 'assistant' && /\?\s*$/.test(prev.content) ? null : kbSmallTalk(message);
   if (small) return stream ? text(small) : json({ reply: small, provider: 'kb' });
+  // a known question with a fixed answer: no AI needed (signed-in people may be mods, whose "results" means something else)
+  const quick = authOf(req) ? null : kbInstant(message, history.filter((h) => h.role === 'user').map((h) => h.content), history.length > 0);
+  if (quick) return stream ? text(quick) : json({ reply: quick, provider: 'kb' });
   // when every AI model fails, the answer book's checked answer is sent instead of nothing
   const fallback = () => { const f = kbFallback(message); return f ? f.text : null; };
   // keyed by the live-context fingerprint too: an event edit or a new squad makes old answers miss at once
-  const authed = /^Bearer\s+\S+\.\S+\.\S+/i.test(req.headers.get('authorization') || '');   // signed in: may be a mod, so no shared cache
+  const authed = authOf(req);   // signed in: may be a mod, so no shared cache
   const cacheKey = !history.length && !account && !authed ? (await contextVersion()) + '|' + answerKey(lang, message) : '';
   const hit = cacheKey ? answers.get(cacheKey) : undefined;
   if (hit && Date.now() - hit.at < ANSWER_TTL_MS) {
@@ -165,7 +169,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!dailyErr && (dailyCount ?? 0) >= DAILY_CAP) {
-      return new Response(JSON.stringify({ reply: null, note: 'Daily AI quota reached -- try again tomorrow.' }), {
+      return new Response(JSON.stringify({ reply: fallback(), note: 'Daily AI quota reached -- try again tomorrow.' }), {
         status: 200,
         headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
       });

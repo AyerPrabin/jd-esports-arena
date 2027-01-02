@@ -20,8 +20,7 @@ const EDGE_FN_BASE='https://cnoxvqvpmgowdiyrrusv.supabase.co/functions/v1'; // S
 const DISCORD_INVITE='https://discord.gg/dgvQTbNvVu'; /* JD Esports Arena Discord */
 const MAIN_SITE_URL='/about/'; /* clean who-I-am + contact page (no phases). Point to zulu-website.html instead if you want the full portfolio. */
 const WHATSAPP_NUMBER=''; /* ← your WhatsApp number, international format, digits only e.g. 97798XXXXXXXX. Powers one-tap Register. Leave '' to hide it. */
-/* Customer support (a person): call or WhatsApp. Separate from WHATSAPP_NUMBER above, which switches on WhatsApp registration. */
-const SUPPORT_PHONE='9779868813682',SUPPORT_PHONE_TXT='+977 986-8813682';
+/* Support is ZULU first, then the JD team in Messages > JD Esports. No phone number is shown to players (owner, 2 Jan 2027). */
 /* Per-squad visual effect — set per squad in the admin editor's Manual squad list
    ("Special effect" dropdown), not hardcoded here. Keys must match admin/index.html's
    SQUAD_EFFECTS values exactly. */
@@ -1170,16 +1169,14 @@ function authRender(){
     return;
   }
   if(_authView==='support'){
-    const waText='Hi JD Arena support! '+(_player&&_player.username?'My username: @'+_player.username+'. ':'')+'My problem: ';
     // signed in: one support chat - ZULU (AI) first, a JD team member when needed (chat.js JD Esports · ZULU)
     const appSupport=_player&&window.jdChat&&jdChat.merged&&jdChat.support;
-    el.innerHTML=`<h3>Help &amp; Support</h3><p class="sub">${appSupport?'One chat with JD Esports and ZULU: ZULU (AI) replies in seconds, and it brings in the JD team for big issues.':'Ask our AI assistant ZULU anything, any time — or talk to a person on WhatsApp or by phone.'}</p>
+    el.innerHTML=`<h3>Help &amp; Support</h3><p class="sub">${appSupport?'One chat with JD Esports and ZULU: ZULU (AI) replies in seconds, and it brings in the JD team when a person is needed.':'Ask our AI assistant ZULU anything, any time. Sign in to get help with your own points, tickets and prizes.'}</p>
       <div class="pm-list">
         ${appSupport?'<button class="pm-row" onclick="authClose();jdChat.support()"><span class="pm-row-ic">🎧</span><span class="pm-row-txt">Chat with JD Esports · ZULU<small class="pm-row-sub">ZULU replies in seconds · JD team for big issues</small></span><span class="pm-row-chev">›</span></button>':'<button class="pm-row" onclick="authClose();fbOpen()"><span class="pm-row-ic">🤖</span><span class="pm-row-txt">Chat with ZULU<small class="pm-row-sub">AI support · instant answers, 24/7</small></span><span class="pm-row-chev">›</span></button>'}
-        <a class="pm-row" href="https://wa.me/${SUPPORT_PHONE}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener"><span class="pm-row-ic">💬</span><span class="pm-row-txt">WhatsApp support<small class="pm-row-sub">${esc(SUPPORT_PHONE_TXT)}</small></span><span class="pm-row-chev">›</span></a>
-        <a class="pm-row" href="tel:+${SUPPORT_PHONE}"><span class="pm-row-ic">📞</span><span class="pm-row-txt">Call support<small class="pm-row-sub">${esc(SUPPORT_PHONE_TXT)}</small></span><span class="pm-row-chev">›</span></a>
+        ${appSupport?'':'<a class="pm-row" href="'+DISCORD_INVITE+'" target="_blank" rel="noopener"><span class="pm-row-ic">💬</span><span class="pm-row-txt">Can\'t sign in?<small class="pm-row-sub">Ask the JD team on Discord</small></span><span class="pm-row-chev">›</span></a>'}
       </div>
-      <p class="pm-hint">For points, prizes or results, send your username and a screenshot so we can fix it fast.</p>
+      <p class="pm-hint">For points, prizes or results, write the event or amount and add a screenshot so we can fix it fast.</p>
       <p class="sub" style="margin-top:16px"><button class="link" onclick="_authView='login';authRender();">Back</button></p>`;
     return;
   }
@@ -1213,7 +1210,7 @@ function authRender(){
     el.innerHTML=`<h3>Settings</h3><p class="sub">Reports, rules, downloads and other pages — not tied to your account.</p>
       ${accountOnlyBlock}
       <div class="pm-list">
-        <button class="pm-row" onclick="authOpen('support')"><span class="pm-row-ic">🎧</span><span class="pm-row-txt">Help &amp; Support<small class="pm-row-sub">AI chat, WhatsApp or call</small></span><span class="pm-row-chev">›</span></button>
+        <button class="pm-row" onclick="authOpen('support')"><span class="pm-row-ic">🎧</span><span class="pm-row-txt">Help &amp; Support<small class="pm-row-sub">ZULU replies in seconds</small></span><span class="pm-row-chev">›</span></button>
         <button class="pm-row" onclick="openReportFlow()"><span class="pm-row-ic">🚩</span><span class="pm-row-txt">Report a player/squad</span><span class="pm-row-chev">›</span></button>
         <a class="pm-row" href="/leaderboard.html"><span class="pm-row-ic">🏆</span><span class="pm-row-txt">Leaderboard</span><span class="pm-row-chev">›</span></a>
         <a class="pm-row" href="/ban-list.html"><span class="pm-row-ic">🛡️</span><span class="pm-row-txt">Ban List</span><span class="pm-row-chev">›</span></a>
@@ -1245,7 +1242,7 @@ function authRender(){
         <button class="pm-row" id="acct-push-btn" onclick="enablePush()"><span class="pm-row-ic">🔔</span><span class="pm-row-txt">Enable push alerts</span><span class="pm-toggle" id="acct-push-toggle"></span></button>
         <button class="pm-row${_player.ff_uid?'':' warn'}" onclick="_authView='gameid';authRender();"><span class="pm-row-ic">🎮</span><span class="pm-row-txt">${_player.ff_uid?'Game UID &amp; name':'Add your Free Fire UID'}<small class="pm-row-sub">${_player.ff_uid?esc((_player.ff_name||'')+' · UID '+_player.ff_uid):'Needed so admins know who played'}</small></span><span class="pm-row-chev">›</span></button>
         <button class="pm-row" onclick="authChangeUsername()"><span class="pm-row-ic">✏️</span><span class="pm-row-txt">Change username</span><span class="pm-row-chev">›</span></button>
-        <button class="pm-row" onclick="authOpen('support')"><span class="pm-row-ic">🎧</span><span class="pm-row-txt">Help &amp; Support<small class="pm-row-sub">AI chat, WhatsApp or call</small></span><span class="pm-row-chev">›</span></button>
+        <button class="pm-row" onclick="authOpen('support')"><span class="pm-row-ic">🎧</span><span class="pm-row-txt">Help &amp; Support<small class="pm-row-sub">ZULU replies in seconds</small></span><span class="pm-row-chev">›</span></button>
         <button class="pm-row" onclick="authLogout()"><span class="pm-row-ic">↩</span><span class="pm-row-txt">Log out</span><span class="pm-row-chev">›</span></button>
       </div>`;
     updatePushBtn();
@@ -2705,11 +2702,9 @@ function rosterClose(){document.getElementById('roster-overlay').classList.remov
    popup — same "blocks until dismissed" feel (dedicated overlay, doesn't get
    closed by other overlays' open/close toggling), just themed. */
 /* ── Entries are paid in points only (loaded on /wallet/ with an eSewa screenshot).
-   PAY_WHATSAPP is only the contact for hand refunds of older join-code entries; effect
+   Effect
    codes are still redeemed in the effects shop with redeem_code(). Kept separate from
    WHATSAPP_NUMBER, which also changes every Register button. ── */
-const PAY_WHATSAPP='447343082738';
-const PAY_WHATSAPP_LABEL='+44 7343 082738 · jd.lmt.np';
 /* ── points wallet: balance pill in the header (visible whenever signed in, even at 0).
    Loading, withdrawing and history live on their own page, /wallet/ (wallet/index.html).
    Balances only change server-side — see the wallet section of schema.sql. ── */
@@ -2757,7 +2752,6 @@ function ptsPayHtml(price,label,action){
             :`<button type="button" class="pts-btn ghost" onclick="event.stopPropagation();goWallet('load')">➕ Load points (need ${price-_wallet} more)</button>`)
     +`</div>`;
 }
-function payWaLink(msg){return 'https://wa.me/'+PAY_WHATSAPP+'?text='+encodeURIComponent(msg||'');}
 const FX_PLANS={
   fx_game:{name:'Single match',price:'Rs 2',per:'This tournament only',tier:'game'},
   fx_lite_week:{name:'Lite week',price:'Rs 5',per:'7 days · basic effects',tier:'lite'},
@@ -2921,7 +2915,7 @@ async function withdrawSquad(name){
         ?`⚠️ LATE WITHDRAW: ${t.auto?'the match starts in less than 2 hours':'this game is full and starts in less than 24 hours'}.\n\nYou paid: ${r.paid_points} points\nYou get back: ${back} point${back===1?'':'s'} (10%)\nYou lose: ${r.paid_points-back} points\n\nThis is the late-cancel rule, not a mistake: a slot freed this late usually stays empty. Withdraw ${t.auto?2:24} hours or more before the start to get everything back.\n\n${t.auto?'२ घण्टा भित्र':'खेल भरिएपछि २४ घण्टा भित्र'} छोड्दा ${r.paid_points} मध्ये ${back} पोइन्ट मात्र फिर्ता हुन्छ (१०%)।`
         :`All ${r.paid_points} points go back to your wallet straight away.`)
       :(r.status==='approved'||r.status==='confirmed')
-        ?`This entry was paid with a join code, so the refund is sent by hand (${rf.late?'10% on the last day':'full refund'}). Message us on WhatsApp (${PAY_WHATSAPP_LABEL}) with your squad name and the event name.`
+        ?`This entry was paid with a join code, so the refund is sent by hand (${rf.late?'10% on the last day':'full refund'}). Write in Messages > JD Esports with your squad name and the event name.`
         :'No points were taken for this held place.';
   const lateLoss=rf.late&&r.paid_points>0&&r.status!=='waitlisted';
   const ok=await confirmBox(lateLoss?`Withdraw ${squad}? Only ${back} of ${r.paid_points} points back`:`Withdraw ${squad}?`,
@@ -3299,7 +3293,7 @@ async function appRequiredUpdate(){
     <p class="ag-lead">This version of the app is too old - room IDs and alerts won't reach you. The new version takes a minute and your account stays the same.</p>
     <a class="ag-btn" href="${esc(d.url)}">⬇ Update to ${esc(d.versionName)}</a>
     <ol class="ag-steps"><li>Tap <b>Update</b> and wait for the download</li><li>Open the downloaded file and tap <b>Install</b> (or Update)</li><li>Open <b>JD Arena</b> and sign in once</li></ol>
-    <p class="ag-foot">Need help? <a href="https://wa.me/${SUPPORT_PHONE}" target="_blank" rel="noopener">WhatsApp ${esc(SUPPORT_PHONE_TXT)}</a></p></div>`;
+    <p class="ag-foot">Need help? <a href="${DISCORD_INVITE}" target="_blank" rel="noopener">Ask on Discord</a></p></div>`;
   document.documentElement.classList.add('app-gated');
   document.body.appendChild(g);
 }
@@ -3381,7 +3375,7 @@ var Z={
   prizenone:"No prize pool is posted right now \u2014 check back soon or watch the Discord.",
   entrynone:"No entry fee is posted right now \u2014 the next tournament's details are coming soon.",
   about:"Prabin Ayer runs JD Esports Arena \u2014 a Computing Science student in London with roots in Nepal. Full intro: open \u201CAbout Prabin\u201D.",
-  contact:"Customer support (call or WhatsApp): "+SUPPORT_PHONE_TXT+" \u2014 send your username and a screenshot.\n\u2022 WhatsApp: https://wa.me/"+SUPPORT_PHONE+"\n\u2022 Discord: "+DISCORD_INVITE+"\n\u2022 Email: "+FEEDBACK_EMAIL+((typeof WHATSAPP_NUMBER==='string'&&WHATSAPP_NUMBER)?"\n\u2022 WhatsApp: tap any Register button":""),
+  contact:"Tell me the problem here and I'll help right away.\n\u2022 Signed in? Open Messages > JD Esports: I reply in seconds and bring in the JD team when a person is needed.\n\u2022 Can't sign in? Discord: "+DISCORD_INVITE,
   hi:"Hey! \uD83D\uDC4B Ask me about tournaments, joining, rules, or contact.",
   hin:"Hey {x}! \uD83D\uDC4B What do you want to know \u2014 tournaments, joining, or rules?",
   thanks:"Anytime! \uD83D\uDE4C Good luck in the lobby.",
@@ -3419,7 +3413,7 @@ var Z={
   prizenone:"\u0905\u0939\u093F\u0932\u0947 \u0907\u0928\u093E\u092E \u0930\u093E\u0916\u093F\u090F\u0915\u094B \u091B\u0948\u0928 \u2014 \u091A\u093E\u0901\u0921\u0948 \u0939\u0947\u0930\u094D\u0928\u0941\u0939\u094B\u0938\u094D \u0935\u093E Discord \u0939\u0947\u0930\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964",
   entrynone:"\u0905\u0939\u093F\u0932\u0947 \u092A\u094D\u0930\u0935\u0947\u0936 \u0936\u0941\u0932\u094D\u0915 \u0930\u093E\u0916\u093F\u090F\u0915\u094B \u091B\u0948\u0928 \u2014 \u0905\u0930\u094D\u0915\u094B \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E\u0915\u094B \u0935\u093F\u0935\u0930\u0923 \u091A\u093E\u0901\u0921\u0948 \u0906\u0909\u0901\u0926\u0948\u0964",
   about:"\u092A\u094D\u0930\u092C\u093F\u0928 \u0906\u092F\u0930 JD Esports Arena \u091A\u0932\u093E\u0909\u0901\u091B\u0928\u094D \u2014 \u0932\u0928\u094D\u0921\u0928\u092E\u093E \u0930\u0939\u0947\u0915\u093E, \u0928\u0947\u092A\u093E\u0932\u0940 \u091C\u0930\u093E \u092D\u090F\u0915\u093E Computing Science \u0935\u093F\u0926\u094D\u092F\u093E\u0930\u094D\u0925\u0940\u0964 \u092A\u0942\u0930\u093E \u092A\u0930\u093F\u091A\u092F: \u201CAbout Prabin\u201D \u0916\u094B\u0932\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964",
-  contact:"\u0917\u094D\u0930\u093E\u0939\u0915 \u0938\u0939\u093E\u092F\u0924\u093E (\u092B\u094B\u0928 \u0935\u093E WhatsApp): "+SUPPORT_PHONE_TXT+" \u2014 \u0906\u092B\u094D\u0928\u094B username \u0930 screenshot \u092A\u0920\u093E\u0909\u0928\u0941\u0939\u094B\u0938\u094D\u0964\n\u2022 WhatsApp: https://wa.me/"+SUPPORT_PHONE+"\n\u2022 Discord: "+DISCORD_INVITE+"\n\u2022 \u0907\u092E\u0947\u0932: "+FEEDBACK_EMAIL+((typeof WHATSAPP_NUMBER==='string'&&WHATSAPP_NUMBER)?"\n\u2022 WhatsApp: \u0915\u0941\u0928\u0948 Register \u092C\u091F\u0928 \u0925\u093F\u091A\u094D\u0928\u0941\u0939\u094B\u0938\u094D":""),
+  contact:"\u0915\u0947 \u0938\u092E\u0938\u094D\u092F\u093E \u0939\u094B \u092F\u0939\u0940\u0901 \u0932\u0947\u0916\u094D\u0928\u0941\u0939\u094B\u0938\u094D, \u092E \u0924\u0941\u0930\u0941\u0928\u094D\u0924\u0948 \u092E\u0926\u094D\u0926\u0924 \u0917\u0930\u094D\u091B\u0941\u0964\n\u2022 Sign in \u091B? Messages > JD Esports \u0916\u094B\u0932\u094D\u0928\u0941\u0939\u094B\u0938\u094D: \u092E \u0938\u0947\u0915\u0947\u0928\u094D\u0921\u092E\u0948 \u091C\u0935\u093E\u092B \u0926\u093F\u0928\u094D\u091B\u0941, \u092E\u093E\u0928\u094D\u091B\u0947 \u091A\u093E\u0939\u093F\u0928\u0947 \u0915\u0941\u0930\u093E JD team \u0932\u093E\u0908 \u0926\u093F\u0928\u094D\u091B\u0941\u0964\n\u2022 Sign in \u092D\u090F\u0928? Discord: "+DISCORD_INVITE,
   hi:"\u0928\u092E\u0938\u094D\u0924\u0947! \uD83D\uDC4B \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E, \u0938\u0939\u092D\u093E\u0917\u093F\u0924\u093E, \u0928\u093F\u092F\u092E \u0935\u093E \u0938\u092E\u094D\u092A\u0930\u094D\u0915 \u092C\u093E\u0930\u0947 \u0938\u094B\u0927\u094D\u0928\u0941\u0939\u094B\u0938\u094D\u0964",
   hin:"\u0928\u092E\u0938\u094D\u0924\u0947 {x}! \uD83D\uDC4B \u0915\u0947 \u0925\u093E\u0939\u093E \u092A\u093E\u0909\u0928 \u091A\u093E\u0939\u0928\u0941\u0939\u0941\u0928\u094D\u091B \u2014 \u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u093F\u0924\u093E, \u0938\u0939\u092D\u093E\u0917\u093F\u0924\u093E \u0935\u093E \u0928\u093F\u092F\u092E?",
   thanks:"\u091C\u0939\u093F\u0932\u0947 \u092A\u0928\u093F! \uD83D\uDE4C \u0932\u092C\u0940\u092E\u093E \u0936\u0941\u092D\u0915\u093E\u092E\u0928\u093E\u0964",

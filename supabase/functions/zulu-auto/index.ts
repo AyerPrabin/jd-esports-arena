@@ -10,7 +10,7 @@
 //   body: { ids: number[] }   header: x-cron-secret
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI, lastAIError, type AIMessage } from '../_shared/ai.ts';
-import { kbFallback, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
+import { kbFallback, kbInstant, kbLang, kbNeedsPerson, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
 import { soloReply } from '../_shared/zulu_solo.ts';
 import { eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
 
@@ -26,7 +26,14 @@ const GEMINI_MODELS = (Deno.env.get('ZULU_CHAT_GEMINI_MODELS') || 'gemini-flash-
   .split(',').map((m) => m.trim()).filter(Boolean);
 
 // what the app's "Talk to a person" button sends (chat.js HUMAN_ASK): answered at once, without the AI
-const HUMAN_ASK = /talk to a person from the JD team/i;
+const HUMAN_ASK = /\b(talk|speak|chat|connect)( me)? (to|with) (a |an |the )?(real |jd )?(person|human|admin|mod|moderator|owner|staff|support)\b|\breal (person|human)\b.{0,12}\b(please|want|need|chahiyo)|\b(want|need) (a |an )?(human|real person|admin|mod)\b|\b(admin|mod|owner|host|support)( ko| sanga| lai)? ?(number|contact|whatsapp|phone|bolau\w*|kura garnu)|(मान्छे|एडमिन|मोड)(सँग|लाई)? ?(कुरा|बोलाउ|चाहियो|को नम्बर)/i;
+// The first ask for a person: ZULU asks what is wrong, because most things need no person. Asked again, or a problem
+// only a person can settle: straight to the team (owner, 2 Jan 2027: "filter it only where the human needs").
+const TRIAGE = {
+  en: 'I can fix most things right now 👍 What went wrong? Write it here with the event name or the amount.\nIf it needs a person, I will pass it to the JD team in this chat. Still want a person? Just ask once more.',
+  ne: 'Dherai kura ma ahile nai milaidina sakchu 👍 K bhayo? Event ko naam wa amount sanga yahi lekha.\nManche nai chahine kura bhaye yahi chat bata JD team lai dinchu. Tai pani manche sanga kura garne? Feri ek choti bhana.',
+  dv: 'धेरै कुरा म अहिले नै मिलाउन सक्छु 👍 के भयो? Event को नाम वा amount सहित यहीँ लेख्नुहोस्।\nमान्छे नै चाहिने कुरा भए यही chat बाट JD team लाई दिन्छु। तैपनि मान्छेसँग कुरा गर्ने? फेरि एक पटक भन्नुहोस्।',
+};
 
 const RULES = `
 
@@ -46,7 +53,7 @@ You are answering inside the player's official "JD Esports" / "JD Support" chat,
 - Waitlists: a FREE event's waitlist never moves up for free; the player taps "Pay 20 points for a place" on the ticket (closes 30 min before the start). Paying half the entry as a deposit is ONLY for paid and partner-host events. Check which kind the event is in the live schedule before you explain it.
 - You CAN see the player's tickets in MY ACCOUNT (event, status, confirmed or not): use them instead of saying you can't check.
 - "Rules" / "all the rules": give the main rules from the answer book and the /rules/ link yourself. That is never a hand-off.
-- You handle this chat on your own. The JD team only joins when you flag it. Flag ONLY big issues: points/payment not received, prize or withdrawal problems, refunds, result disputes, bans, cheating/hacker reports, a hacked account, a very upset player, or a scrim host asking to become a partner host (after you have their TikTok ID and JD account email), or anything you truly cannot solve. To flag, end your reply with the exact tag [FLAG] and tell them a JD team member will reply here soon. Never flag simple questions.`;
+- You handle this chat on your own. The JD team only joins when you flag it. Solve it yourself first: read the money lines in MY ACCOUNT (top-ups, withdrawals, last wallet changes) and tell the player the real status. A line marked NORMAL needs no person: say what is happening and what comes next, no flag. They say they paid but no top-up is listed: they haven't sent the request yet, so explain Wallet > Load (amount, Transaction Code, eSewa name, screenshot), no flag. A refund or prize that is already in the wallet changes: show it, no flag. Flag ONLY what a person must settle: a line marked OVERDUE, a payment or prize that is really missing after you checked, a refund the rules give but the wallet doesn't show, result disputes, bans, cheating/hacker reports, a hacked account, a very upset player, or a scrim host asking to become a partner host (after you have their TikTok ID and JD account email), or anything you truly cannot solve. To flag, end your reply with the exact tag [FLAG] and tell them a JD team member will reply here soon. Never flag simple questions.`;
 const FLAG = /\[FLAG\]/gi;
 
 Deno.serve(async (req: Request) => {
@@ -74,6 +81,20 @@ Deno.serve(async (req: Request) => {
   if (typeof EdgeRuntime !== 'undefined') EdgeRuntime.waitUntil(work); else await work;
   return Response.json({ queued: ids.length });
 });
+
+const ago = (at: string) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60000)); return m < 60 ? m + ' min ago' : m < 2880 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+// The player's own money, with the waiting times from the rules: a top-up is usually checked within an hour, a
+// withdrawal is usually sent within a day. Past that it is OVERDUE and a person must look. A failed read says so.
+function moneyLines(loads: any, outs: any, ledger: any): string[] {
+  const wait = (at: string, maxMin: number) => Date.now() - Date.parse(at) > maxMin * 60000 ? 'OVERDUE, a person must look' : 'NORMAL, still inside the usual time';
+  const list = (r: any, f: (x: any) => string) => r?.error ? 'could not be read just now, do not guess' : (r?.data || []).map(f).join('; ') || 'none';
+  const note = (t: any) => t ? ` (${String(t).replace(/\s+/g, ' ').slice(0, 80)})` : '';
+  return [
+    'Top-up requests, newest first: ' + list(loads, (x) => `${x.amount} points, ${ago(x.created_at)}, ` + (x.status === 'pending' ? 'being checked, ' + wait(x.created_at, 60) : x.status + note(x.note))),
+    'Withdrawals, newest first: ' + list(outs, (x) => `${x.amount} points, ${ago(x.created_at)}, ` + (x.status === 'pending' ? 'waiting to be sent, ' + wait(x.created_at, 1440) : x.status === 'paid' ? `sent to their eSewa${x.payout ? ', Rs ' + x.payout : ''}` : 'rejected, points returned to the wallet')),
+    'Last wallet changes: ' + list(ledger, (x) => `${x.delta > 0 ? '+' : ''}${x.delta} ${x.reason}${note(x.note)}, ${ago(x.created_at)}`),
+  ];
+}
 
 async function answer(db: any, pid: string, day: Date, used: number, ids: number[]): Promise<boolean> {
   const { data: hist } = await db.from('jd_messages').select('id, from_staff, staff_email, body, created_at')
@@ -104,7 +125,6 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
   const openFlag = !!firstFlag;
   // how long that hand-off has waited (13 Nov 2026: one player was told "a moderator is coming" ~15 times over 2+ hours)
   const waitedMin = firstFlag ? Math.round((Date.now() - new Date(firstFlag.created_at).getTime()) / 60000) : 0;
-  const gaveNumber = msgs.some((m: any) => m.from_staff && /986-?8813682|9779868813682/.test(m.body));
 
   // flagged: player messages stay unread in /mod/ and the moderators' phones RING (dm-push kind 'staff', ring);
   // handled by ZULU: marked read, so the team's inbox only lights up for the big issues
@@ -115,8 +135,16 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
   const handled = () => db.from('jd_messages').update({ read_at: new Date().toISOString() })
     .eq('player_id', pid).eq('channel', 'jd').eq('from_staff', false).lte('id', last.id).is('read_at', null);
   const say0 = (body: string) => db.from('jd_messages').insert({ player_id: pid, from_staff: true, staff_email: 'zulu-ai', body, push: true });
-  if (HUMAN_ASK.test(String(last.body))) {   // the app's hand-off button: instant, no AI; moderators see it unread in /mod/
-    await say0('Got it 👍 A JD team member will reply right here as soon as they can. You can keep writing what the problem is - send your username and a screenshot if it is about points, prizes or results.');
+  if (HUMAN_ASK.test(String(last.body))) {   // instant, no AI
+    const fresh = msgs.filter((m: any) => (!lastMod || m.id > lastMod.id) && Date.now() - Date.parse(m.created_at) < FRESH_MS);
+    const before = fresh.filter((m: any) => !m.from_staff && m.id !== last.id && !HUMAN_ASK.test(String(m.body))).map((m: any) => String(m.body));
+    const askedAgain = fresh.some((m: any) => m.staff_email === 'zulu-ai' && Object.values(TRIAGE).includes(String(m.body)));
+    if (!openFlag && !askedAgain && !kbNeedsPerson(String(last.body)) && !before.some(kbNeedsPerson)) {
+      const { error } = await say0(TRIAGE[[String(last.body), ...before].map(kbLang).find((l) => l !== 'en') || 'en']);
+      if (!error) await handled();
+      return false;
+    }
+    await say0('Got it 👍 A JD team member will reply right here as soon as they can. You can keep writing what the problem is - send a screenshot if it is about points, prizes or results.');
     await flag();
     return false;
   }
@@ -137,7 +165,7 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
     if (!error) await handled();
     return false;
   }
-  const small = !openFlag && !asked ? kbSmallTalk(burst) : null;
+  const small = !openFlag && !asked ? kbSmallTalk(burst) || kbInstant(burst, msgs.filter((m: any) => !m.from_staff).map((m: any) => String(m.body)), !!prior) : null;
   if (small) {
     await say0(small);
     await handled();
@@ -155,11 +183,17 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
     // how this player writes: only their own messages in this chat (never their private chats with other players)
     db.from('jd_messages').select('body').eq('player_id', pid).eq('channel', 'jd').eq('from_staff', false).order('id', { ascending: false }).limit(40),
     db.from('moderators').select('handle, display_name').eq('role', 'host').limit(40),
+    // so "my points didn't come" is answered from the real status instead of waiting for a person
+    db.from('wallet_load_requests').select('amount, status, note, created_at').eq('player_id', pid).order('created_at', { ascending: false }).limit(3),
+    db.from('withdraw_requests').select('amount, payout, status, created_at').eq('player_id', pid).order('created_at', { ascending: false }).limit(3),
+    db.from('wallet_ledger').select('delta, reason, note, created_at').eq('player_id', pid).order('created_at', { ascending: false }).limit(8),
   ]);
   const { count: mine } = await mineP;
   const say = (body: string) => say0(body.slice(0, 1000));
   if ((mine ?? 0) >= PER_PLAYER_DAILY || used >= GLOBAL_DAILY) {
-    // out of AI for today: one hand-off note, then quiet
+    // out of AI for today: the answer book goes on answering; a hand-off only for what it can't answer
+    const kb = kbFallback(burst);
+    if (kb && !kb.flag) { await say(kb.text); if (!openFlag) await handled(); return false; }
     const lastZulu = [...msgs].reverse().find((m: any) => m.staff_email === 'zulu-ai');
     if (!lastZulu || !/moderator will reply/.test(lastZulu.body)) { await say('Thanks! A JD moderator will reply here soon.'); await flag(); }
     return false;
@@ -170,7 +204,7 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
   const promptP = zuluSystemPrompt(lang);
   const learnedP = teamAnswers(burst, pid);
   // the player's own account, the same kind of note their app sends to ZULU in Messages
-  const [{ data: pl }, { data: wal }, { data: regs }, { data: notes }, { data: own }, { data: hosts }] = await accountP;
+  const [{ data: pl }, { data: wal }, { data: regs }, { data: notes }, { data: own }, { data: hosts }, loads, outs, ledger] = await accountP;
   const samples = (own || []).map((m: any) => String(m.body || '').trim()).filter((b: string) => b && !HUMAN_ASK.test(b)).slice(0, 12);
   const words = samples.join(' ');
   const style = samples.length ? [
@@ -185,11 +219,12 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
     `Player: @${pl?.username || '?'} (${pl?.player_tag || ''})${pl?.squad_name ? ', squad ' + pl.squad_name : ''}`,
     `Points balance: ${wal?.balance ?? 0}`,
     'Tickets: ' + ((regs || []).map((r: any) => `${r.tournament_slug} – ${r.squad_name || ''} – ${r.status}${r.checked_in_at ? ', confirmed playing' : ', not confirmed yet'}${r.whatsapp ? '' : ', no WhatsApp number'}`).join('; ') || 'none'),
+    ...moneyLines(loads, outs, ledger),
     'Recent alerts: ' + ((notes || []).map((n: any) => n.title).join('; ') || 'none'),
     'Invited partner hosts on JD Arena (each runs and pays its own events; players can message a host in Messages): ' +
       ((hosts || []).map((h: any) => '@' + String(h.handle || '').toLowerCase() + (h.display_name ? ` ("${h.display_name}")` : '')).join(', ') || 'none'),
     ...(waitedMin >= 15 ? [`NOTE: this issue was handed to the JD team ${waitedMin} minutes ago and no moderator has answered yet. Do NOT say again that a moderator is coming, checking or on the way, and don't say you alerted anyone. Be honest: nobody from the team has picked it up yet. ` +
-      (gaveNumber ? 'The support number is already in this chat; remind them it is the fastest way. ' : 'Give the support line once: call or WhatsApp +977 986-8813682 with their username and a screenshot. ') +
+      'Their messages stay open for the team in this chat; if a detail or screenshot is missing, ask for it so the team can settle it in one go. ' +
       'Then help with anything you can answer yourself from MY ACCOUNT, the live schedule and the rules (for example why a ticket was removed or is on the waitlist).'] : []),
     ...(modLeft ? ['NOTE: a JD moderator was chatting here a few minutes ago and has stepped away. Carry on helping; if the player waits for that mod\'s answer, say the team will see it.'] : []),
   ].join('\n');
@@ -224,7 +259,7 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
   // the hand-off line once, not after every "hlo": skip it when ZULU's last message already said it
   const lastSaid = [...msgs].reverse().find((m: any) => m.from_staff);
   if (text) await say(text);
-  else if (waitedMin >= 15 && !gaveNumber) await say('Sorry for the wait, nobody from the team has picked this up yet. Fastest help: call or WhatsApp +977 986-8813682 with your username and a screenshot.');
+  else if (waitedMin >= 15) await say('Sorry for the wait, nobody from the team has picked this up yet. It stays open for them in this chat. Add a screenshot if you have not sent one, so they can settle it in one go.');
   else if (!lastSaid || !/moderator will reply/.test(lastSaid.body)) await say('Thanks! A JD moderator will reply here soon.');
   if (big) await flag(); else if (!openFlag) await handled();
   return !!raw;

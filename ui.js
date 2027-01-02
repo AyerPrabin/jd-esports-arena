@@ -445,8 +445,8 @@ if (window.JDApp || /JDArenaApp\//.test(navigator.userAgent)) document.documentE
     var m = document.createElement('small');
     m.textContent = 'You can no longer use JD Arena.';
     var sp = document.createElement('a'); sp.className = 'jd-ban-help'; sp.target = '_blank'; sp.rel = 'noopener';
-    sp.href = 'https://wa.me/9779868813682?text=' + encodeURIComponent('Hi JD Arena, I think my account was banned by mistake. My username: ');
-    sp.textContent = '💬 Banned by mistake? Contact support';
+    sp.href = 'https://discord.gg/dgvQTbNvVu';
+    sp.textContent = '💬 Banned by mistake? Tell us on Discord';
     d.append(ic, b, r, m, sp); document.body.prepend(d); document.documentElement.classList.add('jd-banned');
   }
   window.jdShowBan = show;
