@@ -18,6 +18,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI, lastAIError, streamGemini, streamOpenAICompat, type AIMessage } from '../_shared/ai.ts';
 import { kbFallback, kbInstant, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
 import { soloReply } from '../_shared/zulu_solo.ts';
+import { adminDue, adminLine, type Turn } from '../_shared/zulu_support.ts';
 import { contextVersion, eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
 
 const CORS_HEADERS: Record<string, string> = {
@@ -128,6 +129,9 @@ Deno.serve(async (req: Request) => {
   // keeps getting the JSON {reply} as before. Limits and caps answer JSON in both modes.
   const stream = payload.stream === true;
   const prev = history[history.length - 1];
+  // not solved after 3 replies, or very frustrated: the admin's WhatsApp (someone who can't sign in has no other way)
+  const turns: Turn[] = [...history.map((h) => ({ player: h.role === 'user', text: String(h.content) })), { player: true, text: message }];
+  if (adminDue(turns)) return stream ? text(adminLine(turns)) : json({ reply: adminLine(turns), provider: 'kb' });
   const solo = await soloReply(message, prev?.role === 'assistant' ? prev.content : '', lang, publicSchedule);
   if (solo) return stream ? text(solo) : json({ reply: solo, provider: 'kb' });
   const small = prev?.role === 'assistant' && /\?\s*$/.test(prev.content) ? null : kbSmallTalk(message);

@@ -12,6 +12,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { askAI, lastAIError, type AIMessage } from '../_shared/ai.ts';
 import { kbFallback, kbInstant, kbLang, kbNeedsPerson, kbPrompt, kbReplyLang, kbSmallTalk } from '../_shared/zulu_kb.ts';
 import { soloReply } from '../_shared/zulu_solo.ts';
+import { adminDue, adminLine, gaveAdmin, HUMAN_ASK, type Turn } from '../_shared/zulu_support.ts';
 import { eventFocus, safeReply, teamAnswers, zuluSystemPrompt, publicSchedule } from '../_shared/zulu.ts';
 
 // owner, 8 Nov 2026 (was a 12-hour hold): a mod who replied in the last 10 minutes is "in the chat". A player
@@ -26,7 +27,6 @@ const GEMINI_MODELS = (Deno.env.get('ZULU_CHAT_GEMINI_MODELS') || 'gemini-flash-
   .split(',').map((m) => m.trim()).filter(Boolean);
 
 // what the app's "Talk to a person" button sends (chat.js HUMAN_ASK): answered at once, without the AI
-const HUMAN_ASK = /\b(talk|speak|chat|connect)( me)? (to|with) (a |an |the )?(real |jd )?(person|human|admin|mod|moderator|owner|staff|support)\b|\breal (person|human)\b.{0,12}\b(please|want|need|chahiyo)|\b(want|need) (a |an )?(human|real person|admin|mod)\b|\b(admin|mod|owner|host|support)( ko| sanga| lai)? ?(number|contact|whatsapp|phone|bolau\w*|kura garnu)|(मान्छे|एडमिन|मोड)(सँग|लाई)? ?(कुरा|बोलाउ|चाहियो|को नम्बर)/i;
 // The first ask for a person: ZULU asks what is wrong, because most things need no person. Asked again, or a problem
 // only a person can settle: straight to the team (owner, 2 Jan 2027: "filter it only where the human needs").
 const TRIAGE = {
@@ -121,7 +121,7 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
   // an issue ZULU handed to the team that no mod has answered yet: ZULU keeps talking, but leaves it unread for the mods
   // (open until a mod writes: ZULU's later replies don't close it; hand-offs older than 12 hours are left behind)
   const firstFlag = msgs.find((m: any) => m.from_staff && !isMod(m) && (!lastMod || m.id > lastMod.id) &&
-    Date.now() - new Date(m.created_at).getTime() < 12 * 3600e3 && /(team member|moderator|JD team).{0,30}(will reply|reply here)/i.test(m.body));
+    Date.now() - new Date(m.created_at).getTime() < 12 * 3600e3 && (gaveAdmin(String(m.body)) || /(team member|moderator|JD team).{0,30}(will reply|reply here)/i.test(m.body)));
   const openFlag = !!firstFlag;
   // how long that hand-off has waited (13 Nov 2026: one player was told "a moderator is coming" ~15 times over 2+ hours)
   const waitedMin = firstFlag ? Math.round((Date.now() - new Date(firstFlag.created_at).getTime()) / 60000) : 0;
@@ -135,8 +135,15 @@ async function answer(db: any, pid: string, day: Date, used: number, ids: number
   const handled = () => db.from('jd_messages').update({ read_at: new Date().toISOString() })
     .eq('player_id', pid).eq('channel', 'jd').eq('from_staff', false).lte('id', last.id).is('read_at', null);
   const say0 = (body: string) => db.from('jd_messages').insert({ player_id: pid, from_staff: true, staff_email: 'zulu-ai', body, push: true });
+  const fresh = msgs.filter((m: any) => (!lastMod || m.id > lastMod.id) && Date.now() - Date.parse(m.created_at) < FRESH_MS);
+  // ZULU couldn't solve it in 3 replies, or the player is very frustrated: the admin's WhatsApp, and the team still sees it here
+  const turns0: Turn[] = fresh.map((m: any) => ({ player: !m.from_staff, text: String(m.body) }));
+  if (adminDue(turns0, waitedMin)) {
+    await say0(adminLine(turns0));
+    if (!openFlag) await flag();
+    return false;
+  }
   if (HUMAN_ASK.test(String(last.body))) {   // instant, no AI
-    const fresh = msgs.filter((m: any) => (!lastMod || m.id > lastMod.id) && Date.now() - Date.parse(m.created_at) < FRESH_MS);
     const before = fresh.filter((m: any) => !m.from_staff && m.id !== last.id && !HUMAN_ASK.test(String(m.body))).map((m: any) => String(m.body));
     const askedAgain = fresh.some((m: any) => m.staff_email === 'zulu-ai' && Object.values(TRIAGE).includes(String(m.body)));
     if (!openFlag && !askedAgain && !kbNeedsPerson(String(last.body)) && !before.some(kbNeedsPerson)) {

@@ -66,10 +66,11 @@ test('Unrelated, ambiguous, multi-part, account and dispute requests stay with t
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
+import * as support from '../supabase/functions/_shared/zulu_support.ts';
 
 function routes(name) {
   const source=readFileSync(new URL('../supabase/functions/'+name+'/index.ts',import.meta.url),'utf8');
-  const box={soloReply,publicSchedule:async()=>[{...next,start:'2099-01-10T19:00:00+05:45'}],Request,Response,
+  const box={...support,soloReply,publicSchedule:async()=>[{...next,start:'2099-01-10T19:00:00+05:45'}],Request,Response,
     Deno:{env:{get:()=>''},serve:fn=>box.serve=fn}};
   vm.runInNewContext(stripTypeScriptTypes(source.replace(/^import .+;\r?$/gm,'')),box);
   return box;

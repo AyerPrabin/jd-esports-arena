@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { kbInstant, kbNeedsPerson, kbFallback } from '../supabase/functions/_shared/zulu_kb.ts';
+import { adminDue, adminLine, gaveAdmin, HUMAN_ASK } from '../supabase/functions/_shared/zulu_support.ts';
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const PHONE = /986[- ]?8813682|wa\.me/;
 
-test('ZULU has no support number to give', () => {
+test('the AI has no support number: only zulu_support.ts does', () => {
   for (const f of ['zulu.ts', 'zulu_kb.ts'].map((x) => 'supabase/functions/_shared/' + x).concat('supabase/functions/zulu-auto/index.ts'))
     assert.doesNotMatch(read(f).replace(/export const noPhone[^\n]*/, ''), PHONE, f);
   for (const f of ['home.js', 'ui.js', 'wallet/index.html', 'about/index.html']) assert.doesNotMatch(read(f), /986[- ]?8813682/, f);
@@ -31,7 +32,7 @@ test('live, personal, serious or unclear questions are never answered from the b
 
 // the real hand-off code from zulu-auto
 const src = read('supabase/functions/zulu-auto/index.ts');
-const HUMAN = new Function(src.match(/const HUMAN_ASK = [^\n]*/)[0] + ';return HUMAN_ASK')();
+const HUMAN = HUMAN_ASK;
 test('asking for a person or a number is recognised, normal questions are not', () => {
   for (const q of ['🙋 I want to talk to a person from the JD team, please.', 'i want to talk to admin', 'admin number', 'admin ko number deu', 'host contact', 'real person please', 'मान्छेसँग कुरा', 'एडमिनको नम्बर'])
     assert.ok(HUMAN.test(q), q);
@@ -49,4 +50,40 @@ test('payments: normal waits are explained, late ones are marked for a person', 
   const out = (m) => money(none, { data: [{ amount: 100, payout: 99, status: 'pending', created_at: at(m) }] }, none)[1];
   assert.match(out(600), /NORMAL/); assert.match(out(1500), /OVERDUE/);
   assert.match(money({ error: {} }, none, none)[0], /do not guess/); assert.match(money(none, none, none)[0], /none/);
+});
+
+// P = player, Z = ZULU
+const talk = (...a) => a.map((t) => ({ player: t.startsWith('P '), text: t.slice(2) }));
+const Z = 'Z Please check your wallet history.';
+test('admin WhatsApp: only after 3 tries at a real problem', () => {
+  const p = 'P points aayena';
+  assert.equal(adminDue(talk(p)), false);
+  assert.equal(adminDue(talk(p, Z, 'P still not working')), false);
+  assert.equal(adminDue(talk(p, Z, 'P still not', Z, 'P ajhai aayena')), false);
+  assert.equal(adminDue(talk(p, Z, 'P still not', Z, 'P ok wait', Z, 'P ajhai aayena')), true);
+  assert.equal(adminDue(talk('P पैसा आएन', Z, 'P अझै आएन', Z, 'P भएन', Z, 'P अझै आएन')), true);
+});
+test('ordinary questions never bring it out, however many', () => {
+  assert.equal(adminDue(talk('P rules', Z, 'P which map', Z, 'P room id kaile aaucha', Z, 'P prize kati', Z, 'P when is the next match')), false);
+  assert.equal(adminDue(talk('P rules', Z, 'P which map', Z, 'P prize kati', Z, 'P points aayena')), false);   // the problem only starts now
+  assert.equal(adminDue(talk('P points aayena', Z, 'P still not', Z, 'P ok', Z, 'P when is the next match')), false);
+  assert.equal(adminDue(talk('P points aayena', Z, 'P still not', Z, 'P milyo thanks', Z, 'P withdraw aayena')), false);   // solved, new problem
+});
+test('very frustrated: sooner, but ZULU always gets one try', () => {
+  assert.equal(adminDue(talk('P this is fraud, points aayena')), false);
+  assert.equal(adminDue(talk('P points aayena', Z, 'P you are useless, this is a scam')), true);
+  assert.equal(adminDue(talk('P fuck you', Z, 'P stupid bot')), false);
+});
+test('asking for a person: third time, and again at once after it was given', () => {
+  const ask = 'P i want to talk to admin';
+  assert.equal(adminDue(talk(ask)), false); assert.equal(adminDue(talk(ask, Z, ask)), false); assert.equal(adminDue(talk(ask, Z, ask, Z, ask)), true);
+  const given = 'Z ' + adminLine(talk(ask));
+  assert.equal(adminDue(talk(ask, given, 'P admin number?')), true);
+  assert.equal(adminDue(talk(ask, given, 'P when is the next match')), false);
+  assert.equal(adminDue(talk('P points aayena', Z, 'P ajhai aayena'), 20), true);   // the team was asked 20 minutes ago
+});
+test('the line is in the player\'s language and has the WhatsApp link', () => {
+  for (const [q, re] of [['P still not working', /Talk to the JD admin/], ['P ajhai points aayena bro', /kura gara/], ['P अझै आएन', /कुरा गर्नुहोस्/]]) {
+    const l = adminLine(talk(q)); assert.match(l, re); assert.match(l, /986-8813682/); assert.ok(gaveAdmin(l));
+  }
 });
